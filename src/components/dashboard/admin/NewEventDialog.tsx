@@ -12,6 +12,7 @@ import type { ClientSummary } from '@/domain/clients/client-repository';
 import { slugifyEventName } from '@/domain/events/event-slug';
 import { DEFAULT_EVENT_TIME_ZONE, EVENT_TIME_ZONES } from '@/domain/events/event-time-zone';
 import { InvitationCell } from '../primitives/InvitationCell';
+import { celebrantCopy } from './celebrant-copy';
 import { PaletteSelect } from './PaletteSelect';
 import { matchesTemplate as matches, templateOf } from './event-template-options';
 
@@ -181,6 +182,11 @@ export function NewEventDialog({
 
   const suggestedSlug = slugifyEventName(celebrantName);
 
+  // El rótulo, la ayuda y los ejemplos hablan en los términos del tipo elegido arriba.
+  const celebrant = celebrantCopy(eventTypeKey);
+  const titleExample =
+    suggestTitle(options, celebrant.example, eventTypeKey) || 'XV años de Fátima';
+
   return (
     <Modal
       title="Dar de alta un evento"
@@ -277,14 +283,14 @@ export function NewEventDialog({
 
         <FieldItem
           id="event-celebrant"
-          label="Quién celebra"
-          help="Como se anuncia en la portada: «Fátima», «Ana y Luis»."
+          label={celebrant.label}
+          help={celebrant.help}
           error={state.errors.celebrantName}
         >
           <Input
             size="large"
             name="celebrantName"
-            placeholder="Fátima"
+            placeholder={celebrant.example}
             value={celebrantName}
             onChange={(event) => changeCelebrant(event.target.value)}
             autoComplete="off"
@@ -300,7 +306,7 @@ export function NewEventDialog({
           <Input
             size="large"
             name="title"
-            placeholder="XV años de Fátima"
+            placeholder={titleExample}
             value={title}
             onChange={(event) => {
               setTitleTouched(true);
@@ -427,7 +433,7 @@ export function NewEventDialog({
           <Input
             size="large"
             name="slug"
-            placeholder={suggestedSlug || 'fatima'}
+            placeholder={suggestedSlug || slugifyEventName(celebrant.example)}
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
             autoComplete="off"
