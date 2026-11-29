@@ -23,6 +23,10 @@ export interface NewEventState {
    */
   readonly created: {
     readonly eventId: string;
+    /** Para buscar su teléfono y abrir su WhatsApp al compartirle el enlace. */
+    readonly clientId: string;
+    /** Si lo llena el cliente: entonces el aviso ofrece compartirle su enlace en primer lugar. */
+    readonly clientFillsContent: boolean;
     readonly title: string;
     readonly slug: string;
     readonly accessCode: string;

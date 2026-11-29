@@ -64,7 +64,7 @@ export type RedeemContentLinkResult =
 /**
  * El cliente pulsa «Entrar» en la página del enlace y queda con la sesión abierta.
  *
- * La sesión dura lo normal (`SESSION_TTL_MS`): el enlace vence a los cinco días, pero quien ya
+ * La sesión dura lo normal (`SESSION_TTL_MS`): el enlace vence a los tres días, pero quien ya
  * entró sigue dentro y puede volver a su formulario hasta enviarlo, sin enlace nuevo.
  */
 export class RedeemContentLink {

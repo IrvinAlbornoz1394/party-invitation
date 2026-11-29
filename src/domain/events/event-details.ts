@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { paletteKeySchema } from '@/domain/invitation/palettes';
 import { isSupportedTimeZone } from './event-time-zone';
+import { checkDateTimePair, optionalEventDate, optionalEventTime } from './event-date-fields';
 
 /**
  * Los datos del alta de un evento que se pueden corregir después: título, fecha y hora, plan,
@@ -43,17 +44,18 @@ export interface EditableEventDetails {
   readonly themeId: string;
   /** La paleta del banco que gana sobre los colores del tema; `null` = los del tema. */
   readonly paletteKey: string | null;
-  /** `YYYY-MM-DD` en la zona del evento. Ver `new-event.ts` sobre por qué viaja partida. */
+  /** `YYYY-MM-DD` en la zona del evento, o `''` si está por definir. Ver `new-event.ts`. */
   readonly date: string;
-  /** `HH:MM` en la zona del evento. */
+  /** `HH:MM` en la zona del evento, o `''` si está por definir. */
   readonly time: string;
   readonly timeZone: string;
 }
 
 export const eventDetailsSchema = z.object({
   title: z.string().trim().min(2, 'Escribe cómo se llamará el evento en el panel.').max(160),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige la fecha del evento.'),
-  time: z.string().regex(/^\d{2}:\d{2}$/, 'Elige la hora del evento.'),
+  /** Vacías las dos = por definir. Ver `event-date-fields.ts`. */
+  date: optionalEventDate,
+  time: optionalEventTime,
   timeZone: z
     .string()
     .refine(isSupportedTimeZone, 'Elige la zona horaria en la que ocurre el evento.'),
@@ -61,7 +63,7 @@ export const eventDetailsSchema = z.object({
   templateId: z.uuid('Elige la plantilla con la que se arma la invitación.'),
   themeId: z.uuid('Elige el tema con el que se ve la invitación.'),
   paletteKey: paletteKeySchema,
-});
+}).superRefine(checkDateTimePair);
 
 export type EventDetails = z.output<typeof eventDetailsSchema>;
 export type EventDetailsInput = z.input<typeof eventDetailsSchema>;

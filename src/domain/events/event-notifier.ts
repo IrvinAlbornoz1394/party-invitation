@@ -38,8 +38,8 @@ export interface EventCreatedNotice {
   readonly to: NotifyTo;
   readonly clientName: string;
   readonly eventTitle: string;
-  /** La fecha en palabras, ya compuesta: quien recibe el correo no lee ISO. */
-  readonly eventDateLabel: string;
+  /** La fecha en palabras, ya compuesta: quien recibe el correo no lee ISO. `null` = por definir. */
+  readonly eventDateLabel: string | null;
   /**
    * A dónde mandarle a llenar su información, o `null` si la llena la plataforma.
    *
@@ -68,8 +68,21 @@ export interface ChangesRequestedNotice {
   readonly reviewUrl: string;
 }
 
+/** La plataforma le pide correcciones al cliente: sus observaciones y el enlace nuevo. */
+export interface CorrectionsRequestedNotice {
+  readonly to: NotifyTo;
+  readonly clientName: string;
+  readonly eventTitle: string;
+  readonly notes: string;
+  /** El enlace de un solo uso para entrar a su formulario, ya con lo que había guardado. */
+  readonly contentUrl: string;
+  /** Hasta cuándo vale el enlace, en palabras: «1 dic 2026». */
+  readonly expiresLabel: string;
+}
+
 export interface EventNotifier {
   notifyEventCreated(notice: EventCreatedNotice): Promise<boolean>;
   notifyContentSubmitted(notice: ContentSubmittedNotice): Promise<boolean>;
   notifyChangesRequested(notice: ChangesRequestedNotice): Promise<boolean>;
+  notifyCorrectionsRequested(notice: CorrectionsRequestedNotice): Promise<boolean>;
 }

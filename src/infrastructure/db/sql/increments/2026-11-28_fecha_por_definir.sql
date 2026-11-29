@@ -1,0 +1,13 @@
+-- ============================================================================
+-- La fecha del evento puede quedar por definir (2026-11-28)
+-- ============================================================================
+--
+-- El admin puede dar de alta un evento sin fecha ni hora para que el cliente las llene desde su
+-- enlace (etapa 1 del formulario). `starts_at` NULL = «por definir».
+--
+-- Lo que no cambia: la invitación no se publica sin fecha. La portada y el calendario no validan
+-- sin `startsAt` —el chequeo de contenido completo lo pide— y `publish` exige además
+-- `starts_at is not null`, porque la vigencia se cuenta desde la fecha del evento.
+--
+-- Idempotente: quitar un NOT NULL que ya no está no hace nada.
+alter table public.events alter column starts_at drop not null;

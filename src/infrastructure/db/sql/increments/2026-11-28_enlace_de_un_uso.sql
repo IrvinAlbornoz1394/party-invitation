@@ -1,0 +1,12 @@
+-- ============================================================================
+-- El enlace del cliente es de un solo uso (2026-11-28)
+-- ============================================================================
+--
+-- Al enviar su información el enlace queda usado (`used_at`) y no vuelve a abrir: quien lo abra
+-- otra vez ve «Tu información ya fue enviada». Si el admin le habilita la edición de nuevo, se
+-- comparte un enlace nuevo. El trigger que lo sella y las funciones que lo respetan
+-- (`redeem_content_link`, `active_content_link`) están en `0001_security.sql`.
+--
+-- La vigencia baja de cinco a tres días; eso vive en la aplicación (`CONTENT_LINK_TTL_MS`), los
+-- enlaces ya emitidos conservan la suya.
+alter table public.content_links add column if not exists used_at timestamptz;

@@ -2,6 +2,7 @@
 
 import { cloneElement, useActionState, useState, type ReactElement, type ReactNode } from 'react';
 import { Alert, Button, Input, Modal, Select, Switch } from 'antd';
+import { CircleHelp, Link2 } from 'lucide-react';
 import { createEventAction } from '@/app/admin/(authenticated)/eventos/actions';
 import {
   INITIAL_NEW_EVENT_STATE,
@@ -13,7 +14,9 @@ import { slugifyEventName } from '@/domain/events/event-slug';
 import { DEFAULT_EVENT_TIME_ZONE, EVENT_TIME_ZONES } from '@/domain/events/event-time-zone';
 import { InvitationCell } from '../primitives/InvitationCell';
 import { celebrantCopy } from './celebrant-copy';
+import { ContentLinkDialog } from './ContentLinkDialog';
 import { PaletteSelect } from './PaletteSelect';
+import { PlanGuideDialog } from './PlanGuideDialog';
 import { matchesTemplate as matches, templateOf } from './event-template-options';
 
 /**
@@ -70,6 +73,7 @@ export function NewEventDialog({
 
   const [eventTypeKey, setEventTypeKey] = useState('');
   const [planKey, setPlanKey] = useState('');
+  const [isPlanGuideOpen, setPlanGuideOpen] = useState(false);
   const [templateId, setTemplateId] = useState('');
   const [themeId, setThemeId] = useState('');
   const [paletteKey, setPaletteKey] = useState('');
@@ -269,7 +273,22 @@ export function NewEventDialog({
             />
           </FieldItem>
 
-          <FieldItem id="event-plan" label="Plan contratado" error={state.errors.planKey}>
+          <FieldItem
+            id="event-plan"
+            label="Plan contratado"
+            action={
+              <Button
+                type="link"
+                size="small"
+                icon={<CircleHelp size={14} aria-hidden="true" />}
+                onClick={() => setPlanGuideOpen(true)}
+                className="dash-form__label-action"
+              >
+                ¿Qué trae cada plan?
+              </Button>
+            }
+            error={state.errors.planKey}
+          >
             <Select
               size="large"
               placeholder="Elige el plan"
@@ -323,14 +342,18 @@ export function NewEventDialog({
           otra zona. Ver `new-event.ts`.
         */}
         <div className="dash-field-row">
-          <FieldItem id="event-date" label="Fecha" error={state.errors.date}>
+          <FieldItem
+            id="event-date"
+            label="Fecha"
+            help="Opcional: déjala vacía, con la hora, y la elige el cliente desde su enlace."
+            error={state.errors.date}
+          >
             <input
               className="dash-native-input dash-native-input--large"
               type="date"
               name="date"
               value={date}
               onChange={(event) => setDate(event.target.value)}
-              required
             />
           </FieldItem>
 
@@ -341,7 +364,6 @@ export function NewEventDialog({
               name="time"
               value={time}
               onChange={(event) => setTime(event.target.value)}
-              required
             />
           </FieldItem>
 
@@ -490,6 +512,14 @@ export function NewEventDialog({
           Crear evento
         </Button>
       </form>
+
+      {/* Solo consulta: no cambia el plan elegido. */}
+      <PlanGuideDialog
+        open={isPlanGuideOpen}
+        onClose={() => setPlanGuideOpen(false)}
+        plans={options.plans}
+        features={options.features}
+      />
     </Modal>
   );
 }
@@ -501,35 +531,62 @@ export function NewEventDialog({
  * crear y este aviso es lo único que queda del evento recién dado de alta. Enseña su enlace ya
  * compuesto —con el código, no solo la dirección— porque el momento en el que hace falta es
  * exactamente ese: quien acaba de crear el evento suele tener al cliente al teléfono.
+ *
+ * Por lo mismo ofrece compartirle ya el enlace para que llene su información: abre el modal del
+ * enlace, que lo genera solo. Destacado si el evento lo llena el cliente; discreto si no.
  */
 export function NewEventNotice({
   state,
   onDismiss,
+  clientPhone,
 }: {
   readonly state: NewEventState;
   readonly onDismiss: () => void;
+  /** El teléfono del cliente del evento recién creado, para abrir directamente su WhatsApp. */
+  readonly clientPhone?: string | null;
 }) {
+  const [sharing, setSharing] = useState(false);
+
   if (state.status !== 'success' || state.created === null) return null;
 
+  const { created } = state;
+
   return (
-    // Se anuncia además de verse: quien envió el formulario puede tener el foco lejos de aquí.
-    <div role="status" aria-live="polite">
-      <Alert
-        className="dash-page-alert"
-        type="success"
-        showIcon
-        closable
-        title={state.message}
-        description={
-          <InvitationCell
-            slug={state.created.slug}
-            accessCode={state.created.accessCode}
-            eventTitle={state.created.title}
-          />
-        }
-        onClose={onDismiss}
+    <>
+      {/* Se anuncia además de verse: quien envió el formulario puede tener el foco lejos de aquí. */}
+      <div role="status" aria-live="polite">
+        <Alert
+          className="dash-page-alert"
+          type="success"
+          showIcon
+          closable
+          title={state.message}
+          description={
+            <div className="new-event-notice">
+              <InvitationCell
+                slug={created.slug}
+                accessCode={created.accessCode}
+                eventTitle={created.title}
+              />
+              <Button
+                type={created.clientFillsContent ? 'primary' : 'default'}
+                icon={<Link2 size={15} aria-hidden="true" />}
+                onClick={() => setSharing(true)}
+              >
+                Compartir enlace para que el cliente llene su información
+              </Button>
+            </div>
+          }
+          onClose={onDismiss}
+        />
+      </div>
+
+      <ContentLinkDialog
+        event={sharing ? { id: created.eventId, title: created.title } : null}
+        clientPhone={clientPhone}
+        onClose={() => setSharing(false)}
       />
-    </div>
+    </>
   );
 }
 
@@ -542,6 +599,7 @@ export function NewEventNotice({
 export function FieldItem({
   id,
   label,
+  action,
   help,
   error,
   children,
@@ -549,6 +607,9 @@ export function FieldItem({
   /** El identificador del control, para atar el rótulo y la ayuda. Ver abajo. */
   readonly id: string;
   readonly label: ReactNode;
+  /** Un botón a la derecha del rótulo (una ayuda). Va fuera del `<label>`: un botón dentro de él
+      también enfocaría el control al pulsarlo. */
+  readonly action?: ReactNode;
   readonly help?: ReactNode;
   readonly error?: string;
   readonly children: ReactElement<Record<string, unknown>>;
@@ -558,9 +619,18 @@ export function FieldItem({
 
   return (
     <div className="dash-form__field">
-      <label className="dash-form__label" htmlFor={id}>
-        {label}
-      </label>
+      {action ? (
+        <div className="dash-form__label-row">
+          <label className="dash-form__label" htmlFor={id}>
+            {label}
+          </label>
+          {action}
+        </div>
+      ) : (
+        <label className="dash-form__label" htmlFor={id}>
+          {label}
+        </label>
+      )}
 
       {/*
         El `id` y el `aria-describedby` se le ponen al control desde aquí en vez de repetirlos en

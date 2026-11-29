@@ -179,14 +179,18 @@ function EditEventForm({
       </FieldItem>
 
       <div className="dash-field-row">
-        <FieldItem id="edit-event-date" label="Fecha" error={state.errors.date}>
+        <FieldItem
+          id="edit-event-date"
+          label="Fecha"
+          help="Vacía, con la hora, queda por definir."
+          error={state.errors.date}
+        >
           <input
             className="dash-native-input dash-native-input--large"
             type="date"
             name="date"
             value={date}
             onChange={(event) => setDate(event.target.value)}
-            required
           />
         </FieldItem>
 
@@ -197,7 +201,6 @@ function EditEventForm({
             name="time"
             value={time}
             onChange={(event) => setTime(event.target.value)}
-            required
           />
         </FieldItem>
 

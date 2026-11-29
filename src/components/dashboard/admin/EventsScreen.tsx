@@ -15,7 +15,7 @@ import {
 import type { NewEventOptions } from '@/application/events/create-event';
 import type { ClientSummary } from '@/domain/clients/client-repository';
 import type { EventSummary } from '@/domain/events/event-repository';
-import { formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
+import { compareDates, formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
 import { CodeCell, IdentityCell } from '../primitives/Cell';
 import { DataTable } from '../primitives/DataTable';
 import { InvitationCell } from '../primitives/InvitationCell';
@@ -26,6 +26,8 @@ import { eventStatus } from '../primitives/status-display';
 import { DeleteEventDialog } from './DeleteDialog';
 import { EditEventDialog } from './EditEventDialog';
 import { editEventColumn } from './edit-event-column';
+import { ContentLinkDialog } from './ContentLinkDialog';
+import { contentLinkColumn } from './content-link-column';
 import { NewEventDialog, NewEventNotice } from './NewEventDialog';
 
 /**
@@ -84,10 +86,16 @@ export function EventsScreen({
   const [editFeedback, setEditFeedback] = useState<EditEventState>(INITIAL_EDIT_EVENT_STATE);
   const [deleting, setDeleting] = useState<EventSummary | null>(null);
   const [deleteFeedback, setDeleteFeedback] = useState<ActionState>(IDLE_ACTION_STATE);
+  const [linkEvent, setLinkEvent] = useState<EventSummary | null>(null);
+
+  /** El teléfono del cliente, para que «Abrir en WhatsApp» caiga directo en su chat. */
+  const phoneOf = (clientId: string | null | undefined) =>
+    clients.find((client) => client.id === clientId)?.contactPhone ?? null;
 
   const tableColumns = useMemo(
     () => [
       ...columns,
+      contentLinkColumn(setLinkEvent),
       editEventColumn(
         (event) => {
           setEditingId(event.id);
@@ -173,7 +181,11 @@ export function EventsScreen({
         }
       />
 
-      <NewEventNotice state={feedback} onDismiss={() => setFeedback(INITIAL_NEW_EVENT_STATE)} />
+      <NewEventNotice
+        state={feedback}
+        onDismiss={() => setFeedback(INITIAL_NEW_EVENT_STATE)}
+        clientPhone={phoneOf(feedback.created?.clientId)}
+      />
 
       <div role="status" aria-live="polite">
         {editFeedback.message && (
@@ -302,6 +314,12 @@ export function EventsScreen({
         clients={clients}
       />
 
+      <ContentLinkDialog
+        event={linkEvent}
+        clientPhone={phoneOf(linkEvent?.clientId)}
+        onClose={() => setLinkEvent(null)}
+      />
+
       <DeleteEventDialog
         event={deleting}
         onClose={() => setDeleting(null)}
@@ -345,7 +363,7 @@ const columns: NonNullable<TableProps<EventSummary>['columns']> = [
     dataIndex: 'startsAt',
     key: 'startsAt',
     width: 168,
-    sorter: (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
+    sorter: (a, b) => compareDates(a.startsAt, b.startsAt),
     /*
      * Por defecto, lo más próximo primero. Un listado de eventos ordenado al azar obliga a
      * ordenarlo a mano en cada visita, y lo que se viene a mirar casi siempre es lo que está

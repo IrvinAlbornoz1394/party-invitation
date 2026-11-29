@@ -439,3 +439,15 @@
     flex: 1 1 100%;
   }
 }
+
+/* Las correcciones que pidió la plataforma, arriba del formulario. */
+.client-review-notes__body {
+  margin: 4px 0 8px;
+  white-space: pre-line;
+  line-height: 1.55;
+}
+.client-review-notes__hint {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.8;
+}

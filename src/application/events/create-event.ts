@@ -3,6 +3,7 @@ import type { PlatformCredentials } from '@/domain/auth/platform-credentials';
 import type {
   CatalogRepository,
   EventTypeSummary,
+  FeatureSummary,
   PlanSummary,
   TemplateSummary,
   ThemeSummary,
@@ -41,6 +42,8 @@ import { contentUrlFor } from './share-content-link';
 export interface NewEventOptions {
   readonly eventTypes: readonly EventTypeSummary[];
   readonly plans: readonly PlanSummary[];
+  /** Las funcionalidades del catálogo, para la ayuda «¿Qué trae cada plan?». */
+  readonly features: readonly FeatureSummary[];
   readonly templates: readonly TemplateSummary[];
   readonly themes: readonly ThemeSummary[];
 }
@@ -48,6 +51,7 @@ export interface NewEventOptions {
 const NO_OPTIONS: NewEventOptions = {
   eventTypes: [],
   plans: [],
+  features: [],
   templates: [],
   themes: [],
 };
@@ -70,6 +74,7 @@ export class LoadNewEventOptions {
     return {
       eventTypes: eventTypes.filter((eventType) => eventType.isActive),
       plans: planCatalog.plans.filter((plan) => plan.isActive),
+      features: planCatalog.features,
       templates: templates.filter((template) => template.isActive),
       themes: themes.filter((theme) => theme.isActive),
     };
@@ -208,7 +213,10 @@ export class CreateEvent {
  * formatearlo puede correrlo un día en los eventos de la noche. Es el mismo cuidado que tiene
  * `event-date.ts` con la invitación.
  */
-function writtenDate(date: string): string {
+function writtenDate(date: string): string | null {
+  /* Por definir: la elige el cliente desde su formulario. */
+  if (date === '') return null;
+
   const [year, month, day] = date.split('-').map(Number);
 
   if (!year || !month || !day) return date;

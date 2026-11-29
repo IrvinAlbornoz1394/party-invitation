@@ -133,6 +133,7 @@ export function ClientContentForm({
   blockLists,
   baseTexts,
   basicsSaved,
+  reviewNotes = null,
   timeZone,
   action,
   uploadAction,
@@ -150,6 +151,8 @@ export function ClientContentForm({
   readonly baseTexts: BaseTexts | null;
   /** Si el cliente ya guardó alguna vez: entonces las etapas 2 y 3 están abiertas desde el inicio. */
   readonly basicsSaved: boolean;
+  /** Las correcciones que le pidió la plataforma al revisar. Se enseñan arriba hasta publicar. */
+  readonly reviewNotes?: string | null;
   readonly timeZone: string;
   readonly action: (state: ContentState, formData: FormData) => Promise<ContentState>;
   readonly uploadAction: (formData: FormData) => Promise<ImageUploadResult>;
@@ -417,6 +420,24 @@ export function ClientContentForm({
         title="Tu invitación"
         description="Llena lo que tengas a la mano. Puedes guardar y volver cuando quieras; lo que falte lo completamos nosotros."
       />
+
+      {reviewNotes && (
+        <Alert
+          className="content-editor__alert client-review-notes"
+          type="warning"
+          showIcon
+          title="Te pedimos unas correcciones"
+          description={
+            <>
+              <p className="client-review-notes__body">{reviewNotes}</p>
+              <p className="client-review-notes__hint">
+                Ya está lo que habías guardado. Corrige lo que te indicamos y vuelve a enviar tu
+                información.
+              </p>
+            </>
+          }
+        />
+      )}
 
       <nav className="wizard-steps" aria-label="Etapas">
         <ol className="wizard-steps__list">

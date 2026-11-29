@@ -75,6 +75,8 @@ export async function createEventAction(
         errors: {},
         created: {
           eventId: result.eventId,
+          clientId: readText(formData, 'clientId'),
+          clientFillsContent: readText(formData, 'clientFillsContent') === 'true',
           title: readText(formData, 'title'),
           slug: result.slug,
           accessCode: result.accessCode,

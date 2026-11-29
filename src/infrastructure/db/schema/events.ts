@@ -109,8 +109,11 @@ export const events = pgTable(
      * Las dos cosas son necesarias: timestamptz da el instante correcto para la cuenta
      * regresiva y los recordatorios, y `time_zone` permite mostrar y programar en la
      * hora local del evento aunque el servidor esté en otra región.
+     *
+     * NULL = por definir: el evento se dio de alta sin fecha y la llena el cliente desde su
+     * enlace. No se publica sin ella (increments/2026-11-28_fecha_por_definir.sql).
      */
-    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    startsAt: timestamp('starts_at', { withTimezone: true }),
     timeZone: text('time_zone').notNull().default('America/Merida'),
     city: text('city'),
 
@@ -157,6 +160,10 @@ export const events = pgTable(
     contentSubmittedAt: timestamp('content_submitted_at', { withTimezone: true }),
     changeRequestedAt: timestamp('change_requested_at', { withTimezone: true }),
     changeRequestNote: text('change_request_note'),
+    /** Las correcciones que la plataforma le pidió al cliente al revisar, y cuándo. Se limpian al
+        publicar (increments/2026-11-28_correcciones_del_admin.sql). */
+    reviewNotes: text('review_notes'),
+    reviewNotesAt: timestamp('review_notes_at', { withTimezone: true }),
 
     createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
     /**

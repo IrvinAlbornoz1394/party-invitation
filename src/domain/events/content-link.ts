@@ -12,15 +12,17 @@ import type { PlatformCredentials } from '@/domain/auth/platform-credentials';
  * reenvían, se guardan, acaban donde no deben. Este los acepta con cuatro límites que responden a
  * esas razones:
  *
- *   · **Cinco días** de vigencia, y uno solo vigente por evento: generar otro revoca el anterior.
+ *   · **Tres días** de vigencia, y uno solo vigente por evento: generar otro revoca el anterior.
+ *     El admin no elige: al compartir se reusa el vigente y, si venció, se genera otro solo.
  *   · **Un solo evento.** La sesión que abre alcanza ese evento y nada más, aunque la cuenta sea
  *     la de un organizador con veinte bodas. Lo impone la base de datos (`app.resolve_session`).
- *   · **Se cierra al enviar.** En cuanto el cliente manda su información el enlace deja de abrir
- *     sesiones; para volver a editar hace falta que el admin lo permita.
+ *   · **De un solo uso.** En cuanto el cliente manda su información el enlace queda usado
+ *     (`used_at`) y no vuelve a abrir. Para volver a editar, el admin habilita la edición y se
+ *     comparte un enlace nuevo.
  *   · **No se canjea al abrirse**, sino al pulsar un botón: las vistas previas de WhatsApp abren
  *     los enlaces por su cuenta.
  */
-export const CONTENT_LINK_TTL_MS = 5 * 24 * 60 * 60 * 1000;
+export const CONTENT_LINK_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** El enlace vigente de un evento, tal como lo ve el admin. */
 export interface ActiveContentLink {

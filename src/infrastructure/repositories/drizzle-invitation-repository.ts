@@ -210,7 +210,7 @@ const content: InvitationContent = {
      * serializar. Se escribe en la **hora local del evento** y no en UTC — ver
      * `zonedIsoInstant` para por qué eso último anunciaría la boda un día después.
      */
-    startsAt: zonedIsoInstant(row.startsAt, row.timeZone),
+    startsAt: row.startsAt ? zonedIsoInstant(row.startsAt, row.timeZone) : null,
     city: row.city,
     heroImageUrl: row.heroImageUrl,
     storyImageUrl: row.storyImageUrl,

@@ -948,6 +948,55 @@
 .dash-form__field .dash-form__label {
   margin-top: 0;
 }
+/* Rótulo con una ayuda a la derecha («¿Qué trae cada plan?»). */
+.dash-form__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.dash-form__label-row .dash-form__label {
+  margin-bottom: 0;
+}
+.dash-form__label-row .dash-form__label-action.ant-btn {
+  height: auto;
+  padding: 0;
+  font-size: 12px;
+}
+
+/* La ayuda de planes del alta (`PlanGuideDialog`). */
+.plan-guide__plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--dash-gap-sm);
+  margin-bottom: var(--dash-gap);
+}
+.plan-guide__plan {
+  padding: 12px 14px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-sm);
+}
+.plan-guide__name {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dash-ink);
+}
+.plan-guide__price {
+  margin: 0;
+  font-size: 14px;
+  color: var(--dash-ink);
+}
+.plan-guide__period {
+  color: var(--dash-ink-soft);
+}
+.plan-guide__description {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dash-ink-soft);
+}
 /* En una fila, el aire lo reparte la retícula: sumarle el del campo dejaría el primer renglón
    más separado que los de al lado. La fila declara su propio margen donde está definida. */
 .dash-field-row .dash-form__field {
@@ -1791,6 +1840,21 @@
 
 /* ── Enlace para el cliente (`ContentLinkDialog`) ─────────────────────────── */
 
+/* El aviso del alta: el enlace de la invitación y, debajo, compartir el del cliente. */
+.new-event-notice {
+  display: grid;
+  justify-items: start;
+  gap: var(--dash-gap-sm);
+}
+
+.new-event-notice .ant-btn {
+  max-width: 100%;
+  white-space: normal;
+  height: auto;
+  min-height: 32px;
+  text-align: left;
+}
+
 .content-link {
   display: grid;
   gap: var(--dash-gap-sm);
@@ -1800,6 +1864,60 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--dash-gap-xs);
+}
+
+.content-link__event {
+  margin: 0 0 var(--dash-gap-sm);
+  font-size: 13px;
+  color: var(--dash-ink-soft);
+}
+.content-link__intro {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dash-ink);
+}
+/* El enlace y «Copiar» en una sola línea; en un teléfono el botón baja. */
+.content-link__url {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dash-gap-xs);
+}
+.content-link__url .ant-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.content-link__notes {
+  padding: 10px 14px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-sm);
+}
+.content-link__notes-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dash-ink-soft);
+}
+.content-link__notes .content-link__facts {
+  margin-top: 4px;
+}
+.content-link__request {
+  font-size: 13px;
+  color: var(--dash-ink);
+}
+.content-link__request p {
+  margin: 4px 0 0;
+  color: var(--dash-ink-soft);
+}
+.dash-publish__notes {
+  white-space: pre-line;
+}
+.content-link__warning {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dash-ink-soft);
 }
 
 .content-link__facts {

@@ -46,7 +46,11 @@ import { EditEventDetails } from '@/application/events/edit-event-details';
 import { PublishEvent } from '@/application/events/publish-event';
 import { ManageContentLink, RedeemContentLink } from '@/application/events/manage-content-link';
 import { DrizzleContentLinkRepository } from './repositories/drizzle-content-link-repository';
-import { ReopenContentForClient, RequestContentChanges } from '@/application/events/request-content-changes';
+import {
+  ReopenContentForClient,
+  RequestContentChanges,
+  RequestCorrections,
+} from '@/application/events/request-content-changes';
 import { SubmitEventContent } from '@/application/events/submit-event-content';
 import {
   FindEventForPlatform,
@@ -263,6 +267,7 @@ const lazyEventNotifier: EventNotifier = {
   notifyEventCreated: (notice) => eventNotifier().notifyEventCreated(notice),
   notifyContentSubmitted: (notice) => eventNotifier().notifyContentSubmitted(notice),
   notifyChangesRequested: (notice) => eventNotifier().notifyChangesRequested(notice),
+  notifyCorrectionsRequested: (notice) => eventNotifier().notifyCorrectionsRequested(notice),
 };
 
 let prospectNotifierInstance: ProspectNotifier | null = null;
@@ -386,6 +391,8 @@ export const requestContentChanges = new RequestContentChanges(
   env.NEXT_PUBLIC_SITE_URL,
 );
 export const reopenContentForClient = new ReopenContentForClient(eventRepository);
+/** Al revisar: la plataforma le pide correcciones al cliente, con observaciones y enlace nuevo. */
+export const requestCorrections = new RequestCorrections(eventRepository, manageContentLink, lazyEventNotifier);
 
 /**
  * El catálogo de la plataforma. Solo lectura: lo administra el rol dueño de Postgres, no la

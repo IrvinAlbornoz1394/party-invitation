@@ -12,6 +12,9 @@ export interface ClientProgress {
   readonly submittedAt: Date | null;
   readonly changeRequestedAt: Date | null;
   readonly changeRequestNote: string | null;
+  /** Las correcciones que le pidió la plataforma al revisar (`null` si no hay pendientes). */
+  readonly reviewNotes: string | null;
+  readonly reviewNotesAt: Date | null;
 }
 
 export const NO_CLIENT_PROGRESS: ClientProgress = {
@@ -20,6 +23,8 @@ export const NO_CLIENT_PROGRESS: ClientProgress = {
   submittedAt: null,
   changeRequestedAt: null,
   changeRequestNote: null,
+  reviewNotes: null,
+  reviewNotesAt: null,
 };
 
 /**

@@ -2,24 +2,28 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { Alert, Button, Input, Modal, Skeleton } from 'antd';
-import { MessageCircle, RefreshCw } from 'lucide-react';
+import { MessageCircle, RefreshCw, Share2, Unlock } from 'lucide-react';
 import {
   generateContentLinkAction,
-  loadContentLinkAction,
+  reopenAndShareAction,
+  shareContentLinkAction,
   type ContentLinkView,
 } from '@/app/admin/(authenticated)/eventos/enlace/actions';
 import { formatDate } from '../format';
 import { CopyButton } from '../primitives/CopyButton';
 
 /**
- * El enlace para que el cliente llene su información, listo para copiar y pegar en su WhatsApp.
+ * El enlace para que el cliente llene su información: un modal solo para eso, con el enlace,
+ * el botón de copiar, las indicaciones y las notas.
  *
- * Ya no se manda por correo (decisión del 2026-11-18): la conversación con el cliente está en
- * WhatsApp, y ahí es donde tiene que llegar. El modal enseña el enlace vigente —el mismo cada vez
- * que se abre, mientras no venza— o genera uno si no hay.
+ * El admin no decide qué enlace mandar. Al abrir, el servidor devuelve el que toca
+ * (`shareContentLinkAction`): el vigente mientras dure —tres días— o uno nuevo si ya venció.
  *
- * «Generar uno nuevo» invalida el anterior. Es lo que se hace si el enlace se mandó a quien no
- * era, o si el cliente lo perdió y ya venció.
+ * Si el cliente ya envió su información, o la invitación está publicada, el formulario está
+ * cerrado y su enlace ya se usó. Entonces el modal lo dice y ofrece habilitar la edición, que
+ * emite un enlace nuevo en el mismo paso (es lo que se hace cuando pide correcciones).
+ *
+ * «Generar uno nuevo» invalida el anterior: para cuando se mandó a quien no era.
  */
 export function ContentLinkDialog({
   event,
@@ -34,82 +38,164 @@ export function ContentLinkDialog({
 }) {
   const [view, setView] = useState<ContentLinkView | null>(null);
   const [pending, startTransition] = useTransition();
+  /* El sistema de compartir del teléfono (o del navegador que lo tenga). Se mira tras montar
+     para que el servidor y el navegador pinten lo mismo. */
+  const [canShare, setCanShare] = useState(false);
+
+  useEffect(() => setCanShare(typeof navigator !== 'undefined' && 'share' in navigator), []);
+
+  /* Por id y no por objeto: quien abre puede pasar un objeto nuevo en cada render. */
+  const eventId = event?.id ?? null;
 
   useEffect(() => {
-    if (!event) return;
+    if (!eventId) return;
 
     setView(null);
-    startTransition(async () => setView(await loadContentLinkAction(event.id)));
-  }, [event]);
+    startTransition(async () => setView(await shareContentLinkAction(eventId)));
+  }, [eventId]);
 
-  const generate = () => {
-    if (!event) return;
-    startTransition(async () => setView(await generateContentLinkAction(event.id)));
+  const run = (action: (id: string) => Promise<ContentLinkView>) => {
+    if (!eventId) return;
+    startTransition(async () => setView(await action(eventId)));
   };
 
-  const whatsappHref =
+  const message =
     view?.status === 'active'
-      ? whatsappUrl(
-          clientPhone ?? null,
-          `¡Hola! Aquí puedes llenar los datos de tu invitación «${event?.title ?? ''}»: ${view.url}\n\nEl enlace vale cinco días. Puedes guardar y volver cuando quieras.`,
-        )
+      ? `¡Hola! Aquí puedes llenar los datos de tu invitación «${event?.title ?? ''}»: ${view.url}\n\nEl enlace vale tres días. Puedes guardar y volver cuando quieras; cuando termines, pulsa «Enviar».`
       : null;
+
+  const whatsappHref = message ? whatsappUrl(clientPhone ?? null, message) : null;
+
+  /* Cancelar la hoja de compartir rechaza la promesa: no es un error que haya que enseñar. */
+  const share = () => {
+    if (message) navigator.share({ text: message }).catch(() => undefined);
+  };
 
   return (
     <Modal
       open={event !== null}
       onCancel={onClose}
-      title="Enlace para el cliente"
+      title="Enlace para que el cliente llene su información"
       footer={null}
       destroyOnHidden
     >
-      {event && <p className="dash-form__help" style={{ marginTop: 0 }}>{event.title}</p>}
+      {event && <p className="content-link__event">{event.title}</p>}
 
-      {view === null && <Skeleton active paragraph={{ rows: 2 }} title={false} />}
+      {view === null && <Skeleton active paragraph={{ rows: 3 }} title={false} />}
 
       {view?.status === 'error' && <Alert type="error" showIcon title={view.message} />}
 
+      {/* Solo pasa si falla la emisión justo después de comprobar que no había vigente. */}
       {view?.status === 'none' && (
-        <>
-          <p>
-            Todavía no hay un enlace vigente para este evento. Al generarlo, el cliente podrá entrar a
-            llenar su información durante cinco días, sin pedir código.
-          </p>
-          <Button type="primary" size="large" loading={pending} onClick={generate}>
-            Generar enlace
-          </Button>
-        </>
+        <Button type="primary" size="large" loading={pending} onClick={() => run(generateContentLinkAction)}>
+          Generar enlace
+        </Button>
+      )}
+
+      {view?.status === 'locked' && (
+        <div className="content-link">
+          <Alert
+            type="info"
+            showIcon
+            title={
+              view.reason === 'submitted'
+                ? 'El cliente ya envió su información'
+                : 'La invitación ya está publicada'
+            }
+            description={
+              view.reason === 'submitted'
+                ? 'Su enlace ya se usó y el formulario está cerrado. Si quiere hacer correcciones, habilítale la edición: se genera un enlace nuevo para compartirle.'
+                : 'El formulario del cliente está cerrado. Si quiere hacer cambios, habilítale la edición: se genera un enlace nuevo para compartirle.'
+            }
+          />
+
+          {view.changeRequestedAt && (
+            <div className="content-link__request">
+              <strong>Pidió cambios el {formatDate(new Date(view.changeRequestedAt))}.</strong>
+              {view.changeRequestNote && <p>«{view.changeRequestNote}»</p>}
+            </div>
+          )}
+
+          {view.reason === 'published' && (
+            <p className="content-link__warning">
+              Al habilitar la edición la invitación vuelve a borrador y deja de verse hasta que la
+              publiques de nuevo.
+            </p>
+          )}
+
+          <div>
+            <Button
+              type="primary"
+              size="large"
+              icon={<Unlock size={15} aria-hidden="true" />}
+              loading={pending}
+              onClick={() => run(reopenAndShareAction)}
+            >
+              Habilitar edición y generar enlace
+            </Button>
+          </div>
+        </div>
       )}
 
       {view?.status === 'active' && (
         <div className="content-link">
-          <Input readOnly value={view.url} aria-label="Enlace para el cliente" onFocus={(e) => e.target.select()} />
+          <p className="content-link__intro">
+            Mándale este enlace al cliente. Entra sin código, llena los datos de su invitación y
+            puede guardar y volver las veces que quiera hasta enviarla.
+          </p>
+
+          <div className="content-link__url">
+            <Input
+              readOnly
+              size="large"
+              value={view.url}
+              aria-label="Enlace para el cliente"
+              onFocus={(e) => e.target.select()}
+            />
+            <CopyButton value={view.url} label="Copiar" size="large" />
+          </div>
 
           <div className="content-link__actions">
-            <CopyButton value={view.url} label="Copiar enlace" />
             {whatsappHref && (
               <a href={whatsappHref} target="_blank" rel="noreferrer">
                 <Button icon={<MessageCircle size={15} aria-hidden="true" />}>Abrir en WhatsApp</Button>
               </a>
             )}
+            {canShare && (
+              <Button icon={<Share2 size={15} aria-hidden="true" />} onClick={share}>
+                Compartir
+              </Button>
+            )}
           </div>
 
-          <ul className="content-link__facts">
-            <li>Vence el {formatDate(new Date(view.expiresAt))}.</li>
-            <li>
-              {view.openedAt
-                ? `El cliente ya entró (${formatDate(new Date(view.openedAt))}).`
-                : 'El cliente todavía no lo abre.'}
-            </li>
-            <li>Solo sirve para este evento, y deja de funcionar cuando el cliente envía su información.</li>
-          </ul>
+          <div className="content-link__notes">
+            <p className="content-link__notes-title">Notas</p>
+            <ul className="content-link__facts">
+              <li>
+                Vigente hasta el <strong>{formatDate(new Date(view.expiresAt))}</strong>. Mientras
+                dure, aquí siempre aparece este mismo; si vence sin que el cliente termine, al volver
+                a abrir este modal se genera uno nuevo.
+              </li>
+              <li>
+                {view.openedAt
+                  ? `El cliente ya entró (${formatDate(new Date(view.openedAt))}).`
+                  : 'El cliente todavía no lo abre.'}
+              </li>
+              <li>
+                Es de un solo uso: cuando el cliente envía su información deja de servir. Si después
+                pide correcciones, habilítale la edición desde aquí.
+              </li>
+              <li>Solo sirve para este evento. No lo compartas en grupos: quien lo abra puede editar.</li>
+            </ul>
+          </div>
 
           <Button
             type="link"
-            icon={<RefreshCw size={14} aria-hidden="true" />}
+            size="small"
+            icon={<RefreshCw size={13} aria-hidden="true" />}
             loading={pending}
-            onClick={generate}
-            style={{ paddingInline: 0 }}
+            onClick={() => run(generateContentLinkAction)}
+            style={{ paddingInline: 0, justifySelf: 'start' }}
           >
             Generar uno nuevo (el anterior deja de servir)
           </Button>

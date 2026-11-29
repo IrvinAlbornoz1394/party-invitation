@@ -4,7 +4,7 @@ import type { TableProps } from 'antd';
 import { Building2, CalendarDays, CircleCheck, FileText } from 'lucide-react';
 import type { ClientSummary } from '@/domain/clients/client-repository';
 import type { EventSummary } from '@/domain/events/event-repository';
-import { formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
+import { compareDates, formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
 import { IdentityCell } from '../primitives/Cell';
 import { DataTable } from '../primitives/DataTable';
 import { Meter } from '../primitives/Meter';
@@ -43,7 +43,7 @@ export function OverviewScreen({
   // para decidir nada.
   const upcoming = events
     .filter((event) => isUpcoming(event.startsAt))
-    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    .sort((a, b) => compareDates(a.startsAt, b.startsAt));
 
   /*
    * Distribución por plan. Se cuenta sobre los eventos y no sobre los clientes porque el

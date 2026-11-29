@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { isReservedSlug, normalizeEventSlug, slugifyEventName } from './event-slug';
 import { paletteKeySchema } from '@/domain/invitation/palettes';
 import { isSupportedTimeZone } from './event-time-zone';
+import { checkDateTimePair, optionalEventDate, optionalEventTime } from './event-date-fields';
 
 /**
  * Lo que hace falta para dar de alta un evento.
@@ -53,8 +54,9 @@ export const newEventSchema = z
      */
     title: z.string().trim().min(2, 'Escribe cómo se llamará el evento en el panel.').max(160),
     celebrantName: z.string().trim().min(1, 'Escribe el nombre de quien celebra.').max(120),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Elige la fecha del evento.'),
-    time: z.string().regex(/^\d{2}:\d{2}$/, 'Elige la hora del evento.'),
+    /** Vacías las dos = por definir: las llena el cliente desde su enlace. Ver `event-date-fields.ts`. */
+    date: optionalEventDate,
+    time: optionalEventTime,
     timeZone: z
       .string()
       .refine(isSupportedTimeZone, 'Elige la zona horaria en la que ocurre el evento.'),
@@ -73,6 +75,7 @@ export const newEventSchema = z
       .default(false)
       .transform((value) => value === true || value === 'true'),
   })
+  .superRefine(checkDateTimePair)
   /*
    * La dirección se resuelve al final y no en el campo, porque depende de otro: derivarla del
    * nombre de quien celebra exige tener ese nombre ya validado. Un `.refine` sobre `slug` no

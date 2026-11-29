@@ -3,7 +3,7 @@
 import type { TableProps } from 'antd';
 import { CalendarDays, CircleCheck, Clock } from 'lucide-react';
 import type { EventSummary } from '@/domain/events/event-repository';
-import { formatDate, formatDaysUntil, isUpcoming } from '../format';
+import { compareDates, formatDate, formatDaysUntil, isUpcoming } from '../format';
 import { IdentityCell } from '../primitives/Cell';
 import { DataTable } from '../primitives/DataTable';
 import { EmptyState } from '../primitives/EmptyState';
@@ -30,7 +30,7 @@ export function ClientOverviewScreen({ events }: { readonly events: readonly Eve
   const published = events.filter((event) => event.status === 'published').length;
   const upcoming = events
     .filter((event) => isUpcoming(event.startsAt))
-    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    .sort((a, b) => compareDates(a.startsAt, b.startsAt));
   const next = upcoming.at(0);
 
   if (events.length === 0) {
@@ -110,7 +110,7 @@ const columns: TableProps<EventSummary>['columns'] = [
     dataIndex: 'startsAt',
     key: 'startsAt',
     width: 168,
-    sorter: (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
+    sorter: (a, b) => compareDates(a.startsAt, b.startsAt),
     defaultSortOrder: 'ascend',
     render: (date: Date) => (
       <IdentityCell

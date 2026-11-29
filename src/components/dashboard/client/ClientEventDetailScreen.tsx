@@ -87,7 +87,12 @@ export function ClientEventDetailScreen({
               { label: 'Fecha', value: formatLongDate(event.startsAt) },
               {
                 label: 'Cuándo',
-                value: isUpcoming(event.startsAt) ? formatDaysUntil(event.startsAt) : 'Ya se celebró',
+                value:
+                  event.startsAt === null
+                    ? 'Falta elegir la fecha'
+                    : isUpcoming(event.startsAt)
+                      ? formatDaysUntil(event.startsAt)
+                      : 'Ya se celebró',
               },
               { label: 'Dirección', value: <CodeCell>/{event.slug}</CodeCell> },
               {

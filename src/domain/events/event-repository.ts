@@ -26,7 +26,8 @@ export interface EventSummary {
   readonly title: string;
   readonly slug: string;
   readonly status: string;
-  readonly startsAt: Date;
+  /** `null` = por definir: el cliente la llena desde su enlace. */
+  readonly startsAt: Date | null;
   readonly planKey: string;
   /**
    * El código que protege la invitación, en claro.
@@ -69,7 +70,8 @@ export interface EventOverview {
   readonly eventTypeName: string;
   readonly templateName: string;
   readonly themeName: string;
-  readonly startsAt: Date;
+  /** `null` = por definir. */
+  readonly startsAt: Date | null;
   /** Nulas hasta que se publica: la vigencia empieza a correr ese día. */
   readonly publishedAt: Date | null;
   readonly expiresAt: Date | null;
@@ -335,6 +337,17 @@ export interface EventRepository {
    * de estarlo mientras tanto, igual que al corregir el contenido desde el admin.
    */
   reopenForClient(credentials: PlatformCredentials, clientId: string, eventId: string): Promise<boolean>;
+
+  /**
+   * Como `reopenForClient`, con las observaciones de lo que tiene que corregir. Solo desde
+   * revisión o publicado. Las observaciones se guardan en el evento hasta publicar.
+   */
+  requestCorrections(
+    credentials: PlatformCredentials,
+    clientId: string,
+    eventId: string,
+    notes: string,
+  ): Promise<boolean>;
 
   /**
    * Regresa a borrador un evento publicado porque su contenido cambió. Devuelve si lo hizo: con el

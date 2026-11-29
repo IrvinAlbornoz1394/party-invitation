@@ -44,7 +44,7 @@ type PlatformEventRow = {
   title: string;
   slug: string;
   status: string;
-  starts_at: string;
+  starts_at: string | null;
   plan_key: string;
   access_code: string;
   [column: string]: unknown;
@@ -122,7 +122,7 @@ export class DrizzleEventRepository implements EventRepository {
                   ${input.accessCode},
                   ${input.title},
                   ${input.celebrantName},
-                  (${`${input.date} ${input.time}`}::timestamp at time zone ${input.timeZone}),
+                  ${startsAtSql(input.date, input.time, input.timeZone)},
                   ${input.timeZone},
                   ${input.clientFillsContent},
                   ${input.actorUserId}::uuid
@@ -769,7 +769,7 @@ export class DrizzleEventRepository implements EventRepository {
       title: row.title,
       slug: row.slug,
       status: row.status,
-      startsAt: new Date(row.starts_at),
+      startsAt: row.starts_at ? new Date(row.starts_at) : null,
       planKey: row.plan_key,
       accessCode: row.access_code,
       clientFillsContent: row.client_fills_content,
@@ -883,12 +883,17 @@ export class DrizzleEventRepository implements EventRepository {
                  set status = 'published',
                      /* Se conserva si ya existe: es la primera publicación. */
                      published_at = coalesce(e.published_at, now()),
+                     /* Las correcciones pedidas ya se atendieron: se publica lo revisado. */
+                     review_notes = null,
+                     review_notes_at = null,
                      expires_at = e.starts_at + make_interval(months => p.duration_months),
                      updated_at = now()
                 from public.plans p
                where e.id = ${eventId}::uuid
                  and p.key = e.plan_key
-                 and e.status in ('draft', 'review')`,
+                 and e.status in ('draft', 'review')
+                 /* Sin fecha no hay vigencia que contar ni invitación que anunciar. */
+                 and e.starts_at is not null`,
         );
 
         return (result.rowCount ?? 0) > 0;
@@ -976,6 +981,48 @@ export class DrizzleEventRepository implements EventRepository {
     return reopened ?? false;
   }
 
+  async requestCorrections(
+    credentials: PlatformCredentials,
+    clientId: string,
+    eventId: string,
+    notes: string,
+  ): Promise<boolean> {
+    const updated = await withAuthorizedClientContext(
+      hashSessionToken(credentials.sessionToken),
+      clientId,
+      async (tx) => {
+        /* Como `reopenForClient`, más las observaciones: el formulario vuelve al cliente con lo que
+           ya había guardado y con lo que se le pide corregir. */
+        const result = await tx.execute(
+          sql`update public.events
+                 set status = 'draft',
+                     client_fills_content = true,
+                     content_submitted_at = null,
+                     change_requested_at = null,
+                     change_request_note = null,
+                     review_notes = ${notes},
+                     review_notes_at = now(),
+                     updated_at = now()
+               where id = ${eventId}::uuid
+                 and status in ('review', 'published')`,
+        );
+
+        if ((result.rowCount ?? 0) === 0) return false;
+
+        await tx.execute(
+          sql`insert into public.audit_log (client_id, user_id, action, entity_type, entity_id, metadata, ip)
+              values (${clientId}::uuid, ${credentials.actor.userId}::uuid,
+                      'event.corrections_requested', 'event', ${eventId}::uuid,
+                      ${JSON.stringify({ notes })}::jsonb, ${credentials.clientIp}::inet)`,
+        );
+
+        return true;
+      },
+    );
+
+    return updated ?? false;
+  }
+
   async includedFeatures(scope: TenantScope, eventId: string): Promise<readonly string[]> {
     return withTenant(scope, (tx) => includedFeaturesOf(tx, eventId));
   }
@@ -1061,8 +1108,9 @@ export class DrizzleEventRepository implements EventRepository {
         template_id: string;
         theme_id: string;
         palette_key: string | null;
-        date: string;
-        time: string;
+        /* NULL si la fecha está por definir. */
+        date: string | null;
+        time: string | null;
         time_zone: string;
         [column: string]: unknown;
       }>(
@@ -1088,8 +1136,8 @@ export class DrizzleEventRepository implements EventRepository {
         templateId: row.template_id,
         themeId: row.theme_id,
         paletteKey: row.palette_key,
-        date: row.date,
-        time: row.time,
+        date: row.date ?? '',
+        time: row.time ?? '',
         timeZone: row.time_zone,
       };
     });
@@ -1171,8 +1219,7 @@ export class DrizzleEventRepository implements EventRepository {
                                e.palette_key)
                               is distinct from (
                                 ${details.title}::text,
-                                (${`${details.date} ${details.time}`}::timestamp
-                                  at time zone ${details.timeZone}),
+                                ${startsAtSql(details.date, details.time, details.timeZone)},
                                 ${details.timeZone}::text,
                                 ${details.planKey}::text,
                                 ${details.templateId}::uuid,
@@ -1183,17 +1230,16 @@ export class DrizzleEventRepository implements EventRepository {
                          else e.status
                        end,
                        title = ${details.title},
-                       starts_at = (${`${details.date} ${details.time}`}::timestamp
-                                     at time zone ${details.timeZone}),
+                       starts_at = ${startsAtSql(details.date, details.time, details.timeZone)},
                        time_zone = ${details.timeZone},
                        plan_key = ${details.planKey},
                        template_id = ${details.templateId}::uuid,
                        theme_id = ${details.themeId}::uuid,
                        palette_key = ${details.paletteKey},
                        expires_at = case
-                         when e.published_at is not null
-                           then (${`${details.date} ${details.time}`}::timestamp
-                                  at time zone ${details.timeZone})
+                         /* Sin fecha (por definir) se queda la vigencia que tenía. */
+                         when e.published_at is not null and ${details.date !== ''}
+                           then ${startsAtSql(details.date, details.time, details.timeZone)}
                                 + make_interval(
                                     months => (select p.duration_months from public.plans p
                                                 where p.key = ${details.planKey}))
@@ -1377,6 +1423,16 @@ async function authorizeClient(
  * Si el plan de la fila de `events` que se está actualizando incluye una funcionalidad. Va dentro
  * del UPDATE, así que mira el plan de **esa** fila y no uno que llegue de fuera.
  */
+/**
+ * El instante del evento en su zona, o NULL si la fecha está por definir (`''`). Ver
+ * `domain/events/event-date-fields.ts`: las dos vienen juntas o ninguna.
+ */
+function startsAtSql(date: string, time: string, timeZone: string) {
+  return date === '' || time === ''
+    ? sql`null::timestamptz`
+    : sql`(${`${date} ${time}`}::timestamp at time zone ${timeZone})`;
+}
+
 function planIncludes(featureKey: string) {
   return sql`exists (
     select 1 from public.plan_features pf
@@ -1627,6 +1683,8 @@ const PROGRESS_COLUMNS = {
   contentSubmittedAt: events.contentSubmittedAt,
   changeRequestedAt: events.changeRequestedAt,
   changeRequestNote: events.changeRequestNote,
+  reviewNotes: events.reviewNotes,
+  reviewNotesAt: events.reviewNotesAt,
 };
 
 /** Agrupa esas columnas en `clientProgress`, que es como las lee el dominio. */
@@ -1637,9 +1695,20 @@ function withProgress<
     contentSubmittedAt: Date | null;
     changeRequestedAt: Date | null;
     changeRequestNote: string | null;
+    reviewNotes: string | null;
+    reviewNotesAt: Date | null;
   },
 >(row: T): Omit<T, keyof typeof PROGRESS_COLUMNS> & { clientProgress: ClientProgress } {
-  const { clientOpenedAt, clientSavedAt, contentSubmittedAt, changeRequestedAt, changeRequestNote, ...rest } = row;
+  const {
+    clientOpenedAt,
+    clientSavedAt,
+    contentSubmittedAt,
+    changeRequestedAt,
+    changeRequestNote,
+    reviewNotes,
+    reviewNotesAt,
+    ...rest
+  } = row;
 
   return {
     ...rest,
@@ -1649,6 +1718,8 @@ function withProgress<
       submittedAt: contentSubmittedAt,
       changeRequestedAt,
       changeRequestNote,
+      reviewNotes,
+      reviewNotesAt,
     },
   };
 }

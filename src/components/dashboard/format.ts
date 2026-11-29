@@ -41,15 +41,22 @@ export function initials(name: string): string {
  */
 const PANEL_TIME_ZONE = DEFAULT_EVENT_TIME_ZONE;
 
-/** Fecha corta: "7 ago 2026". La de las tablas. */
-export function formatDate(value: Date, timeZone: string = PANEL_TIME_ZONE): string {
+/** Lo que se escribe en lugar de la fecha de un evento que todavía no la tiene. */
+export const DATE_TO_BE_DEFINED = 'Por definir';
+
+/** Fecha corta: "7 ago 2026". La de las tablas. `null` (fecha del evento por definir) → «Por definir». */
+export function formatDate(value: Date | null, timeZone: string = PANEL_TIME_ZONE): string {
+  if (value === null) return DATE_TO_BE_DEFINED;
+
   return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone }).format(
     new Date(value),
   );
 }
 
 /** Fecha larga: "viernes, 7 de agosto de 2026". Para encabezados y fichas. */
-export function formatLongDate(value: Date, timeZone: string = PANEL_TIME_ZONE): string {
+export function formatLongDate(value: Date | null, timeZone: string = PANEL_TIME_ZONE): string {
+  if (value === null) return DATE_TO_BE_DEFINED;
+
   return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'full', timeZone }).format(new Date(value));
 }
 
@@ -83,22 +90,39 @@ function calendarDay(value: Date, timeZone: string): number {
  * 08:00 debe decir "mañana" aunque falten menos de 24 horas.
  */
 export function formatDaysUntil(
-  value: Date,
+  value: Date | null,
   now: Date = new Date(),
   timeZone: string = PANEL_TIME_ZONE,
 ): string {
+  /* Sin fecha no hay cuenta: vacío, y quien lo pinte ya puso «Por definir» al lado. */
+  if (value === null) return '';
+
   const days = Math.round((calendarDay(value, timeZone) - calendarDay(now, timeZone)) / 86_400_000);
 
   return new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' }).format(days, 'day');
 }
 
-/** Si una fecha todavía no ha pasado, contando el día en curso como futuro. */
+/**
+ * Si una fecha todavía no ha pasado, contando el día en curso como futuro.
+ *
+ * Una fecha por definir (`null`) no es «próxima»: no entra en «el siguiente evento» de los
+ * resúmenes. Quien tenga que distinguirla de «ya pasó» la mira antes.
+ */
 export function isUpcoming(
-  value: Date,
+  value: Date | null,
   now: Date = new Date(),
   timeZone: string = PANEL_TIME_ZONE,
 ): boolean {
+  if (value === null) return false;
+
   return calendarDay(value, timeZone) >= calendarDay(now, timeZone);
+}
+
+/** Para ordenar por fecha, de la más próxima a la más lejana; las por definir, al final. */
+export function compareDates(a: Date | null, b: Date | null): number {
+  if (a === null || b === null) return a === b ? 0 : a === null ? 1 : -1;
+
+  return a.getTime() - b.getTime();
 }
 
 /**

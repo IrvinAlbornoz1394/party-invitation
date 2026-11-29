@@ -96,6 +96,7 @@ export default async function EventContentPage({
       blockLists={sections.lists}
       baseTexts={base}
       basicsSaved={progress?.clientProgress.savedAt != null}
+      reviewNotes={progress?.clientProgress.reviewNotes ?? null}
       timeZone={TIME_ZONE_LABEL}
       action={saveEventContentAction}
       uploadAction={uploadEventImageAction}

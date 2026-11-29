@@ -17,7 +17,7 @@ import {
 import type { NewEventOptions } from '@/application/events/create-event';
 import type { ClientSummary } from '@/domain/clients/client-repository';
 import type { EventSummary } from '@/domain/events/event-repository';
-import { formatDate, formatDaysUntil, isUpcoming } from '../format';
+import { compareDates, formatDate, formatDaysUntil, isUpcoming } from '../format';
 import { CodeCell, IdentityCell } from '../primitives/Cell';
 import { DataTable } from '../primitives/DataTable';
 import { FactList } from '../primitives/FactList';
@@ -99,7 +99,7 @@ export function ClientDetailScreen({
   const published = events.filter((event) => event.status === 'published').length;
   const upcoming = events
     .filter((event) => isUpcoming(event.startsAt))
-    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+    .sort((a, b) => compareDates(a.startsAt, b.startsAt));
   const next = upcoming.at(0);
 
   return (
@@ -146,7 +146,11 @@ export function ClientDetailScreen({
         }
       />
 
-      <NewEventNotice state={feedback} onDismiss={() => setFeedback(INITIAL_NEW_EVENT_STATE)} />
+      <NewEventNotice
+        state={feedback}
+        onDismiss={() => setFeedback(INITIAL_NEW_EVENT_STATE)}
+        clientPhone={client.contactPhone}
+      />
 
       <div role="status" aria-live="polite">
         {editFeedback.message && (
@@ -328,7 +332,7 @@ const columns: NonNullable<TableProps<EventSummary>['columns']> = [
     dataIndex: 'startsAt',
     key: 'startsAt',
     width: 164,
-    sorter: (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
+    sorter: (a, b) => compareDates(a.startsAt, b.startsAt),
     defaultSortOrder: 'descend',
     render: (date: Date) => (
       <IdentityCell primary={formatDate(date)} secondary={formatDaysUntil(date)} />

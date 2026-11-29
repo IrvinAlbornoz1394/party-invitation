@@ -95,8 +95,13 @@ export interface EventContentSource {
   readonly eventTypeLabel: string | null;
   readonly tagline: string | null;
   readonly story: string | null;
-  /** El instante del evento en ISO con desfase. De aquí salen fecha y hora escritas. */
-  readonly startsAt: string;
+  /**
+   * El instante del evento en ISO con desfase. De aquí salen fecha y hora escritas.
+   *
+   * `null` = por definir. La portada y el calendario no validan sin él, así que no se pintan y el
+   * chequeo de contenido completo pide «La fecha y la hora».
+   */
+  readonly startsAt: string | null;
   readonly city: string | null;
   readonly heroImageUrl: string | null;
   readonly storyImageUrl: string | null;
@@ -153,7 +158,7 @@ function fullNameOf(source: EventContentSource): string {
  * `event-date.ts` para por qué eso último daría un día distinto en el móvil del invitado.
  */
 function dateLabelOf(source: EventContentSource): string | null {
-  const parts = eventDateParts(source.startsAt);
+  const parts = source.startsAt ? eventDateParts(source.startsAt) : null;
 
   if (!parts) return null;
 

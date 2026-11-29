@@ -1021,8 +1021,9 @@ $$;
 -- Resultados:
 --   ok         → sesión creada; devuelve el evento y cuándo vence la sesión
 --   invalid    → no existe, o se reemplazó por uno más nuevo
---   expired    → pasaron sus cinco días
---   closed     → el cliente ya envió su información (o el evento ya no está en borrador)
+--   expired    → pasaron sus tres días
+--   closed     → el enlace ya se usó (el cliente envió su información) o el evento ya no está
+--                en borrador
 --   no-account → el cliente no tiene cuenta dueña activa con la que entrar
 create or replace function app.redeem_content_link(
   p_token_hash   text,
@@ -1050,6 +1051,12 @@ begin
 
   if not found then
     return query select 'invalid'::text, null::uuid, null::timestamptz;
+    return;
+  end if;
+
+  -- De un solo uso: ya envió con él. Antes que el vencimiento, porque es lo que hay que decirle.
+  if v_link.used_at is not null then
+    return query select 'closed'::text, v_link.event_id, null::timestamptz;
     return;
   end if;
 
@@ -1157,11 +1164,42 @@ begin
      where l.client_id = p_client_id
        and l.event_id = p_event_id
        and l.revoked_at is null
+       and l.used_at is null
        and l.expires_at > now()
      order by l.created_at desc
      limit 1;
 end;
 $$;
+
+-- ── El enlace se usa al enviar ────────────────────────────────────────────────
+--
+-- Cuando el cliente envía su información (`content_submitted_at` pasa a tener valor), su enlace
+-- queda usado y no vuelve a abrir. Va por trigger y no en `sendToReview` porque la tabla está
+-- sellada para la aplicación: el envío corre con la sesión del cliente.
+create or replace function app.use_content_links_on_submit()
+returns trigger
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  update public.content_links l
+     set used_at = now()
+   where l.event_id = new.id
+     and l.used_at is null
+     and l.revoked_at is null;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists use_content_links_on_submit on public.events;
+create trigger use_content_links_on_submit
+  after update of content_submitted_at on public.events
+  for each row
+  when (new.content_submitted_at is not null
+        and new.content_submitted_at is distinct from old.content_submitted_at)
+  execute function app.use_content_links_on_submit();
 
 create or replace function app.issue_content_link(
   p_session_hash text,

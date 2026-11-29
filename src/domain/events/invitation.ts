@@ -21,7 +21,8 @@ export interface Invitation {
   readonly celebrantLastName: string | null;
   readonly eventTypeLabel: string | null;
   readonly tagline: string | null;
-  readonly startsAt: Date;
+  /** `null` = por definir. Una invitación publicada siempre la tiene: no se publica sin ella. */
+  readonly startsAt: Date | null;
   readonly timeZone: string;
   readonly city: string | null;
   readonly storyImageUrl: string | null;

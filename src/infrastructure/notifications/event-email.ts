@@ -2,6 +2,7 @@ import 'server-only';
 
 import type {
   ChangesRequestedNotice,
+  CorrectionsRequestedNotice,
   ContentSubmittedNotice,
   EventCreatedNotice,
   EventNotifier,
@@ -70,6 +71,17 @@ export class ResendEventNotifier implements EventNotifier {
 
     return result.outcome === 'sent';
   }
+
+  async notifyCorrectionsRequested(notice: CorrectionsRequestedNotice): Promise<boolean> {
+    const result = await this.client.sendEmail({
+      to: notice.to.email,
+      subject: `Te pedimos unas correcciones · ${notice.eventTitle}`,
+      html: correctionsHtml(notice),
+      text: correctionsText(notice),
+    });
+
+    return result.outcome === 'sent';
+  }
 }
 
 /**
@@ -84,7 +96,7 @@ export class ConsoleEventNotifier implements EventNotifier {
     console.info(
       box('EVENTO CREADO (correo sin configurar)', [
         `Para:  ${notice.to.email}${notice.to.phone ? ` · ${notice.to.phone}` : ''}`,
-        `Event: ${notice.eventTitle} · ${notice.eventDateLabel}`,
+        `Event: ${notice.eventTitle} · ${notice.eventDateLabel ?? 'fecha por definir'}`,
         notice.contentUrl ? `Llena: ${notice.contentUrl}` : 'La plataforma llena el contenido',
       ]),
     );
@@ -116,6 +128,19 @@ export class ConsoleEventNotifier implements EventNotifier {
 
     return false;
   }
+
+  async notifyCorrectionsRequested(notice: CorrectionsRequestedNotice): Promise<boolean> {
+    console.info(
+      box('CORRECCIONES AL CLIENTE (correo sin configurar)', [
+        `Para:  ${notice.to.email}${notice.to.phone ? ` · ${notice.to.phone}` : ''}`,
+        `Event: ${notice.eventTitle}`,
+        `Notas: ${notice.notes}`,
+        `Llena: ${notice.contentUrl} (vale hasta el ${notice.expiresLabel})`,
+      ]),
+    );
+
+    return false;
+  }
 }
 
 /** El recuadro de la consola, igual que el de los códigos de acceso: para leerlo de un vistazo. */
@@ -136,7 +161,9 @@ function createdText(notice: EventCreatedNotice): string {
   return [
     `Hola ${notice.clientName},`,
     '',
-    `Ya está creado «${notice.eventTitle}», del ${notice.eventDateLabel}.`,
+    notice.eventDateLabel
+      ? `Ya está creado «${notice.eventTitle}», del ${notice.eventDateLabel}.`
+      : `Ya está creado «${notice.eventTitle}».`,
     '',
     notice.contentUrl
       ? 'Para que podamos armar tu invitación necesitamos los datos de la celebración. Los llenas aquí:'
@@ -156,7 +183,7 @@ function createdText(notice: EventCreatedNotice): string {
 function createdHtml(notice: EventCreatedNotice): string {
   const name = escapeHtml(notice.clientName);
   const title = escapeHtml(notice.eventTitle);
-  const date = escapeHtml(notice.eventDateLabel);
+  const date = notice.eventDateLabel ? `, del ${escapeHtml(notice.eventDateLabel)}` : '';
 
   const call = notice.contentUrl
     ? `
@@ -182,7 +209,7 @@ function createdHtml(notice: EventCreatedNotice): string {
   return shell(`
                 <p style="margin:0 0 16px 0;font-size:16px;">Hola ${name},</p>
                 <p style="margin:0 0 24px 0;font-size:15px;color:#5c5457;">
-                  Ya está creado <strong>${title}</strong>, del ${date}.
+                  Ya está creado <strong>${title}</strong>${date}.
                 </p>${call}`);
 }
 
@@ -275,5 +302,51 @@ function changesHtml(notice: ChangesRequestedNotice): string {
                      style="display:inline-block;padding:12px 24px;background:#7e4650;color:#ffffff;font-size:14px;letter-spacing:0.04em;text-decoration:none;">
                     Ver el evento
                   </a>
+                </p>`);
+}
+
+function correctionsText(notice: CorrectionsRequestedNotice): string {
+  return [
+    `Hola ${notice.clientName},`,
+    '',
+    `Revisamos la información de «${notice.eventTitle}» y te pedimos unas correcciones antes de publicarla:`,
+    '',
+    notice.notes,
+    '',
+    'Entra aquí para revisarla. Ya está lo que habías guardado; solo corrige lo que te indicamos y vuelve a enviarla:',
+    notice.contentUrl,
+    '',
+    `El enlace vale hasta el ${notice.expiresLabel} y es de un solo uso: deja de servir cuando envíes tu información.`,
+    '',
+    PRODUCT_NAME,
+  ].join('\n');
+}
+
+function correctionsHtml(notice: CorrectionsRequestedNotice): string {
+  const notes = escapeHtml(notice.notes).replace(/\n/g, '<br />');
+  const url = escapeHtml(notice.contentUrl);
+
+  return shell(`
+                <p style="margin:0 0 16px 0;font-size:16px;">Hola ${escapeHtml(notice.clientName)},</p>
+                <p style="margin:0 0 16px 0;font-size:15px;color:#5c5457;">
+                  Revisamos la información de <strong>${escapeHtml(notice.eventTitle)}</strong> y te
+                  pedimos unas correcciones antes de publicarla:
+                </p>
+                <p style="margin:0 0 24px 0;padding:12px 16px;background:#f7f2ec;font-size:15px;line-height:1.55;">${notes}</p>
+                <p style="margin:0 0 24px 0;font-size:15px;color:#5c5457;">
+                  Ya está lo que habías guardado: solo corrige lo que te indicamos y vuelve a enviarla.
+                </p>
+                <p style="margin:0 0 28px 0;">
+                  <a href="${url}"
+                     style="display:inline-block;padding:12px 24px;background:#7e4650;color:#ffffff;font-size:14px;letter-spacing:0.04em;text-decoration:none;">
+                    Revisar mi información
+                  </a>
+                </p>
+                <p style="margin:0 0 8px 0;font-size:13px;color:#8a8082;">
+                  El enlace vale hasta el ${escapeHtml(notice.expiresLabel)} y es de un solo uso: deja
+                  de servir cuando envíes tu información.
+                </p>
+                <p style="margin:0;font-size:13px;color:#8a8082;">
+                  Si el botón no abre, copia esta dirección: ${url}
                 </p>`);
 }

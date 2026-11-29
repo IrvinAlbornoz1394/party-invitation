@@ -2,10 +2,11 @@
 
 import { useActionState, useState, useTransition } from 'react';
 import { Alert, Button, Modal, Tag } from 'antd';
-import { Copy, Link2, LockOpen, Rocket } from 'lucide-react';
+import { Copy, Link2, LockOpen, MessageSquareWarning, Rocket } from 'lucide-react';
 import { reopenForClientAction } from '@/app/admin/(authenticated)/eventos/enlace/actions';
 import type { ClientProgress } from '@/domain/events/client-progress';
 import { ContentLinkDialog } from './ContentLinkDialog';
+import { RequestCorrectionsDialog } from './RequestCorrectionsDialog';
 import type { IncompleteBlock } from '@/domain/events/content-completeness';
 import { EVENT_STATUS_LABELS, isEventStatus } from '@/domain/events/event-status';
 import type { EventOverview } from '@/domain/events/event-repository';
@@ -75,6 +76,7 @@ export function EventPublishPanel({
   const [publishState, publish, publishing] = useActionState(publishAction, initialState);
   const [confirming, setConfirming] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
+  const [correctionsOpen, setCorrectionsOpen] = useState(false);
   const [reopening, startReopen] = useTransition();
   const [reopenResult, setReopenResult] = useState<{ ok: boolean; message: string } | null>(null);
   /* Devolverle la edición tiene sentido cuando ya la envió o pidió cambios; en borrador ya la tiene. */
@@ -116,6 +118,15 @@ export function EventPublishPanel({
 
           {canReopen && (
             <Button
+              icon={<MessageSquareWarning size={15} strokeWidth={1.9} aria-hidden="true" />}
+              onClick={() => setCorrectionsOpen(true)}
+            >
+              Solicitar correcciones
+            </Button>
+          )}
+
+          {canReopen && (
+            <Button
               loading={reopening}
               icon={<LockOpen size={15} strokeWidth={1.9} aria-hidden="true" />}
               onClick={reopen}
@@ -149,6 +160,16 @@ export function EventPublishPanel({
               {status === 'published' ? ' (la invitación deja de estar publicada mientras edita)' : ''}.
             </>
           }
+        />
+      )}
+
+      {clientProgress.reviewNotes && clientProgress.reviewNotesAt && (
+        <Alert
+          className="dash-publish__alert"
+          type="info"
+          showIcon
+          title={`Le pediste correcciones el ${formatDate(clientProgress.reviewNotesAt)}`}
+          description={<span className="dash-publish__notes">{clientProgress.reviewNotes}</span>}
         />
       )}
 
@@ -187,6 +208,15 @@ export function EventPublishPanel({
         event={linkOpen ? { id: eventId, title: eventTitle } : null}
         clientPhone={clientPhone}
         onClose={() => setLinkOpen(false)}
+      />
+
+      <RequestCorrectionsDialog
+        open={correctionsOpen}
+        eventId={eventId}
+        eventTitle={eventTitle}
+        clientPhone={clientPhone}
+        published={status === 'published'}
+        onClose={() => setCorrectionsOpen(false)}
       />
 
       {/*

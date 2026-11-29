@@ -2,7 +2,7 @@
 
 import type { TableProps } from 'antd';
 import type { EventSummary } from '@/domain/events/event-repository';
-import { formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
+import { compareDates, formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
 import { CodeCell, IdentityCell } from '../primitives/Cell';
 import { DataTable } from '../primitives/DataTable';
 import { InvitationCell } from '../primitives/InvitationCell';
@@ -74,7 +74,7 @@ const columns: TableProps<EventSummary>['columns'] = [
     dataIndex: 'startsAt',
     key: 'startsAt',
     width: 168,
-    sorter: (a, b) => a.startsAt.getTime() - b.startsAt.getTime(),
+    sorter: (a, b) => compareDates(a.startsAt, b.startsAt),
     defaultSortOrder: 'ascend',
     render: (date: Date) => (
       <IdentityCell

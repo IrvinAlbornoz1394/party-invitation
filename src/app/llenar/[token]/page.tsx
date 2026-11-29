@@ -21,15 +21,15 @@ export const metadata: Metadata = {
 const MESSAGES: Record<string, { title: string; body: string }> = {
   expired: {
     title: 'Este enlace ya venció',
-    body: 'Los enlaces duran cinco días. Pídele uno nuevo a quien te lo mandó y entra desde ahí.',
+    body: 'Los enlaces duran tres días. Pídele uno nuevo a quien te atiende y entra desde ahí.',
   },
   invalid: {
     title: 'Este enlace ya no sirve',
     body: 'Puede que te hayan mandado uno más nuevo. Busca el último en tu conversación, o pide que te lo vuelvan a mandar.',
   },
   closed: {
-    title: 'Ya recibimos tu información',
-    body: 'Tu información ya está enviada. Si quieres cambiar algo, pídeselo a quien te atiende y te habilitamos la edición de nuevo.',
+    title: 'Tu información ya fue enviada',
+    body: 'Este enlace ya se usó y no se puede volver a abrir. Si necesitas hacer correcciones, solicítalo al administrador y te mandará un enlace nuevo.',
   },
   'no-account': {
     title: 'No pudimos abrir tu acceso',
