@@ -1,6 +1,7 @@
 'use client';
 
 import { Select } from 'antd';
+import { CUSTOM_PALETTE_KEY } from '@/domain/invitation/custom-palette';
 import { PALETTES, type Palette, type PaletteColors } from '@/domain/invitation/palettes';
 
 /**
@@ -14,13 +15,15 @@ import { PALETTES, type Palette, type PaletteColors } from '@/domain/invitation/
  * que se ven. Primero van las que encajan con el tipo de celebración del evento; las demás siguen
  * disponibles abajo, porque la regla de la demo es una recomendación y no una prohibición: si el
  * cliente quiere unos XV en verde olivo, se le da.
+ *
+ * Y si ninguna le queda, «Personalizada» abre los colores propios del evento (ver `PaletteField`).
  */
 export function PaletteSelect({
   value,
   onChange,
   eventTypeKey,
 }: {
-  /** `''` = colores del tema. */
+  /** `''` = colores del tema; `CUSTOM_PALETTE_KEY` = colores propios. */
   readonly value: string;
   readonly onChange: (value: string) => void;
   readonly eventTypeKey: string;
@@ -45,12 +48,20 @@ export function PaletteSelect({
       value={value}
       onChange={onChange}
       style={{ width: '100%' }}
-      options={[{ value: '', name: 'Colores del tema', label: 'Colores del tema (sin paleta)' }, ...groups]}
+      options={[
+        { value: '', name: 'Colores del tema', label: 'Colores del tema (sin paleta)' },
+        {
+          value: CUSTOM_PALETTE_KEY,
+          name: 'Personalizada',
+          label: <PaletteLabel name="Personalizada (colores propios del evento)" colors={null} />,
+        },
+        ...groups,
+      ]}
     />
   );
 }
 
-function PaletteLabel({ name, colors }: { readonly name: string; readonly colors: PaletteColors }) {
+function PaletteLabel({ name, colors }: { readonly name: string; readonly colors: PaletteColors | null }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <span
@@ -61,7 +72,9 @@ function PaletteLabel({ name, colors }: { readonly name: string; readonly colors
           flexShrink: 0,
           borderRadius: '50%',
           border: '1px solid rgba(0,0,0,0.12)',
-          background: `conic-gradient(${colors.primary} 0 50%, ${colors.accent} 50% 75%, ${colors.background} 75% 100%)`,
+          background: colors
+            ? `conic-gradient(${colors.primary} 0 50%, ${colors.accent} 50% 75%, ${colors.background} 75% 100%)`
+            : 'conic-gradient(#e0565b, #e9b949, #5cb578, #4a8fd8, #9a6ad6, #e0565b)',
         }}
       />
       {name}

@@ -69,6 +69,7 @@ export async function saveAdminContentAction(
     parseCollections(readText(formData, 'collections')),
     parseBlockTextsField(readText(formData, 'blocks')),
     parseBlockTextsField(readText(formData, 'lists')),
+    parseBlockTextsField(readText(formData, 'variants')),
   );
 
   switch (result.outcome) {

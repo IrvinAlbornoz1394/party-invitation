@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useState } from 'react';
 import { Alert, Button, Input, Modal, Select, Skeleton } from 'antd';
-import { PaletteSelect } from './PaletteSelect';
+import { CUSTOM_PALETTE_KEY } from '@/domain/invitation/custom-palette';
+import { PaletteField } from './PaletteField';
 import {
   loadEventDetailsAction,
   updateEventDetailsAction,
@@ -99,7 +100,10 @@ function EditEventForm({
   const [planKey, setPlanKey] = useState(details.planKey);
   const [templateId, setTemplateId] = useState(details.templateId);
   const [themeId, setThemeId] = useState(details.themeId);
-  const [paletteKey, setPaletteKey] = useState(details.paletteKey ?? '');
+  const [paletteKey, setPaletteKey] = useState(
+    details.customColors ? CUSTOM_PALETTE_KEY : (details.paletteKey ?? ''),
+  );
+  const [customColors, setCustomColors] = useState(details.customColors);
 
   const [state, formAction, isPending] = useActionState(
     async (previous: EditEventState, formData: FormData) => {
@@ -146,7 +150,9 @@ function EditEventForm({
     planChanged ||
     templateId !== details.templateId ||
     themeId !== details.themeId ||
-    paletteKey !== (details.paletteKey ?? '') ||
+    paletteKey !== (details.customColors ? CUSTOM_PALETTE_KEY : (details.paletteKey ?? '')) ||
+    (paletteKey === CUSTOM_PALETTE_KEY &&
+      JSON.stringify(customColors) !== JSON.stringify(details.customColors)) ||
     title.trim() !== details.title ||
     date !== details.date ||
     time !== details.time ||
@@ -267,10 +273,16 @@ function EditEventForm({
             Paleta de color <span className="dash-form__hint">(opcional)</span>
           </>
         }
-        help="Si eliges una, sus colores ganan sobre los del tema. Tipografía y adornos siguen siendo del tema."
-        error={state.errors.paletteKey}
+        help="Si eliges una, sus colores ganan sobre los del tema. Tipografía y adornos siguen siendo del tema. «Personalizada» guarda colores solo para este evento."
+        error={state.errors.paletteKey ?? state.errors.customColors}
       >
-        <PaletteSelect value={paletteKey} onChange={setPaletteKey} eventTypeKey={details.eventTypeKey} />
+        <PaletteField
+          paletteKey={paletteKey}
+          onPaletteKeyChange={setPaletteKey}
+          customColors={customColors}
+          onCustomColorsChange={setCustomColors}
+          eventTypeKey={details.eventTypeKey}
+        />
       </FieldItem>
 
       {/*
@@ -319,7 +331,6 @@ function EditEventForm({
       <input type="hidden" name="planKey" value={planKey} />
       <input type="hidden" name="templateId" value={templateId} />
       <input type="hidden" name="themeId" value={themeId} />
-      <input type="hidden" name="paletteKey" value={paletteKey} />
 
       <Button
         htmlType="submit"

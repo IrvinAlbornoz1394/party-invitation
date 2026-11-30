@@ -15,7 +15,8 @@ import { DEFAULT_EVENT_TIME_ZONE, EVENT_TIME_ZONES } from '@/domain/events/event
 import { InvitationCell } from '../primitives/InvitationCell';
 import { celebrantCopy } from './celebrant-copy';
 import { ContentLinkDialog } from './ContentLinkDialog';
-import { PaletteSelect } from './PaletteSelect';
+import type { CustomPaletteBasics } from '@/domain/invitation/custom-palette';
+import { PaletteField } from './PaletteField';
 import { PlanGuideDialog } from './PlanGuideDialog';
 import { matchesTemplate as matches, templateOf } from './event-template-options';
 
@@ -77,6 +78,7 @@ export function NewEventDialog({
   const [templateId, setTemplateId] = useState('');
   const [themeId, setThemeId] = useState('');
   const [paletteKey, setPaletteKey] = useState('');
+  const [customColors, setCustomColors] = useState<CustomPaletteBasics | null>(null);
   const [celebrantName, setCelebrantName] = useState('');
   /*
    * La fecha y la hora también son estado, aunque el control nativo sepa guardárselo solo. Si no
@@ -127,6 +129,7 @@ export function NewEventDialog({
     setTemplateId('');
     setThemeId('');
     setPaletteKey('');
+    setCustomColors(null);
     setCelebrantName('');
     setDate('');
     setTime('');
@@ -434,10 +437,16 @@ export function NewEventDialog({
               Paleta de color <span className="dash-form__hint">(opcional)</span>
             </>
           }
-          help="Opcional. Si eliges una, sus colores ganan sobre los del tema. Tipografía y adornos siguen siendo del tema."
-          error={state.errors.paletteKey}
+          help="Opcional. Si eliges una, sus colores ganan sobre los del tema. Tipografía y adornos siguen siendo del tema. «Personalizada» guarda colores solo para este evento."
+          error={state.errors.paletteKey ?? state.errors.customColors}
         >
-          <PaletteSelect value={paletteKey} onChange={setPaletteKey} eventTypeKey={eventTypeKey} />
+          <PaletteField
+            paletteKey={paletteKey}
+            onPaletteKeyChange={setPaletteKey}
+            customColors={customColors}
+            onCustomColorsChange={setCustomColors}
+            eventTypeKey={eventTypeKey}
+          />
         </FieldItem>
 
         <FieldItem
@@ -498,7 +507,6 @@ export function NewEventDialog({
         <input type="hidden" name="planKey" value={planKey} />
         <input type="hidden" name="templateId" value={templateId} />
         <input type="hidden" name="themeId" value={themeId} />
-        <input type="hidden" name="paletteKey" value={paletteKey} />
         <input type="hidden" name="timeZone" value={timeZone} />
 
         <Button

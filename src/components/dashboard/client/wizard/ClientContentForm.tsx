@@ -11,7 +11,8 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, Modal } from 'antd';
-import { ArrowLeft, ArrowRight, Check, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink, Send } from 'lucide-react';
+import type { BlockVariantChoices } from '@/domain/events/block-variants';
 import type { BaseTexts } from '@/domain/events/base-texts';
 import type { EditableBlockLists } from '@/domain/events/event-block-lists';
 import {
@@ -28,6 +29,7 @@ import { BlockTextFields } from '../BlockTextFields';
 import { PageHeader } from '../../primitives/PageHeader';
 import { SectionCard } from '../../primitives/SectionCard';
 import type { UploadImage } from './ImageUpload';
+import { VariantPicker } from './VariantPicker';
 import { StepFields } from './StepFields';
 import type { EditableCollections } from './fields';
 import '../content-editor.css';
@@ -139,6 +141,7 @@ export function ClientContentForm({
   uploadAction,
   submitAction,
   initialState,
+  variants = null,
 }: {
   readonly eventId: string;
   readonly draft: EventContentDraft;
@@ -158,6 +161,8 @@ export function ClientContentForm({
   readonly uploadAction: (formData: FormData) => Promise<ImageUploadResult>;
   readonly submitAction: (state: SubmitState, formData: FormData) => Promise<SubmitState>;
   readonly initialState: ContentState;
+  /** Las variantes elegibles por sección si el plan permite cambiarlas. Ver `ContentWizard`. */
+  readonly variants?: readonly BlockVariantChoices[] | null;
 }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(action, initialState);
@@ -277,6 +282,14 @@ export function ClientContentForm({
   const [edits, setEdits] = useState(0);
   const [autosaved, setAutosaved] = useState(0);
   const [autosave, setAutosave] = useState<'idle' | 'saving'>('idle');
+
+  const [variantChoice, setVariantChoice] = useState<Record<string, string>>(() =>
+    Object.fromEntries((variants ?? []).map((choice) => [choice.blockKey, choice.current])),
+  );
+  const changeVariant = (blockKey: string, variantKey: string) => {
+    setVariantChoice((currentChoice) => ({ ...currentChoice, [blockKey]: variantKey }));
+    setEdits((count) => count + 1);
+  };
   const formRef = useRef<HTMLFormElement>(null);
   const saved = useRef(0);
 
@@ -377,6 +390,9 @@ export function ClientContentForm({
   const previewKey = `${state.status}-${state.message}-${autosaved}-${previewBlock ?? 'todo'}`;
   const previewBase = `/panel/eventos/${eventId}/vista`;
   const previewSrc = previewBlock ? `${previewBase}?bloque=${previewBlock}` : previewBase;
+  const currentVariants = variants?.find(
+    (choice) => choice.blockKey === previewBlock && choice.options.length > 1,
+  );
 
   const lastStageTwo = stageTwoSteps.length - 1;
   const afterStageOne: View = { stage: 'saved' };
@@ -517,6 +533,7 @@ export function ClientContentForm({
             <input type="hidden" name="collections" value={JSON.stringify(collections)} />
             <input type="hidden" name="blocks" value={JSON.stringify(textsToSave)} />
             <input type="hidden" name="lists" value={JSON.stringify(lists)} />
+            {variants && <input type="hidden" name="variants" value={JSON.stringify(variantChoice)} />}
 
             {/* Etapa 1 */}
             <div hidden={view.stage !== 1}>
@@ -659,7 +676,16 @@ export function ClientContentForm({
           </form>
         </div>
 
-        <aside className="content-editor__preview">
+        <aside className="content-editor__preview" data-has-picker={currentVariants ? '' : undefined}>
+          {currentVariants && (
+            <VariantPicker
+              choices={currentVariants}
+              value={variantChoice[currentVariants.blockKey] ?? currentVariants.current}
+              onChange={(variantKey) => changeVariant(currentVariants.blockKey, variantKey)}
+              saving={autosave === 'saving'}
+            />
+          )}
+
           <div className="content-editor__preview-head">
             <span className="content-editor__preview-label">
               {previewBlock === null ? 'Tu invitación' : view.stage === 1 ? 'Portada' : currentStageTwo?.label}
@@ -672,6 +698,12 @@ export function ClientContentForm({
           <div className="content-editor__phone">
             <iframe key={previewKey} className="content-editor__frame" src={previewSrc} title="Vista previa de tu invitación" />
           </div>
+
+          {/* Sin emulador en pantallas chicas: la vista previa se abre aparte. Ver `content-editor.css`. */}
+          <a className="content-editor__open-preview" href={previewSrc} target="_blank" rel="noreferrer">
+            <ExternalLink size={14} aria-hidden="true" />
+            Ver cómo queda tu invitación
+          </a>
         </aside>
       </div>
 

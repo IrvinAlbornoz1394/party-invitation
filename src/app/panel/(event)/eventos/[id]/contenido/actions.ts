@@ -79,6 +79,7 @@ export async function saveEventContentAction(
     collections,
     parseBlockTextsField(readText(formData, 'blocks')),
     parseBlockTextsField(readText(formData, 'lists')),
+    parseBlockTextsField(readText(formData, 'variants')),
   );
 
   switch (result.outcome) {

@@ -47,6 +47,7 @@ export async function createEventAction(
     templateId: readText(formData, 'templateId'),
     themeId: readText(formData, 'themeId'),
     paletteKey: readText(formData, 'paletteKey'),
+    customColors: readText(formData, 'customColors'),
     title: readText(formData, 'title'),
     celebrantName: readText(formData, 'celebrantName'),
     date: readText(formData, 'date'),
@@ -185,6 +186,7 @@ export async function updateEventDetailsAction(
     templateId: readText(formData, 'templateId'),
     themeId: readText(formData, 'themeId'),
     paletteKey: readText(formData, 'paletteKey'),
+    customColors: readText(formData, 'customColors'),
   });
 
   switch (result.outcome) {

@@ -10,7 +10,8 @@ import {
   type SetStateAction,
 } from 'react';
 import { Alert, Button } from 'antd';
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ExternalLink } from 'lucide-react';
+import type { BlockVariantChoices } from '@/domain/events/block-variants';
 import type { EditableBlockLists } from '@/domain/events/event-block-lists';
 import {
   eventFieldExamples,
@@ -27,6 +28,7 @@ import { SectionCard } from '../../primitives/SectionCard';
 import type { UploadImage } from './ImageUpload';
 import { StepFields } from './StepFields';
 import type { EditableCollections } from './fields';
+import { VariantPicker } from './VariantPicker';
 import '../content-editor.css';
 
 /**
@@ -119,6 +121,7 @@ export function ContentWizard({
   previewUrl,
   banner,
   openAtPreview = false,
+  variants = null,
 }: {
   readonly eventId: string;
   readonly draft: EventContentDraft;
@@ -146,6 +149,11 @@ export function ContentWizard({
    * para corregir algo, pero no son el camino.
    */
   readonly openAtPreview?: boolean;
+  /**
+   * Las variantes elegibles por sección, si el plan permite cambiarlas (`null` si no). El selector
+   * va encima del teléfono y su elección viaja en el mismo guardado que lo demás.
+   */
+  readonly variants?: readonly BlockVariantChoices[] | null;
 }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
 
@@ -155,6 +163,17 @@ export function ContentWizard({
   );
 
   const [lists, setLists] = useState<EditableBlockLists>(blockLists);
+
+  /* La variante elegida por sección. Cambiarla cuenta como edición: el guardado automático la
+     escribe y el marco recarga con el componente nuevo. */
+  const [variantChoice, setVariantChoice] = useState<Record<string, string>>(() =>
+    Object.fromEntries((variants ?? []).map((choice) => [choice.blockKey, choice.current])),
+  );
+
+  const changeVariant = (blockKey: string, variantKey: string) => {
+    setVariantChoice((currentChoice) => ({ ...currentChoice, [blockKey]: variantKey }));
+    setEdits((count) => count + 1);
+  };
 
   const lastStep = Math.max(steps.length - 1, 0);
   const [step, setStep] = useState(openAtPreview ? lastStep : 0);
@@ -261,6 +280,10 @@ export function ContentWizard({
   const previewSrc = current?.blockKey ? `${previewBase}?bloque=${current.blockKey}` : previewBase;
 
   const onPreviewStep = current?.blockKey === null;
+  /* Solo hay selector si la sección tiene más de una variante que el plan alcance. */
+  const currentVariants = variants?.find(
+    (choice) => choice.blockKey === current?.blockKey && choice.options.length > 1,
+  );
   const singleCelebrant = hasSingleCelebrant(eventTypeKey);
   const examples = eventFieldExamples(eventTypeKey);
   /* Los dos o tres rótulos que cambian con lo que se celebra. Ver `content-hints.ts`. */
@@ -339,6 +362,7 @@ export function ContentWizard({
             <input type="hidden" name="collections" value={JSON.stringify(collections)} />
             <input type="hidden" name="blocks" value={JSON.stringify(texts)} />
             <input type="hidden" name="lists" value={JSON.stringify(lists)} />
+            {variants && <input type="hidden" name="variants" value={JSON.stringify(variantChoice)} />}
 
             {steps.map((candidate, index) =>
               candidate.blockKey === null ? null : (
@@ -414,7 +438,16 @@ export function ContentWizard({
           </form>
         </div>
 
-        <aside className="content-editor__preview">
+        <aside className="content-editor__preview" data-has-picker={currentVariants ? '' : undefined}>
+          {currentVariants && current?.blockKey && (
+            <VariantPicker
+              choices={currentVariants}
+              value={variantChoice[current.blockKey] ?? currentVariants.current}
+              onChange={(variantKey) => changeVariant(currentVariants.blockKey, variantKey)}
+              saving={autosave === 'saving'}
+            />
+          )}
+
           <div className="content-editor__preview-head">
             <span className="content-editor__preview-label">
               {onPreviewStep ? 'La invitación completa' : current?.label}
@@ -442,6 +475,13 @@ export function ContentWizard({
               ? 'Esto es lo que verán tus invitados, en el orden en que lo verán.'
               : 'A la derecha va solo la sección que estás llenando.'}
           </p>
+
+          {/* En pantallas chicas no hay emulador (no cabe junto al formulario): la vista previa se
+              abre aparte, a pantalla completa, que en un teléfono es como se ve de verdad. */}
+          <a className="content-editor__open-preview" href={previewSrc} target="_blank" rel="noreferrer">
+            <ExternalLink size={14} aria-hidden="true" />
+            {onPreviewStep ? 'Ver la invitación completa' : `Ver cómo queda «${current?.label ?? ''}»`}
+          </a>
         </aside>
       </div>
     </>

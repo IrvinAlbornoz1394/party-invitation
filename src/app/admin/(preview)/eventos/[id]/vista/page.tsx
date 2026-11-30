@@ -45,7 +45,7 @@ export default async function AdminEventPreviewPage({
 
   return (
     <InvitationPreview
-      theme={resolveInvitationTheme(loaded.content.themeTokens, loaded.content.paletteKey)}
+      theme={resolveInvitationTheme(loaded.content.themeTokens, loaded.content.paletteKey, loaded.content.customColors)}
       source={loaded.content.source}
       blocks={loaded.content.blocks}
       blockKey={bloque}

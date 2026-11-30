@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { isReservedSlug, normalizeEventSlug, slugifyEventName } from './event-slug';
 import { paletteKeySchema } from '@/domain/invitation/palettes';
+import { customColorsFieldSchema } from '@/domain/invitation/custom-palette';
 import { isSupportedTimeZone } from './event-time-zone';
 import { checkDateTimePair, optionalEventDate, optionalEventTime } from './event-date-fields';
 
@@ -47,6 +48,8 @@ export const newEventSchema = z
     themeId: z.uuid('Elige el tema con el que se ve la invitación.'),
     /** Opcional: vacío deja los colores del tema. Si viene, sus colores ganan sobre los del tema. */
     paletteKey: paletteKeySchema,
+    /** Colores propios del evento (JSON); si vienen, ganan sobre la paleta. Ver `custom-palette.ts`. */
+    customColors: customColorsFieldSchema,
     /*
      * El título es interno: es el nombre con el que el evento aparece en las dos tablas del
      * panel. No es lo que lee el invitado —eso lo compone la portada con el nombre de quien

@@ -47,6 +47,8 @@ export interface InvitationContent {
    * con `themeTokens` usando `resolveInvitationTheme`, que le da prioridad a la paleta.
    */
   readonly paletteKey: string | null;
+  /** Los colores propios del evento (sin validar; los lee `resolveInvitationTheme`). */
+  readonly customColors: unknown;
   /** El evento como fuente única del contenido. Ver `domain/invitation/event-content.ts`. */
   readonly source: EventContentSource;
   /** Los bloques configurados: qué variante, en qué orden y qué guarda cada uno. */

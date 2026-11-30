@@ -1,0 +1,11 @@
+-- ============================================================================
+-- Colores propios de un evento (2026-11-30)
+-- ============================================================================
+--
+-- Además de elegir una paleta del banco (`palette_key`), un evento puede llevar sus propios
+-- colores: `{ background, ink, primary, accent }` en #rrggbb. Son del evento y de nadie más; no
+-- se agregan al banco de paletas. Si hay, ganan sobre la paleta y el tema
+-- (ver `src/domain/invitation/custom-palette.ts`).
+--
+-- Idempotente.
+alter table public.events add column if not exists custom_colors jsonb;

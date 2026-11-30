@@ -127,7 +127,7 @@ export default async function InvitationPage({ params }: PageProps) {
   return (
     <InvitationVisitor slug={slug} code={code} guest={guest?.canReply ? guest : null}>
       <InvitationRenderer
-        theme={resolveInvitationTheme(content.themeTokens, content.paletteKey)}
+        theme={resolveInvitationTheme(content.themeTokens, content.paletteKey, content.customColors)}
         blocks={blocks}
         musicUrl={content.musicUrl}
         musicTitle={content.musicTitle}
