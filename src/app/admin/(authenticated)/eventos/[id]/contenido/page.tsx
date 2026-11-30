@@ -76,6 +76,7 @@ export default async function AdminEventContentPage({
       collections={collections}
       blockTexts={prefillBlockTexts(sections.texts, base)}
       blockLists={sections.lists}
+      variants={sections.variants}
       timeZone={TIME_ZONE_LABEL}
       action={saveAdminContentAction}
       uploadAction={uploadAdminEventImageAction}

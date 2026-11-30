@@ -94,6 +94,7 @@ export default async function EventContentPage({
       collections={collections}
       blockTexts={prefillBlockTexts(sections.texts, base)}
       blockLists={sections.lists}
+      variants={sections.variants}
       baseTexts={base}
       basicsSaved={progress?.clientProgress.savedAt != null}
       reviewNotes={progress?.clientProgress.reviewNotes ?? null}

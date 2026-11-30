@@ -35,7 +35,13 @@ export function LocationArches({ content }: LocationVariantProps) {
           <TerracottaHeading eyebrow={content.eyebrow} title={content.title} subtitle={content.subtitle} />
         </Reveal>
 
-        <ul className="m-0 mt-14 grid list-none gap-10 p-0 md:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] md:gap-8">
+        {/* Con una sola sede la tarjeta no se estira a todo el ancho: `auto-fit` le daría la fila
+            entera y el arco quedaría como una franja. */}
+        <ul
+          className={`m-0 mt-14 grid list-none gap-10 p-0 md:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] md:gap-8 ${
+            content.venues.length === 1 ? 'mx-auto max-w-md' : ''
+          }`}
+        >
           {content.venues.map((venue, index) => (
             <li key={`${venue.name}-${index}`} className={index % 2 === 1 ? 'md:mt-12' : undefined}>
               <Reveal delay={staggerDelay(index, 0.1)} className="relative h-full">

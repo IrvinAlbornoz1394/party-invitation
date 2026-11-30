@@ -238,6 +238,88 @@
   }
 }
 
+/* ── El componente de la sección (planes con `variantes_intercambiables`) ─── */
+
+.variant-picker {
+  display: grid;
+  gap: 6px;
+  max-width: 380px;
+  padding: var(--dash-gap-sm) var(--dash-gap);
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-sm);
+  background: var(--dash-surface);
+}
+
+.variant-picker__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dash-ink);
+}
+
+.variant-picker__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--dash-muted);
+}
+
+.variant-picker__option {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.variant-picker__option small {
+  font-size: 12px;
+  color: var(--dash-muted);
+}
+
+/* El enlace a la vista previa aparte: solo existe donde no hay emulador. */
+.content-editor__open-preview {
+  display: none;
+}
+
+/* ── Pantallas chicas: sin emulador ───────────────────────────────────────── */
+
+/* Por debajo de 768px (sm y xs) el teléfono dentro de un teléfono no se lee: se quita el marco y
+   queda un enlace que abre la vista previa a pantalla completa. Si la sección tiene selector de
+   componente, sube encima del formulario, que es donde se decide antes de escribir. */
+@media (max-width: 767px) {
+  .content-editor__phone,
+  .content-editor__hint,
+  .content-editor__preview-head {
+    display: none;
+  }
+
+  .content-editor__preview[data-has-picker] {
+    order: -1;
+  }
+
+  .content-editor__open-preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 var(--dash-gap);
+    border: 1px solid var(--dash-border);
+    border-radius: var(--dash-radius-sm);
+    background: var(--dash-surface);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dash-ink);
+    text-decoration: none;
+  }
+
+  .variant-picker {
+    max-width: none;
+  }
+}
+
 /* ── Editor de listas ─────────────────────────────────────────────────────── */
 
 .collection {

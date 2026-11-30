@@ -33,10 +33,12 @@
  *
  * Vive en el código y no en la base de datos por lo mismo que las demos: es contenido del
  * catálogo que cambia con un despliegue, y la página de venta no debe esperar a una consulta para
- * pintarlo. El día que el panel deje elegir paleta en un evento real, se guarda su `key`.
+ * pintarlo. En un evento real se guarda su `key`; los colores propios de un evento no viven aquí
+ * sino en la fila del evento (ver `custom-palette.ts`).
  */
 
 import { z } from 'zod';
+import { customPalette, readCustomPalette } from './custom-palette';
 import { parseInvitationTheme, type InvitationTheme } from './theme';
 
 export type PaletteFamily = 'classic' | 'rare';
@@ -647,11 +649,19 @@ export function withPalette(tokens: Record<string, unknown>, palette: Palette | 
  *
  * Una clave que no está en el banco (una paleta retirada, una fila escrita a mano) se ignora y
  * quedan los colores del tema: un color es apariencia y no justifica romper una invitación.
+ *
+ * Si el evento tiene **colores personalizados** (`events.custom_colors`, ver `custom-palette.ts`),
+ * esos ganan: un evento lleva una paleta del banco o una propia, nunca las dos.
  */
-export function resolveInvitationTheme(themeTokens: unknown, paletteKey: string | null | undefined): InvitationTheme {
+export function resolveInvitationTheme(
+  themeTokens: unknown,
+  paletteKey: string | null | undefined,
+  customColors?: unknown,
+): InvitationTheme {
   const tokens = themeTokens && typeof themeTokens === 'object' ? (themeTokens as Record<string, unknown>) : {};
+  const custom = readCustomPalette(customColors);
 
-  return parseInvitationTheme(withPalette(tokens, findPalette(paletteKey)));
+  return parseInvitationTheme(withPalette(tokens, custom ? customPalette(custom) : findPalette(paletteKey)));
 }
 
 /**

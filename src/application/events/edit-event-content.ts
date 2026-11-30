@@ -1,4 +1,9 @@
 import type { ClientActor, TenantScope } from '@/domain/auth/actor';
+import {
+  parseBlockVariants,
+  VARIANT_SWAP_FEATURE,
+  type BlockVariantChoices,
+} from '@/domain/events/block-variants';
 import { contentSteps, type ContentStep } from '@/domain/events/content-steps';
 import type { PlatformCredentials } from '@/domain/auth/platform-credentials';
 import {
@@ -29,6 +34,11 @@ export interface EditorSections {
   readonly texts: readonly EditableBlockTexts[];
   /** Las listas que viven en el `config` de su sección: los detalles y los colores. */
   readonly lists: EditableBlockLists;
+  /**
+   * Las variantes que se pueden elegir por sección, o `null` si el plan no incluye
+   * `variantes_intercambiables` (entonces el editor no enseña el selector).
+   */
+  readonly variants: readonly BlockVariantChoices[] | null;
 }
 
 export type SaveContentResult =
@@ -104,12 +114,15 @@ export class EditEventContent {
       this.events.includedFeatures(scope, eventId),
     ]);
 
-    if (!loaded) return { steps: contentSteps([]), texts: [], lists: {} };
+    if (!loaded) return { steps: contentSteps([]), texts: [], lists: {}, variants: null };
 
     return {
       steps: contentSteps(loaded.content.blocks, loaded.content.source, new Set(features)),
       texts: editableBlockTexts(loaded.content.source, loaded.content.blocks),
       lists: editableBlockLists(loaded.content.blocks),
+      variants: features.includes(VARIANT_SWAP_FEATURE)
+        ? await this.events.listVariantChoices(scope, eventId)
+        : null,
     };
   }
 
@@ -135,6 +148,8 @@ export class EditEventContent {
     blockTexts: unknown,
     /* Las listas que guarda cada sección —detalles y colores—, también de un campo oculto. */
     blockLists: unknown,
+    /* La variante elegida por sección (`{ hero: 'reel' }`). Ver `block-variants.ts`. */
+    blockVariants: unknown = null,
   ): Promise<SaveContentResult> {
     /*
      * Enviado es enviado. Antes el cliente podía seguir guardando en revisión —y al guardar sobre
@@ -223,6 +238,12 @@ export class EditEventContent {
     });
 
     if (!savedTexts) return { outcome: 'not-found' };
+
+    /* El repositorio comprueba plan, sección y rango en el mismo UPDATE: aquí no hay que filtrar. */
+    const variants = parseBlockVariants(blockVariants);
+    if (variants.length > 0) {
+      await this.events.saveBlockVariants({ scope: actor, eventId, patches: variants });
+    }
 
     await this.events.markClientSaved(actor, eventId);
 
@@ -340,12 +361,15 @@ export class EditEventContent {
       this.events.includedFeaturesAsPlatform(credentials, clientId, eventId),
     ]);
 
-    if (!loaded) return { steps: contentSteps([]), texts: [], lists: {} };
+    if (!loaded) return { steps: contentSteps([]), texts: [], lists: {}, variants: null };
 
     return {
       steps: contentSteps(loaded.content.blocks, loaded.content.source, new Set(features)),
       texts: editableBlockTexts(loaded.content.source, loaded.content.blocks),
       lists: editableBlockLists(loaded.content.blocks),
+      variants: features.includes(VARIANT_SWAP_FEATURE)
+        ? await this.events.listVariantChoicesAsPlatform(credentials, clientId, eventId)
+        : null,
     };
   }
 
@@ -357,6 +381,7 @@ export class EditEventContent {
     collections: unknown,
     blockTexts: unknown,
     blockLists: unknown,
+    blockVariants: unknown = null,
   ): Promise<SaveContentResult> {
     const parsed = eventContentDraftSchema.safeParse(input);
     const parsedCollections = eventCollectionsSchema.safeParse(collections);
@@ -399,6 +424,11 @@ export class EditEventContent {
     });
 
     if (!savedTexts) return { outcome: 'not-found' };
+
+    const variants = parseBlockVariants(blockVariants);
+    if (variants.length > 0) {
+      await this.events.saveBlockVariantsAsPlatform({ credentials, clientId, eventId, patches: variants });
+    }
 
     /*
      * Guardar como plataforma **apaga la espera del cliente**.

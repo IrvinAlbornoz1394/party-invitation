@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { customColorsFieldSchema, type CustomPaletteBasics } from '@/domain/invitation/custom-palette';
 import { paletteKeySchema } from '@/domain/invitation/palettes';
 import { isSupportedTimeZone } from './event-time-zone';
 import { checkDateTimePair, optionalEventDate, optionalEventTime } from './event-date-fields';
@@ -44,6 +45,8 @@ export interface EditableEventDetails {
   readonly themeId: string;
   /** La paleta del banco que gana sobre los colores del tema; `null` = los del tema. */
   readonly paletteKey: string | null;
+  /** Los colores propios del evento; si hay, ganan sobre la paleta. Ver `custom-palette.ts`. */
+  readonly customColors: CustomPaletteBasics | null;
   /** `YYYY-MM-DD` en la zona del evento, o `''` si está por definir. Ver `new-event.ts`. */
   readonly date: string;
   /** `HH:MM` en la zona del evento, o `''` si está por definir. */
@@ -63,6 +66,7 @@ export const eventDetailsSchema = z.object({
   templateId: z.uuid('Elige la plantilla con la que se arma la invitación.'),
   themeId: z.uuid('Elige el tema con el que se ve la invitación.'),
   paletteKey: paletteKeySchema,
+  customColors: customColorsFieldSchema,
 }).superRefine(checkDateTimePair);
 
 export type EventDetails = z.output<typeof eventDetailsSchema>;

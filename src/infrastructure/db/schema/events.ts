@@ -71,6 +71,13 @@ export const events = pgTable(
      * invitación cae a los colores del tema en lugar de romperse (`resolveInvitationTheme`).
      */
     paletteKey: text('palette_key'),
+    /**
+     * Los colores **propios** del evento cuando ninguna paleta del banco le queda: `{ background,
+     * ink, primary, accent }` en `#rrggbb` (ver `domain/invitation/custom-palette.ts`). `null` =
+     * sin colores propios. Si hay, ganan sobre la paleta y el tema, y `palette_key` queda en `null`.
+     * Son del evento y de nadie más: no se publican en el banco.
+     */
+    customColors: jsonb('custom_colors'),
 
     /**
      * Segmento público de la URL. Único entre los eventos vivos porque la invitación se sirve en

@@ -30,6 +30,13 @@ import type {
   ClientContact,
 } from '@/domain/events/event-repository';
 import type { DeleteResult } from '@/domain/clients/client-repository';
+import { readCustomPalette } from '@/domain/invitation/custom-palette';
+import {
+  VARIANT_SWAP_FEATURE,
+  type BlockVariantChoices,
+  type BlockVariantPatch,
+  type VariantOption,
+} from '@/domain/events/block-variants';
 import { hashSessionToken } from '../auth/credential-hashing';
 import { deleteOutcome } from './drizzle-client-repository';
 import { db } from '../db/client';
@@ -109,7 +116,7 @@ export class DrizzleEventRepository implements EventRepository {
           const inserted = await tx.execute<{ id: string; [column: string]: unknown }>(
             sql`insert into public.events
                   (client_id, event_type_key, plan_key, template_id, theme_id, palette_key,
-                   slug, access_code, title, celebrant_name,
+                   custom_colors, slug, access_code, title, celebrant_name,
                    starts_at, time_zone, client_fills_content, created_by)
                 values (
                   ${input.clientId}::uuid,
@@ -117,7 +124,8 @@ export class DrizzleEventRepository implements EventRepository {
                   ${input.planKey},
                   ${input.templateId}::uuid,
                   ${input.themeId}::uuid,
-                  ${input.paletteKey},
+                  ${input.customColors ? null : input.paletteKey},
+                  ${input.customColors ? JSON.stringify(input.customColors) : null}::jsonb,
                   ${input.slug},
                   ${input.accessCode},
                   ${input.title},
@@ -1037,6 +1045,78 @@ export class DrizzleEventRepository implements EventRepository {
     return withTenant(clientId, (tx) => includedFeaturesOf(tx, eventId));
   }
 
+  async listVariantChoices(scope: TenantScope, eventId: string): Promise<readonly BlockVariantChoices[]> {
+    return withTenant(scope, (tx) => variantChoicesOf(tx, eventId));
+  }
+
+  async listVariantChoicesAsPlatform(
+    credentials: PlatformCredentials,
+    clientId: string,
+    eventId: string,
+  ): Promise<readonly BlockVariantChoices[]> {
+    if (!(await authorizeClient(credentials, clientId))) return [];
+
+    return withTenant(clientId, (tx) => variantChoicesOf(tx, eventId));
+  }
+
+  async saveBlockVariants(input: {
+    readonly scope: TenantScope;
+    readonly eventId: string;
+    readonly patches: readonly BlockVariantPatch[];
+  }): Promise<boolean> {
+    const { eventId, patches } = input;
+
+    return withTenant(input.scope, async (tx) => {
+      const owned = await tx.execute(sql`select 1 from public.events where id = ${eventId}::uuid`);
+
+      if (owned.rows.length === 0) return false;
+
+      for (const patch of patches) {
+        /*
+         * Todas las reglas en el mismo UPDATE, para que una petición hecha a mano no pueda
+         * saltarse ninguna: el plan incluye el intercambio, la variante es de esta sección, está
+         * activa y el plan la alcanza. Si algo no se cumple, no hay fila que actualizar.
+         */
+        await tx.execute(
+          sql`update public.event_blocks eb
+                 set variant_id = cv.id,
+                     updated_at = now()
+                from public.events e, public.plans p, public.component_variants cv
+               where eb.event_id = ${eventId}::uuid
+                 and eb.block_key = ${patch.blockKey}
+                 and e.id = eb.event_id
+                 and p.key = e.plan_key
+                 and cv.block_key = eb.block_key
+                 and cv.variant_key = ${patch.variantKey}
+                 and cv.is_active
+                 and cv.min_plan_rank <= p.rank
+                 and eb.variant_id <> cv.id
+                 and exists (select 1 from public.plan_features pf
+                              where pf.plan_key = e.plan_key
+                                and pf.feature_key = ${VARIANT_SWAP_FEATURE}
+                                and pf.is_included)`,
+        );
+      }
+
+      return true;
+    });
+  }
+
+  async saveBlockVariantsAsPlatform(input: {
+    readonly credentials: PlatformCredentials;
+    readonly clientId: string;
+    readonly eventId: string;
+    readonly patches: readonly BlockVariantPatch[];
+  }): Promise<boolean> {
+    if (!(await authorizeClient(input.credentials, input.clientId))) return false;
+
+    return this.saveBlockVariants({
+      scope: { clientId: input.clientId, eventId: null },
+      eventId: input.eventId,
+      patches: input.patches,
+    });
+  }
+
   async returnToDraft(scope: TenantScope, eventId: string, actorUserId: string): Promise<boolean> {
     return withTenant(scope, (tx) => returnPublishedToDraft(tx, eventId, actorUserId, null));
   }
@@ -1108,6 +1188,7 @@ export class DrizzleEventRepository implements EventRepository {
         template_id: string;
         theme_id: string;
         palette_key: string | null;
+        custom_colors: unknown;
         /* NULL si la fecha está por definir. */
         date: string | null;
         time: string | null;
@@ -1115,7 +1196,7 @@ export class DrizzleEventRepository implements EventRepository {
         [column: string]: unknown;
       }>(
         sql`select id, client_id, status::text as status, title, event_type_key, plan_key,
-                   template_id, theme_id, palette_key, time_zone,
+                   template_id, theme_id, palette_key, custom_colors, time_zone,
                    to_char(starts_at at time zone time_zone, 'YYYY-MM-DD') as date,
                    to_char(starts_at at time zone time_zone, 'HH24:MI') as time
               from public.events
@@ -1136,6 +1217,7 @@ export class DrizzleEventRepository implements EventRepository {
         templateId: row.template_id,
         themeId: row.theme_id,
         paletteKey: row.palette_key,
+        customColors: readCustomPalette(row.custom_colors),
         date: row.date ?? '',
         time: row.time ?? '',
         timeZone: row.time_zone,
@@ -1150,6 +1232,9 @@ export class DrizzleEventRepository implements EventRepository {
     readonly details: EventDetails;
   }): Promise<UpdateEventDetailsResult> {
     const { credentials, clientId, eventId, details } = input;
+    /* Paleta del banco o colores propios, nunca las dos: si hay propios, la clave se limpia. */
+    const paletteKey = details.customColors ? null : details.paletteKey;
+    const customColors = details.customColors ? JSON.stringify(details.customColors) : null;
 
     try {
       const outcome = await withAuthorizedClientContext(
@@ -1216,7 +1301,7 @@ export class DrizzleEventRepository implements EventRepository {
                    set status = case
                          when e.status = 'published'
                           and (e.title, e.starts_at, e.time_zone, e.plan_key, e.template_id, e.theme_id,
-                               e.palette_key)
+                               e.palette_key, e.custom_colors)
                               is distinct from (
                                 ${details.title}::text,
                                 ${startsAtSql(details.date, details.time, details.timeZone)},
@@ -1224,7 +1309,8 @@ export class DrizzleEventRepository implements EventRepository {
                                 ${details.planKey}::text,
                                 ${details.templateId}::uuid,
                                 ${details.themeId}::uuid,
-                                ${details.paletteKey}::text
+                                ${paletteKey}::text,
+                                ${customColors}::jsonb
                               )
                            then 'draft'::event_status
                          else e.status
@@ -1235,7 +1321,8 @@ export class DrizzleEventRepository implements EventRepository {
                        plan_key = ${details.planKey},
                        template_id = ${details.templateId}::uuid,
                        theme_id = ${details.themeId}::uuid,
-                       palette_key = ${details.paletteKey},
+                       palette_key = ${paletteKey},
+                       custom_colors = ${customColors}::jsonb,
                        expires_at = case
                          /* Sin fecha (por definir) se queda la vigencia que tenía. */
                          when e.published_at is not null and ${details.date !== ''}
@@ -1287,7 +1374,8 @@ export class DrizzleEventRepository implements EventRepository {
                     templateId: details.templateId,
                     previousTemplateId: before.template_id,
                     themeId: details.themeId,
-                    paletteKey: details.paletteKey,
+                    paletteKey,
+                    customColors: details.customColors,
                     unpublished,
                   })}::jsonb,
                   ${credentials.clientIp}::inet
@@ -1443,6 +1531,42 @@ function planIncludes(featureKey: string) {
 }
 
 /** Las funcionalidades que incluye el plan de un evento, leídas dentro de su contexto. */
+/**
+ * Las variantes elegibles por sección. La actual siempre aparece aunque el plan ya no la alcance
+ * (un plan rebajado), para que el selector no enseñe un valor que no está en la lista.
+ */
+async function variantChoicesOf(tx: TenantTransaction, eventId: string): Promise<readonly BlockVariantChoices[]> {
+  const result = await tx.execute<{
+    block_key: string;
+    current: string;
+    variant_key: string;
+    name: string;
+    description: string | null;
+    [column: string]: unknown;
+  }>(
+    sql`select eb.block_key, cur.variant_key as current, cv.variant_key, cv.name, cv.description
+          from public.event_blocks eb
+          join public.events e on e.id = eb.event_id
+          join public.plans p on p.key = e.plan_key
+          join public.component_variants cur on cur.id = eb.variant_id
+          join public.component_variants cv
+            on cv.block_key = eb.block_key
+           and ((cv.is_active and cv.min_plan_rank <= p.rank) or cv.id = eb.variant_id)
+         where eb.event_id = ${eventId}::uuid
+         order by eb.position, cv.name`,
+  );
+
+  const byBlock = new Map<string, { current: string; options: VariantOption[] }>();
+
+  for (const row of result.rows) {
+    const entry = byBlock.get(row.block_key) ?? { current: row.current, options: [] };
+    entry.options.push({ key: row.variant_key, name: row.name, description: row.description });
+    byBlock.set(row.block_key, entry);
+  }
+
+  return [...byBlock].map(([blockKey, entry]) => ({ blockKey, ...entry }));
+}
+
 async function includedFeaturesOf(tx: TenantTransaction, eventId: string): Promise<readonly string[]> {
   const result = await tx.execute<{ feature_key: string; [column: string]: unknown }>(
     sql`select pf.feature_key

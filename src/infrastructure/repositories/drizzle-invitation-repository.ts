@@ -107,6 +107,7 @@ const [row] = await tx
     musicTitle: events.musicTitle,
     themeTokens: themes.tokens,
     paletteKey: events.paletteKey,
+    customColors: events.customColors,
   })
   .from(events)
   .innerJoin(themes, eq(themes.id, events.themeId))
@@ -194,6 +195,7 @@ const gallery = await tx
 const content: InvitationContent = {
   themeTokens: row.themeTokens,
   paletteKey: row.paletteKey,
+  customColors: row.customColors,
   musicUrl: row.musicUrl,
   musicTitle: row.musicTitle,
   blocks,

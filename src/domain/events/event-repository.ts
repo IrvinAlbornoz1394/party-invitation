@@ -1,3 +1,4 @@
+import type { BlockVariantChoices, BlockVariantPatch } from './block-variants';
 import type { ClientProgress } from './client-progress';
 import type { TenantScope } from '@/domain/auth/actor';
 import type { BlockConfigPatch } from './event-block-texts';
@@ -312,6 +313,36 @@ export interface EventRepository {
    * alcance.
    */
   includedFeatures(scope: TenantScope, eventId: string): Promise<readonly string[]>;
+
+  /**
+   * Para cada sección del evento, las variantes que su plan alcanza (activas y con
+   * `min_plan_rank` ≤ el rango del plan) y cuál tiene ahora. Ver `block-variants.ts`.
+   */
+  listVariantChoices(scope: TenantScope, eventId: string): Promise<readonly BlockVariantChoices[]>;
+
+  listVariantChoicesAsPlatform(
+    credentials: PlatformCredentials,
+    clientId: string,
+    eventId: string,
+  ): Promise<readonly BlockVariantChoices[]>;
+
+  /**
+   * Cambia la variante de las secciones indicadas. Solo escribe si el plan incluye
+   * `variantes_intercambiables` y la variante es activa, de esa sección y alcanzable por el plan;
+   * lo demás se ignora. Devuelve `false` si el evento no está en el alcance.
+   */
+  saveBlockVariants(input: {
+    readonly scope: TenantScope;
+    readonly eventId: string;
+    readonly patches: readonly BlockVariantPatch[];
+  }): Promise<boolean>;
+
+  saveBlockVariantsAsPlatform(input: {
+    readonly credentials: PlatformCredentials;
+    readonly clientId: string;
+    readonly eventId: string;
+    readonly patches: readonly BlockVariantPatch[];
+  }): Promise<boolean>;
 
   includedFeaturesAsPlatform(
     credentials: PlatformCredentials,
