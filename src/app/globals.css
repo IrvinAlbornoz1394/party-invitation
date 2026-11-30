@@ -1568,3 +1568,351 @@
     animation-duration: 0.09s;
   }
 }
+
+/* ── `matine`: la película antigua ────────────────────────────────────────────
+ *
+ * Todo lo que hace que una sección parezca proyectada: grano, rayones, polvo, el parpadeo del
+ * obturador, la viñeta del objetivo, el vaivén del cuadro en la ventanilla y, de vez en cuando, un
+ * salto de cuadro. Son capas encima de la sección (`FilmOverlay` en `shared/film-parts.tsx`) y
+ * clases para la foto (`FilmPhoto`). Solo se animan `transform` y `opacity`: es una plantilla
+ * que se abre en teléfonos, y quince secciones con grano no pueden costar un repintado por cuadro.
+ *
+ * Las duraciones son primos entre sí a propósito (0.9, 7, 11, 13 s…): si coincidieran, el
+ * rayón y el polvo saldrían siempre juntos y el ojo vería el bucle en la segunda vuelta.
+ */
+
+/* La capa de película NO lleva `z-index` propio: con él sería un contexto de apilamiento y el
+   grano y el parpadeo se mezclarían contra ella —transparente— en vez de contra la foto, y los
+   negros saldrían lavados. El orden lo ponen sus hijos, uno por uno. */
+.inv-film > * {
+  z-index: 20;
+}
+
+/* El grano: ruido fractal de un SVG, más grande que la sección y desplazado a saltos. Es el
+   mismo recurso que el «grano de película» de toda la vida, sin un PNG que descargar. */
+.inv-film__grain {
+  position: absolute;
+  inset: -60%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.2;
+  mix-blend-mode: overlay;
+  animation: inv-film-grain 0.9s steps(6) infinite;
+}
+@keyframes inv-film-grain {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  17% {
+    transform: translate3d(-4%, 3%, 0);
+  }
+  33% {
+    transform: translate3d(3%, -5%, 0);
+  }
+  50% {
+    transform: translate3d(-6%, -2%, 0);
+  }
+  67% {
+    transform: translate3d(5%, 4%, 0);
+  }
+  83% {
+    transform: translate3d(-2%, 6%, 0);
+  }
+}
+
+/* Los rayones: una línea vertical que aparece unos cuadros y salta a otro sitio. La capa ocupa
+   todo el ancho y la línea vive en su borde izquierdo: así se mueve con `translateX` en % del
+   ancho de la sección y no con `left`, que obligaría a recalcular la caja. */
+.inv-film__scratch {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: inv-film-scratch 7s steps(1, end) infinite;
+}
+.inv-film__scratch::before {
+  content: '';
+  position: absolute;
+  top: -5%;
+  bottom: -5%;
+  left: 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgb(255 255 255 / 0.7) 18%, rgb(255 255 255 / 0.35) 55%, rgb(255 255 255 / 0.6) 80%, transparent);
+}
+/* El segundo es oscuro y más lento: un rayón en la emulsión, no en la base. */
+.inv-film__scratch[data-dark] {
+  animation-name: inv-film-scratch-dark;
+  animation-duration: 11s;
+}
+.inv-film__scratch[data-dark]::before {
+  width: 2px;
+  background: linear-gradient(180deg, transparent 10%, rgb(0 0 0 / 0.55) 30%, rgb(0 0 0 / 0.25) 70%, transparent 90%);
+}
+@keyframes inv-film-scratch {
+  0% { transform: translateX(22%); opacity: 0; }
+  9% { transform: translateX(71%); opacity: 0.75; }
+  11% { transform: translateX(71.4%); opacity: 0.4; }
+  13% { opacity: 0; }
+  38% { transform: translateX(36%); opacity: 0.6; }
+  40% { transform: translateX(36.3%); opacity: 0.8; }
+  43% { opacity: 0; }
+  71% { transform: translateX(84%); opacity: 0.5; }
+  72% { opacity: 0; }
+  88% { transform: translateX(12%); opacity: 0.65; }
+  90% { opacity: 0; }
+}
+@keyframes inv-film-scratch-dark {
+  0% { transform: translateX(58%); opacity: 0; }
+  21% { transform: translateX(58%); opacity: 0.8; }
+  24% { transform: translateX(58.6%); opacity: 0.6; }
+  27% { opacity: 0; }
+  63% { transform: translateX(27%); opacity: 0.7; }
+  66% { opacity: 0; }
+}
+
+/* El polvo: motas y un pelo que aparecen un cuadro y desaparecen. */
+.inv-film__dust {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 18% 27%, rgb(255 255 255 / 0.8) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 64% 71%, rgb(0 0 0 / 0.7) 0 2px, transparent 3px),
+    radial-gradient(ellipse 6px 2px at 81% 22%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(circle at 37% 86%, rgb(255 255 255 / 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 52% 14%, rgb(0 0 0 / 0.6) 0 1.5px, transparent 2.5px);
+  animation: inv-film-dust 3.7s steps(1, end) infinite;
+}
+@keyframes inv-film-dust {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  12% { opacity: 1; transform: translate3d(0, 0, 0); }
+  14% { opacity: 0; }
+  41% { opacity: 1; transform: translate3d(-23%, 11%, 0) scale(1.4); }
+  43% { opacity: 0; }
+  67% { opacity: 1; transform: translate3d(14%, -31%, 0) rotate(40deg); }
+  69% { opacity: 0; }
+  86% { opacity: 1; transform: translate3d(-8%, 19%, 0) scale(0.8); }
+  88% { opacity: 0; }
+}
+
+/* El parpadeo del obturador: una luz que sube y baja unos puntos, irregular. */
+.inv-film__flicker {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  animation: inv-film-flicker 2.3s steps(1, end) infinite;
+}
+@keyframes inv-film-flicker {
+  0% { opacity: 0.04; }
+  8% { opacity: 0.1; }
+  12% { opacity: 0.02; }
+  29% { opacity: 0.07; }
+  33% { opacity: 0.14; }
+  36% { opacity: 0.03; }
+  58% { opacity: 0.08; }
+  71% { opacity: 0; }
+  79% { opacity: 0.12; }
+  83% { opacity: 0.05; }
+}
+
+/* La viñeta: el objetivo viejo que no ilumina las esquinas. */
+.inv-film__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 95% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.5) 100%);
+}
+.inv-film__vignette[data-soft] {
+  background: radial-gradient(130% 100% at 50% 50%, transparent 62%, rgb(0 0 0 / 0.18) 100%);
+}
+
+/* El vaivén del cuadro en la ventanilla: menos de un píxel, pero es lo que hace que una foto
+   quieta parezca proyectada. Solo en fotos: un texto que tiembla se lee peor. */
+.inv-film-weave {
+  animation: inv-film-weave 0.48s steps(4, end) infinite;
+}
+@keyframes inv-film-weave {
+  0%,
+  100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(0.5px, -0.7px, 0); }
+  50% { transform: translate3d(-0.4px, 0.3px, 0); }
+  75% { transform: translate3d(0.3px, 0.7px, 0); }
+}
+
+/* El salto de cuadro: cada tantos segundos la película se sale de la ventanilla, asoma la línea
+   negra entre dos fotogramas y vuelve a su sitio. Dos cuadros, nada más. `--inv-film-slip-delay`
+   lo desfasa entre secciones para que no salten todas a la vez. */
+.inv-film-slip {
+  animation: inv-film-slip 13s steps(1, end) infinite;
+  animation-delay: var(--inv-film-slip-delay, 0s);
+}
+@keyframes inv-film-slip {
+  0% { transform: translate3d(0, 0, 0); opacity: 1; }
+  93% { transform: translate3d(0, -9%, 0); opacity: 0.85; }
+  93.6% { transform: translate3d(0, 5%, 0); opacity: 1; }
+  94.2% { transform: translate3d(0, 0, 0); }
+  97% { opacity: 0.8; }
+  97.4% { opacity: 1; }
+}
+
+/* La foto que recupera el color al pasar el dedo o el cursor: la película es en blanco y negro,
+   el recuerdo no. Gana al filtro del tema solo mientras dura el gesto.
+   Va sobre `img` y no sobre `.inv-photo` porque las fotos de la galería (`PhotoButton`) no llevan
+   esa clase: aquí el filtro del tema se les pone a mano. */
+.inv-film-colorize img {
+  filter: var(--inv-photo-filter, none);
+  transition: filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.inv-film-colorize:is(:hover, :focus-within, :active) img {
+  filter: none;
+}
+
+/* Las perforaciones: el cuadro hueco de la película, repetido. Va como máscara para que el hueco
+   tome el color que haya detrás y no uno escrito aquí. */
+.inv-sprockets {
+  --inv-sprocket-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='22'%3E%3Crect x='3' y='5' width='8' height='11' rx='2' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask: var(--inv-sprocket-hole) center top / 14px 22px repeat-y;
+  mask: var(--inv-sprocket-hole) center top / 14px 22px repeat-y;
+}
+.inv-sprockets[data-axis='x'] {
+  --inv-sprocket-hole: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14'%3E%3Crect x='5' y='3' width='11' height='8' rx='2' fill='black'/%3E%3C/svg%3E");
+  -webkit-mask: var(--inv-sprocket-hole) left center / 22px 14px repeat-x;
+  mask: var(--inv-sprocket-hole) left center / 22px 14px repeat-x;
+}
+
+/* El contador de proyector: la aguja que barre el círculo una vez por segundo y el sector que va
+   dejando detrás. `--inv-leader-angle` se registra para que el degradado cónico se pueda animar;
+   donde `@property` no existe, gira solo la aguja y el sector se queda quieto. */
+@property --inv-leader-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.inv-leader__sweep {
+  background: conic-gradient(from 0deg, rgb(255 255 255 / 0.16) var(--inv-leader-angle), transparent 0);
+  animation: inv-leader-sweep 1s linear infinite;
+}
+.inv-leader__hand {
+  animation: inv-leader-hand 1s linear infinite;
+}
+@keyframes inv-leader-sweep {
+  from { --inv-leader-angle: 0deg; }
+  to { --inv-leader-angle: 360deg; }
+}
+@keyframes inv-leader-hand {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* La marquesina: dos líneas de letra grande que corren en sentidos opuestos y a distinta
+   velocidad. Cada pista lleva su texto **dos veces seguidas** y se desplaza la mitad de su ancho:
+   al terminar la vuelta, la segunda copia está justo donde empezó la primera y el salto no se ve. */
+.inv-marquee__track {
+  display: flex;
+  width: max-content;
+  animation: inv-marquee-left var(--inv-marquee-duration, 40s) linear infinite;
+}
+.inv-marquee__track[data-direction='right'] {
+  animation-name: inv-marquee-right;
+}
+@keyframes inv-marquee-left {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+@keyframes inv-marquee-right {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+/* ── La puerta de `matine`: 3, 2, 1 y se enciende la sala ─────────────────────
+ *
+ * Al pulsar, el cartel se apaga, el contador de proyector cuenta tres segundos —uno por número—
+ * y un destello blanco da paso a la invitación. El cascarón se queda puesto con `inv-gate-hold`
+ * lo que dura todo eso; su `animationend` es el que lo quita.
+ */
+.inv-gate[data-variant='reel'][data-state='leaving'] {
+  animation: inv-gate-hold 3.3s linear forwards;
+}
+.inv-gate[data-variant='reel'] .inv-reel-leader {
+  opacity: 0;
+  visibility: hidden;
+}
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-leader {
+  visibility: visible;
+  animation: inv-reel-leader 3.3s linear forwards;
+}
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-count > span {
+  opacity: 0;
+  /* `forwards` y no `both`: con `both` el primer cuadro se aplica durante el retraso y los tres
+     números se veían encimados desde el principio. */
+  animation: inv-reel-count 0.9s steps(1, end) forwards;
+}
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-count > span:nth-child(1) {
+  animation-delay: 0.35s;
+}
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-count > span:nth-child(2) {
+  animation-delay: 1.25s;
+}
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-count > span:nth-child(3) {
+  animation-delay: 2.15s;
+}
+.inv-gate[data-variant='reel'] .inv-reel-flash {
+  opacity: 0;
+}
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-flash {
+  animation: inv-reel-flash 3.3s linear forwards;
+}
+@keyframes inv-reel-leader {
+  0% { opacity: 0; }
+  9% { opacity: 1; }
+  90% { opacity: 1; }
+  92% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes inv-reel-count {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+/* El destello: la lámpara a plena luz justo después del «1», y luego la sala se abre. */
+@keyframes inv-reel-flash {
+  0%,
+  89% { opacity: 0; }
+  91% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+/* La puerta entera se desvanece al final, encima del destello. */
+.inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-stage {
+  animation: inv-reel-stage-out 3.3s linear forwards;
+}
+@keyframes inv-reel-stage-out {
+  0%,
+  90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-marquee__track,
+  .inv-film__grain,
+  .inv-film__flicker,
+  .inv-film-weave,
+  .inv-film-slip,
+  .inv-leader__sweep,
+  .inv-leader__hand {
+    animation: none;
+  }
+  /* Rayones y polvo que no se mueven serían manchas en la foto: fuera. */
+  .inv-film__scratch,
+  .inv-film__dust {
+    display: none;
+  }
+  /* Sin cuenta atrás: la puerta se desvanece como las demás. */
+  .inv-gate[data-variant='reel'][data-state='leaving'] {
+    animation: inv-gate-fade-out 0.22s ease-out forwards;
+  }
+  .inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-leader,
+  .inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-flash,
+  .inv-gate[data-variant='reel'][data-state='leaving'] .inv-reel-stage {
+    animation: none;
+  }
+}

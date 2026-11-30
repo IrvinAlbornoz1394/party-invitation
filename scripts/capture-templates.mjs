@@ -52,7 +52,7 @@ for (const key of keys) {
   await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' });
   await page.waitForTimeout(3500);
 
-  const gate = page.getByRole('button', { name: /abrir|sello|entrar/i }).first();
+  const gate = page.getByRole('button', { name: /abrir|sello|entrar|función/i }).first();
   if (await gate.count()) {
     await gate.click({ timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(4000);
