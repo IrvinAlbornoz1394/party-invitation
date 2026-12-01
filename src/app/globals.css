@@ -1764,8 +1764,17 @@
   filter: var(--inv-photo-filter, none);
   transition: filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.inv-film-colorize:is(:hover, :focus-within, :active) img {
+/* El color vuelve cuando el fotograma está en medio de la pantalla (`data-lit`, lo pone la galería)
+   o tiene el foco de teclado; no el de un toque, que se queda puesto tras cerrar el visor. El
+   cursor solo cuenta donde hay cursor de verdad: en un teléfono, `:hover` se queda pegado tras
+   tocar y la foto seguiría a color aunque ya no esté en medio. */
+.inv-film-colorize:is([data-lit], :has(:focus-visible)) img {
   filter: none;
+}
+@media (hover: hover) {
+  .inv-film-colorize:hover img {
+    filter: none;
+  }
 }
 
 /* Las perforaciones: el cuadro hueco de la película, repetido. Va como máscara para que el hueco

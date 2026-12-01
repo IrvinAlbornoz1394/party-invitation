@@ -752,12 +752,12 @@ const VARIANTS: {
    */
   { blockKey: 'welcome', variantKey: 'reel', name: 'Bienvenida de cine: cartel de la función y cuenta 3, 2, 1 de proyector', minPlanRank: 2 },
   { blockKey: 'hero', variantKey: 'reel', name: 'Portada proyectada en blanco y negro, en pantalla panorámica con perforaciones' },
-  { blockKey: 'story', variantKey: 'reel', name: 'Historia como programa de mano, con la foto en un fotograma suelto' },
+  { blockKey: 'story', variantKey: 'reel', name: 'Historia en plano anclado que se cierra en iris sobre la cinta' },
   { blockKey: 'protagonists', variantKey: 'reel', name: 'El reparto: una escena proyectada por persona con su crédito' },
   { blockKey: 'calendar', variantKey: 'reel', name: 'Fecha en un intertítulo con el contador de proyector' },
   { blockKey: 'location', variantKey: 'reel', name: 'Sedes como escenas, con los datos en un boleto de cine' },
   { blockKey: 'schedule', variantKey: 'reel', name: 'Itinerario como cartelera, con una tira de película de línea de tiempo' },
-  { blockKey: 'gallery', variantKey: 'reel', name: 'Hoja de contactos: fotogramas en blanco y negro que recuperan el color al tocarlos' },
+  { blockKey: 'gallery', variantKey: 'reel', name: 'Hoja de contactos: fotogramas en blanco y negro que recuperan el color al llegar a ellos' },
   { blockKey: 'dresscode', variantKey: 'reel', name: 'Vestimenta en un intertítulo, los tonos en fotogramas de color' },
   { blockKey: 'details', variantKey: 'reel', name: 'Detalles en cartones de subtítulo sobre una escena proyectada' },
   { blockKey: 'gifts', variantKey: 'reel', name: 'Mesa de regalos en boletos de cine sobre papel' },
@@ -1676,11 +1676,13 @@ const TEMPLATES: {
     blocks: [
       { blockKey: 'welcome', variantKey: 'reel', config: { openLabel: 'Comenzar la función' } },
       { blockKey: 'hero', variantKey: 'reel', isRequired: true, config: { showCountdown: false } },
-      { blockKey: 'story', variantKey: 'reel', config: { eyebrow: 'Programa de mano', title: 'Nuestra historia' } },
       { blockKey: 'protagonists', variantKey: 'reel', config: { eyebrow: 'Reparto', title: 'Protagonistas' } },
       { blockKey: 'calendar', variantKey: 'reel', config: { eyebrow: 'Estreno', title: 'Guarda la fecha' } },
       { blockKey: 'location', variantKey: 'reel', config: { eyebrow: 'Locaciones', title: 'Dónde se filma' } },
       { blockKey: 'schedule', variantKey: 'reel', config: { eyebrow: 'Cartelera', title: 'El programa del día' } },
+      /* A mitad de la función y no tras la portada: el iris arranca a pantalla completa, y entre la
+         cartelera y los fotogramas —las dos sin foto a sangre— no se junta con otro plano igual. */
+      { blockKey: 'story', variantKey: 'reel', config: { eyebrow: 'La trama', title: 'Nuestra historia' } },
       { blockKey: 'gallery', variantKey: 'reel', config: { eyebrow: 'Fotogramas', title: 'Detrás de cámaras' } },
       { blockKey: 'dresscode', variantKey: 'reel', config: { eyebrow: 'Vestuario', title: 'Código de vestimenta' } },
       { blockKey: 'details', variantKey: 'reel', config: { eyebrow: 'Notas de producción', title: 'Para tomar en cuenta' } },

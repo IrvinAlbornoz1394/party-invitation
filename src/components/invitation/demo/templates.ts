@@ -1095,11 +1095,13 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
     blocks: [
       { blockKey: 'welcome', registryId: 'welcome.reel', removable: true, config: { openLabel: 'Comenzar la función' } },
       { blockKey: 'hero', registryId: 'hero.reel', config: { showCountdown: false } },
-      { blockKey: 'story', registryId: 'story.reel', config: { eyebrow: 'Programa de mano', title: 'Nuestra historia' } },
       { blockKey: 'protagonists', registryId: 'protagonists.reel', config: { eyebrow: 'Reparto', title: 'Protagonistas' } },
       { blockKey: 'calendar', registryId: 'calendar.reel', config: { eyebrow: 'Estreno', title: 'Guarda la fecha' } },
       { blockKey: 'location', registryId: 'location.reel', config: { eyebrow: 'Locaciones', title: 'Dónde se filma' } },
       { blockKey: 'schedule', registryId: 'schedule.reel', config: { eyebrow: 'Cartelera', title: 'El programa del día' } },
+      /* A mitad de la función y no tras la portada: el iris arranca a pantalla completa, y entre la
+         cartelera y los fotogramas —las dos sin foto a sangre— no se junta con otro plano igual. */
+      { blockKey: 'story', registryId: 'story.reel', config: { eyebrow: 'La trama', title: 'Nuestra historia' } },
       { blockKey: 'gallery', registryId: 'gallery.reel', config: { eyebrow: 'Fotogramas', title: 'Detrás de cámaras' } },
       { blockKey: 'dresscode', registryId: 'dresscode.reel', config: { eyebrow: 'Vestuario', title: 'Código de vestimenta' } },
       {

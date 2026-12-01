@@ -527,16 +527,27 @@ alternan tres clases de sección:
 - **Intertítulos**: el cartón negro del cine mudo con filete doble (`Intertitle`). Fecha (con el
   contador de proyector y el día en el centro) y vestimenta, cuyos tonos son lo único en color de
   la película.
-- **Papel**: historia (programa de mano), itinerario (cartelera con una tira de película como
-  línea de tiempo) y regalos. Lo que el invitado tiene que guardar va en **boletos** con talón
+- **Papel**: itinerario (cartelera con una tira de película como línea de tiempo) y regalos. Lo que el invitado tiene que guardar va en **boletos** con talón
   (`Ticket`): cada sede, cada mesa de regalos y la confirmación («Admisión»).
+
+La historia (`story.reel`) es la única sección anclada: va **a mitad de la función**, entre la
+cartelera y los fotogramas, porque arranca a pantalla completa y tras la portada serían dos planos
+a sangre seguidos. La foto llena la pantalla y se queda quieta mientras el invitado sigue bajando;
+después se cierra **en iris** hasta un círculo con el título debajo, y se suelta para que entre el
+texto. Las tiras de perforaciones (`Sprockets`) de los costados viven en la sección y no en el
+escenario anclado, así que siguen corriendo mientras la foto está quieta: eso es lo que la hace
+leerse como una cinta en el proyector. El avance se mide contra el contenedor que se desplaza
+(`shared/find-scroller.ts`, el mismo que usa `ParallaxScene`), y con «reducir movimiento» se ve
+directamente el círculo.
 
 Encima de cada sección va `FilmOverlay`: grano, rayones, polvo, parpadeo y viñeta. En las de papel
 va `quiet`, solo con grano y una viñeta suave. La capa **no lleva `z-index` propio**: con él sería
 un contexto de apilamiento, el grano se mezclaría contra ella en vez de contra la foto y los
 negros saldrían lavados. Todas las fotos salen en blanco y negro por el tema
-(`photo.filter: grayscale(1)…`). Las de la galería (una hoja de contactos de fotogramas) y los
-fotogramas sueltos **recuperan el color** al tocarlos (`inv-film-colorize`). Esa clase le pone el
+(`photo.filter: grayscale(1)…`). Las de la galería (una hoja de contactos de fotogramas) **recuperan el color
+al llegar a ellas**: un `IntersectionObserver` les pone `data-lit` mientras cruzan el centro de la
+pantalla (una línea del 2 % del alto), y al salir vuelven al blanco y negro. Los fotogramas sueltos lo recuperan al
+tocarlos (`inv-film-colorize`). Esa clase le pone el
 filtro a mano a las fotos de la galería, porque `PhotoButton` no lleva `inv-photo`.
 
 La bienvenida, `welcome.reel`, es el cartel de la función en un intertítulo. Al pulsar «Comenzar
