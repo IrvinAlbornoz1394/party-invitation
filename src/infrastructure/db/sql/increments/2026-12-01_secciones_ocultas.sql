@@ -1,0 +1,14 @@
+-- ============================================================================
+-- Secciones ocultas por decisión de quien arma la invitación (2026-12-01)
+-- ============================================================================
+--
+-- En el editor de contenido, cada sección (salvo la portada y la confirmación) lleva un
+-- interruptor «Mostrar esta sección». Apagada, la sección no se pinta en la invitación, no se pide
+-- para publicar y conserva lo que tuviera guardado, por si se vuelve a encender.
+--
+-- No reutiliza `is_enabled` a propósito: esa columna la decide el plan del evento y
+-- `scripts/sync-event-blocks.ts` la recalcula; si guardara también esta decisión, el
+-- mantenimiento del catálogo volvería a encender secciones que el cliente apagó.
+--
+-- Idempotente.
+alter table public.event_blocks add column if not exists is_hidden boolean not null default false;

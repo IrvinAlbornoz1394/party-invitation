@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Button } from 'antd';
+import { Button, Tag } from 'antd';
 import { ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react';
 
 /**
@@ -37,6 +37,7 @@ export function CollectionEditor<Row>({
   addLabel,
   emptyLabel,
   max,
+  example,
 }: {
   readonly title: string;
   readonly description?: string;
@@ -50,6 +51,12 @@ export function CollectionEditor<Row>({
   readonly addLabel: string;
   readonly emptyLabel: string;
   readonly max: number;
+  /**
+   * Una fila de muestra para enseñar qué va en la lista, o nada. Se pinta arriba, de solo lectura
+   * y marcada como ejemplo, con su botón para quitarla. **No es una fila de `rows`**: no se guarda
+   * ni cuenta. Ver `wizard/list-examples.ts`.
+   */
+  readonly example?: { readonly row: Row; readonly onDismiss: () => void };
 }) {
   const move = (from: number, to: number) => {
     if (to < 0 || to >= rows.length) return;
@@ -76,8 +83,30 @@ export function CollectionEditor<Row>({
         </span>
       </header>
 
+      {example && (
+        <div className="collection__row collection__example">
+          <div className="collection__row-head">
+            <span className="collection__row-title">
+              <Tag color="gold">Ejemplo</Tag>
+              {rowTitle(example.row, -1)}
+            </span>
+            <Button type="text" size="small" danger icon={<Trash2 size={15} />} onClick={example.onDismiss}>
+              Quitar ejemplo
+            </Button>
+          </div>
+          <p className="collection__example-note">
+            Así se llena. Quítalo y añade los tuyos: el ejemplo no se guarda.
+          </p>
+          {/* De solo lectura: `disabled` en un `fieldset` apaga todos sus controles de una vez, y
+              el índice `-1` hace que ningún error de una fila de verdad caiga en el ejemplo. */}
+          <fieldset className="collection__row-body collection__example-body" disabled>
+            {renderRow(example.row, -1, () => undefined)}
+          </fieldset>
+        </div>
+      )}
+
       {rows.length === 0 ? (
-        <p className="collection__empty">{emptyLabel}</p>
+        !example && <p className="collection__empty">{emptyLabel}</p>
       ) : (
         <ol className="collection__rows">
           {rows.map((row, index) => (

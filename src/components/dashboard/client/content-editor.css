@@ -114,6 +114,47 @@
   color: var(--dash-muted);
 }
 
+/* Un paso de una sección apagada: tachado suave, para que se lea «no va» sin parecer un error. */
+.wizard-steps__step[data-state='hidden'] {
+  color: var(--dash-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+
+/* ── «Mostrar esta sección» ──────────────────────────────────────────────────
+   El interruptor a la derecha del título de cada sección. Ver `wizard/section-visibility.tsx`. */
+.section-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.section-switch__text {
+  font-size: 12.5px;
+  color: var(--dash-muted);
+}
+.section-switch__note {
+  margin: 0 0 var(--dash-gap);
+  padding: var(--dash-gap-sm) var(--dash-gap);
+  border: 1px dashed var(--dash-border);
+  border-radius: var(--dash-radius-sm);
+  font-size: 13px;
+  color: var(--dash-muted);
+}
+/* El `fieldset` que envuelve los campos: sin aspecto propio. Apagado, los campos se atenúan y no
+   reciben clics — los de antd (selectores, fechas) no leen el `disabled` del `fieldset`. */
+.section-switch__body {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.section-switch__body:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+  user-select: none;
+}
+
 .content-editor__step-alert {
   margin-bottom: var(--dash-gap);
 }
@@ -374,6 +415,31 @@
   border: 1px solid var(--dash-border);
   border-radius: var(--dash-radius-sm);
   background: var(--dash-canvas);
+}
+
+/* La fila de ejemplo: borde punteado y el contenido atenuado, para que se lea como muestra y no
+   como algo ya capturado. Va antes de las filas de verdad. Ver `wizard/list-examples.ts`. */
+.collection__example {
+  margin-bottom: var(--dash-gap-sm);
+  border-style: dashed;
+  background: transparent;
+}
+.collection__example .collection__row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.collection__example-note {
+  margin: 0;
+  padding: var(--dash-gap-xs) var(--dash-gap-sm) 0;
+  font-size: 12.5px;
+  color: var(--dash-muted);
+}
+.collection__example-body {
+  margin: 0;
+  min-width: 0;
+  border: 0;
+  opacity: 0.6;
 }
 
 .collection__row-head {

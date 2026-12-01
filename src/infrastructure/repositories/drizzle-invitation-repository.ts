@@ -133,6 +133,7 @@ const blocks = await tx
     registryId: componentVariants.registryId,
     position: eventBlocks.position,
     config: eventBlocks.config,
+    hidden: eventBlocks.isHidden,
     /*
      * La misma regla que apaga un bloque al crear el evento (`coalesce(pf.is_included,
      * b.feature_key is null)`, ver `DrizzleEventRepository`), pero contra el plan que el evento

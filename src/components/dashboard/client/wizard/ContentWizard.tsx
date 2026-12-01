@@ -29,6 +29,9 @@ import type { UploadImage } from './ImageUpload';
 import { StepFields } from './StepFields';
 import type { EditableCollections } from './fields';
 import { VariantPicker } from './VariantPicker';
+import { stepExampleKey, useListExamples } from './list-examples';
+import { isStepHidden, submittedPayload, useHiddenSections } from './hidden-sections';
+import { HiddenOriginalFields, HiddenSectionNote, SectionSwitch } from './section-visibility';
 import '../content-editor.css';
 
 /**
@@ -120,6 +123,7 @@ export function ContentWizard({
   description = 'Lo que dice tu invitación, sección por sección. El diseño lo ponemos nosotros.',
   previewUrl,
   banner,
+  headerActions,
   openAtPreview = false,
   variants = null,
 }: {
@@ -142,6 +146,11 @@ export function ContentWizard({
   /** Las acciones que cierran: publicar o mandar a revisión. Se pintan en el último paso. */
   readonly banner?: ReactNode;
   /**
+   * Lo que tiene que estar a mano en **todos** los pasos, en la cabecera: el enlace para que el
+   * cliente llene su información. No va en `banner` porque no cierra nada; delega la captura.
+   */
+  readonly headerActions?: ReactNode;
+  /**
    * Abrir directamente en la vista previa.
    *
    * Es para el admin que entra a revisar un evento que ya le mandaron: lo que tiene que hacer es
@@ -163,6 +172,15 @@ export function ContentWizard({
   );
 
   const [lists, setLists] = useState<EditableBlockLists>(blockLists);
+
+  /* Las filas de ejemplo de las listas vacías: solo en pantalla. Ver `list-examples.ts`. */
+  const { pending: pendingExamples, dismiss: dismissExample } = useListExamples(
+    steps,
+    blockLists,
+    initialCollections,
+  );
+  /* El aviso cuando se intenta guardar con un ejemplo puesto. */
+  const [exampleWarning, setExampleWarning] = useState<string | null>(null);
 
   /* La variante elegida por sección. Cambiarla cuenta como edición: el guardado automático la
      escribe y el marco recarga con el componente nuevo. */
@@ -233,6 +251,37 @@ export function ContentWizard({
   /* Una foto subida o quitada cambia un campo oculto, que no dispara `input`. */
   const markEdited = () => setEdits((count) => count + 1);
 
+  /* Las secciones apagadas. Cambiar una cuenta como edición: el guardado automático la escribe y
+     la vista previa deja de pintarla. Ver `hidden-sections.ts`. */
+  const { hidden: hiddenSections, toggle: toggleSection } = useHiddenSections(steps, markEdited);
+  const payload = submittedPayload({
+    steps,
+    hidden: hiddenSections,
+    texts,
+    lists,
+    collections,
+    originalTexts: blockTexts,
+    originalLists: blockLists,
+    originalCollections: initialCollections,
+  });
+
+  /**
+   * Si hay un ejemplo sin quitar en lo que se va a guardar: el paso actual, o todos los visibles
+   * desde la vista previa. Devuelve el paso donde está, para llevar ahí a quien guarda.
+   */
+  const stepWithExample = (): number | null => {
+    const candidates = onPreviewStep ? steps.map((_, index) => index) : [step];
+
+    for (const index of candidates) {
+      const candidate = steps[index];
+      const key = candidate ? stepExampleKey(candidate) : null;
+
+      if (candidate && key && pendingExamples.has(key) && !isStepHidden(candidate, hiddenSections)) return index;
+    }
+
+    return null;
+  };
+
   const uploadImage: UploadImage = (file) => {
     const formData = new FormData();
     formData.set('eventId', eventId);
@@ -291,7 +340,7 @@ export function ContentWizard({
 
   return (
     <>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} description={description} actions={headerActions} />
 
       {state.status !== 'idle' && state.message && (
         <Alert
@@ -299,6 +348,17 @@ export function ContentWizard({
           type={state.status === 'success' ? 'success' : 'error'}
           title={state.message}
           showIcon
+        />
+      )}
+
+      {exampleWarning && (
+        <Alert
+          className="content-editor__alert"
+          type="warning"
+          title={exampleWarning}
+          showIcon
+          closable
+          onClose={() => setExampleWarning(null)}
         />
       )}
 
@@ -310,7 +370,7 @@ export function ContentWizard({
       <nav className="wizard-steps" aria-label="Pasos del contenido">
         <ol className="wizard-steps__list">
           {steps.map((candidate, index) => {
-            const status = stepStatus(candidate);
+            const status = isStepHidden(candidate, hiddenSections) ? 'hidden' : stepStatus(candidate);
 
             return (
               <li key={candidate.label}>
@@ -329,6 +389,7 @@ export function ContentWizard({
                   {status === 'optional' && (
                     <span className="wizard-steps__tag">opcional</span>
                   )}
+                  {status === 'hidden' && <span className="wizard-steps__tag">oculta</span>}
                   {/* El estado también en palabras: el color y el icono solos no le dicen nada a
                       un lector de pantalla. */}
                   <span className="dash-sr-only">{` (${STATUS_TITLES[status]})`}</span>
@@ -342,7 +403,7 @@ export function ContentWizard({
       <div className="content-editor">
         <div className="content-editor__form">
           {/* Fuera del `<form>` del asistente, y no es un detalle: el `banner` trae sus propios
-              formularios —mandar a revisión, enviar el enlace al cliente— y un `<form>` dentro de
+              formularios —mandar a revisión, publicar— y un `<form>` dentro de
               otro no es HTML válido. El navegador descarta el interior y React se queja de un
               envío que no esperaba, así que esos botones no hacían nada. En el último paso todos
               los pasos están ocultos, de modo que aquí se ve en el mismo sitio que antes. */}
@@ -357,11 +418,31 @@ export function ContentWizard({
             /* `onInput` en el formulario y no en cada campo: el evento burbujea desde cualquiera
                de ellos, así que un solo escucha cubre los cuarenta y los que vengan. */
             onInput={() => setEdits((value) => value + 1)}
+            /* Con un ejemplo sin quitar no se guarda: se lleva al paso y se dice qué hacer. Cancelar
+               el `submit` aquí también cancela la acción de servidor. */
+            onSubmit={(submitEvent) => {
+              const blocked = stepWithExample();
+
+              if (blocked === null) {
+                setExampleWarning(null);
+                return;
+              }
+
+              submitEvent.preventDefault();
+              wantsNext.current = false;
+              setStep(blocked);
+              setExampleWarning(
+                `En «${steps[blocked]?.label ?? ''}» sigue el ejemplo. Quítalo y pon tus datos, o apaga la sección si no la quieres mostrar.`,
+              );
+            }}
           >
             <input type="hidden" name="eventId" value={eventId} />
-            <input type="hidden" name="collections" value={JSON.stringify(collections)} />
-            <input type="hidden" name="blocks" value={JSON.stringify(texts)} />
-            <input type="hidden" name="lists" value={JSON.stringify(lists)} />
+            {/* Para las secciones apagadas se envía lo original: ver `hidden-sections.ts`. */}
+            <input type="hidden" name="collections" value={JSON.stringify(payload.collections)} />
+            <input type="hidden" name="blocks" value={JSON.stringify(payload.texts)} />
+            <input type="hidden" name="lists" value={JSON.stringify(payload.lists)} />
+            <input type="hidden" name="hidden" value={JSON.stringify(payload.hidden)} />
+            <HiddenOriginalFields steps={steps} hidden={hiddenSections} draft={draft} />
             {variants && <input type="hidden" name="variants" value={JSON.stringify(variantChoice)} />}
 
             {steps.map((candidate, index) =>
@@ -372,8 +453,25 @@ export function ContentWizard({
                   igual los lectores de pantalla.
                 */
                 <div key={candidate.label} hidden={index !== step}>
-                  <SectionCard title={candidate.label}>
-                    <StepNotice step={candidate} />
+                  <SectionCard
+                    title={candidate.label}
+                    extra={
+                      candidate.hideable && (
+                        <SectionSwitch
+                          label={candidate.label}
+                          shown={!isStepHidden(candidate, hiddenSections)}
+                          onChange={(shown) => toggleSection(candidate.blockKey as string, shown)}
+                        />
+                      )
+                    }
+                  >
+                    {isStepHidden(candidate, hiddenSections) ? <HiddenSectionNote /> : <StepNotice step={candidate} />}
+                    {/* Apagada, sus campos no se envían: el `fieldset` deshabilitado los deja fuera
+                        del formulario y van los originales. */}
+                    <fieldset
+                      className="section-switch__body"
+                      disabled={isStepHidden(candidate, hiddenSections)}
+                    >
                     <StepFields
                       step={candidate}
                       draft={draft}
@@ -391,7 +489,10 @@ export function ContentWizard({
                       setLists={changeLists}
                       uploadImage={uploadImage}
                       onEdit={markEdited}
+                      pendingExamples={pendingExamples}
+                      dismissExample={dismissExample}
                     />
+                    </fieldset>
                   </SectionCard>
                 </div>
               ),
@@ -496,7 +597,7 @@ export function ContentWizard({
  * - `optional`  El plan no la incluye y está incompleta: no frena nada.
  * - `todo`      El último paso, que no es una sección.
  */
-type StepStatus = 'done' | 'pending' | 'optional' | 'todo';
+type StepStatus = 'done' | 'pending' | 'optional' | 'todo' | 'hidden';
 
 function stepStatus(step: ContentStep): StepStatus {
   if (step.blockKey === null) return 'todo';
@@ -510,6 +611,7 @@ const STATUS_TITLES: Readonly<Record<StepStatus, string>> = {
   pending: 'Le falta información para publicar',
   optional: 'Opcional: no está incluida en el plan del evento',
   todo: 'Revisa la invitación completa',
+  hidden: 'Oculta: no se mostrará en la invitación',
 };
 
 /**

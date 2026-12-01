@@ -31,6 +31,9 @@ import { SectionCard } from '../../primitives/SectionCard';
 import type { UploadImage } from './ImageUpload';
 import { VariantPicker } from './VariantPicker';
 import { StepFields } from './StepFields';
+import { stepExampleKey, useListExamples } from './list-examples';
+import { isStepHidden, submittedPayload, useHiddenSections } from './hidden-sections';
+import { HiddenOriginalFields, HiddenSectionNote, SectionSwitch } from './section-visibility';
 import type { EditableCollections } from './fields';
 import '../content-editor.css';
 
@@ -191,6 +194,8 @@ export function ClientContentForm({
       list: null,
       required: true,
       missing: [],
+      hideable: false,
+      hidden: false,
     }),
     [presentEventFields],
   );
@@ -206,6 +211,8 @@ export function ClientContentForm({
       list: null,
       required: false,
       missing: [],
+      hideable: false,
+      hidden: false,
     }),
     [presentEventFields],
   );
@@ -309,6 +316,23 @@ export function ClientContentForm({
   };
 
   const markEdited = () => setEdits((count) => count + 1);
+
+  /* Las filas de ejemplo de las listas vacías, solo en pantalla. Ver `list-examples.ts`. */
+  const { pending: pendingExamples, dismiss: dismissExample } = useListExamples(steps, blockLists, initialCollections);
+  const [exampleWarning, setExampleWarning] = useState<string | null>(null);
+
+  /* Las secciones que el cliente decide no mostrar. Ver `hidden-sections.ts`. */
+  const { hidden: hiddenSections, toggle: toggleSection } = useHiddenSections(steps, markEdited);
+  const payload = submittedPayload({
+    steps: sectionSteps,
+    hidden: hiddenSections,
+    texts: textsToSave,
+    lists,
+    collections,
+    originalTexts: blockTexts,
+    originalLists: blockLists,
+    originalCollections: initialCollections,
+  });
 
   const uploadImage: UploadImage = (file) => {
     const formData = new FormData();
@@ -414,6 +438,8 @@ export function ClientContentForm({
     setLists: changeLists,
     uploadImage,
     onEdit: markEdited,
+    pendingExamples,
+    dismissExample,
   };
 
   const stageTabs: readonly { readonly key: 1 | 2 | 3; readonly label: string; readonly target: View }[] = [
@@ -424,6 +450,8 @@ export function ClientContentForm({
   const activeTab = view.stage === 'saved' ? 1 : view.stage;
 
   const textBlocks = blockTexts
+    /* Los textos de una sección oculta no se ofrecen: no se van a ver ni a guardar. */
+    .filter((block) => !hiddenSections.has(block.blockKey))
     .map((block) => ({
       ...block,
       fields: block.fields.filter((field) => !(CLIENT_TEXTS[block.blockKey] ?? []).includes(field.name)),
@@ -528,11 +556,35 @@ export function ClientContentForm({
             action={formAction}
             hidden={view.stage === 'saved'}
             onInput={() => setEdits((value) => value + 1)}
+            /* Con un ejemplo sin quitar en la sección que se guarda, no se guarda. Ver `ContentWizard`. */
+            onSubmit={(submitEvent) => {
+              const currentStep = view.stage === 2 ? stageTwoSteps[view.index] : undefined;
+              const key = currentStep ? stepExampleKey(currentStep) : null;
+
+              if (!currentStep || !key || !pendingExamples.has(key) || isStepHidden(currentStep, hiddenSections)) {
+                setExampleWarning(null);
+                return;
+              }
+
+              submitEvent.preventDefault();
+              goAfterSave.current = null;
+              setExampleWarning(
+                `En «${currentStep.label}» sigue el ejemplo. Quítalo y pon tus datos, o apaga la sección si no la quieres mostrar.`,
+              );
+            }}
           >
             <input type="hidden" name="eventId" value={eventId} />
-            <input type="hidden" name="collections" value={JSON.stringify(collections)} />
-            <input type="hidden" name="blocks" value={JSON.stringify(textsToSave)} />
-            <input type="hidden" name="lists" value={JSON.stringify(lists)} />
+            {/* Para las secciones apagadas se envía lo original: ver `hidden-sections.ts`. */}
+            <input type="hidden" name="collections" value={JSON.stringify(payload.collections)} />
+            <input type="hidden" name="blocks" value={JSON.stringify(payload.texts)} />
+            <input type="hidden" name="lists" value={JSON.stringify(payload.lists)} />
+            <input type="hidden" name="hidden" value={JSON.stringify(payload.hidden)} />
+            <HiddenOriginalFields
+              steps={sectionSteps}
+              hidden={hiddenSections}
+              draft={draft}
+              askedElsewhere={[...STAGE_ONE, ...STAGE_THREE_EVENT]}
+            />
             {variants && <input type="hidden" name="variants" value={JSON.stringify(variantChoice)} />}
 
             {/* Etapa 1 */}
@@ -554,11 +606,18 @@ export function ClientContentForm({
                       <button
                         type="button"
                         className="wizard-steps__step"
-                        data-state={view.stage === 2 && view.index === index ? 'current' : 'todo'}
+                        data-state={
+                          view.stage === 2 && view.index === index
+                            ? 'current'
+                            : isStepHidden(step, hiddenSections)
+                              ? 'hidden'
+                              : 'todo'
+                        }
                         aria-current={view.stage === 2 && view.index === index ? 'step' : undefined}
                         onClick={() => setView({ stage: 2, index })}
                       >
                         {step.label}
+                        {isStepHidden(step, hiddenSections) && <span className="wizard-steps__tag">oculta</span>}
                       </button>
                     </li>
                   ))}
@@ -566,13 +625,27 @@ export function ClientContentForm({
 
                 {stageTwoSteps.map((step, index) => (
                   <div key={step.label} hidden={!(view.stage === 2 && view.index === index)}>
-                    <SectionCard title={step.label}>
-                      <StepFields
-                        step={step}
-                        {...fieldProps}
-                        textFields={step.clientTexts}
-                        textOverrides={CLIENT_TEXT_OVERRIDES[step.blockKey ?? '']}
-                      />
+                    <SectionCard
+                      title={step.label}
+                      extra={
+                        step.hideable && (
+                          <SectionSwitch
+                            label={step.label}
+                            shown={!isStepHidden(step, hiddenSections)}
+                            onChange={(shown) => toggleSection(step.blockKey as string, shown)}
+                          />
+                        )
+                      }
+                    >
+                      {isStepHidden(step, hiddenSections) && <HiddenSectionNote />}
+                      <fieldset className="section-switch__body" disabled={isStepHidden(step, hiddenSections)}>
+                        <StepFields
+                          step={step}
+                          {...fieldProps}
+                          textFields={step.clientTexts}
+                          textOverrides={CLIENT_TEXT_OVERRIDES[step.blockKey ?? '']}
+                        />
+                      </fieldset>
                     </SectionCard>
                   </div>
                 ))}
@@ -602,6 +675,17 @@ export function ClientContentForm({
                 ))}
               </SectionCard>
             </div>
+
+            {exampleWarning && (
+              <Alert
+                className="content-editor__alert"
+                type="warning"
+                title={exampleWarning}
+                showIcon
+                closable
+                onClose={() => setExampleWarning(null)}
+              />
+            )}
 
             <div className="content-editor__actions">
               {view.stage === 1 && (

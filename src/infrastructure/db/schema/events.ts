@@ -218,6 +218,12 @@ export const eventBlocks = pgTable(
       .references(() => componentVariants.id, { onDelete: 'restrict' }),
     position: smallint('position').notNull(),
     isEnabled: boolean('is_enabled').notNull().default(true),
+    /**
+     * Si quien arma la invitación decidió no mostrar la sección. Distinto de `is_enabled`, que es
+     * del plan y lo recalcula el mantenimiento del catálogo: este solo lo cambia el editor. Ver
+     * `sql/increments/2026-12-01_secciones_ocultas.sql`.
+     */
+    isHidden: boolean('is_hidden').notNull().default(false),
     /** Contenido específico del bloque. Su forma la valida un esquema Zod por bloque. */
     config: jsonb('config').notNull().default({}).$type<Record<string, unknown>>(),
     ...timestamps,

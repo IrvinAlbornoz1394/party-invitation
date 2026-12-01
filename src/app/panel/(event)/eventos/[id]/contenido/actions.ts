@@ -80,6 +80,8 @@ export async function saveEventContentAction(
     parseBlockTextsField(readText(formData, 'blocks')),
     parseBlockTextsField(readText(formData, 'lists')),
     parseBlockTextsField(readText(formData, 'variants')),
+    /* Las secciones apagadas en el editor. Sin el campo llega `{}` y el caso de uso no toca ninguna. */
+    parseBlockTextsField(readText(formData, 'hidden')),
   );
 
   switch (result.outcome) {

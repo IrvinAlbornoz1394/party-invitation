@@ -1,5 +1,6 @@
 import type { ContentBlockKey } from '@/domain/invitation/blocks/block-content';
 import {
+  canHideSection,
   isContentBlockKey,
   type EventBlockRecord,
   type EventContentSource,
@@ -95,6 +96,13 @@ export interface ContentStep {
    * pendientes. Vacío si está completa. Es lo que pone o quita la palomita del paso.
    */
   readonly missing: readonly string[];
+  /** Si el editor ofrece apagar la sección. La portada y la confirmación no. Ver `canHideSection`. */
+  readonly hideable: boolean;
+  /**
+   * Si la sección está apagada (`event_blocks.is_hidden`). Apagada no se pinta ni se pide: su paso
+   * no cuenta como pendiente, aunque le falte algo.
+   */
+  readonly hidden: boolean;
 }
 
 /**
@@ -227,7 +235,9 @@ export function contentSteps(
         collection: COLLECTIONS[blockKey] ?? null,
         list: isBlockListBlock(blockKey) ? blockKey : null,
         required: block.requiredByPlan !== false,
-        missing: source ? missingOf(source, block) : [],
+        missing: source && !block.hidden ? missingOf(source, block) : [],
+        hideable: canHideSection(blockKey),
+        hidden: block.hidden === true,
       };
     });
 
@@ -241,6 +251,8 @@ export function contentSteps(
       list: null,
       required: false,
       missing: [],
+      hideable: false,
+      hidden: false,
     },
   ];
 }

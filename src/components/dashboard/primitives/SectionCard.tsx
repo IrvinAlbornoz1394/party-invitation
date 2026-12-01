@@ -17,6 +17,7 @@ export function SectionCard({
   title,
   subtitle,
   action,
+  extra,
   flush = false,
   children,
 }: {
@@ -24,6 +25,8 @@ export function SectionCard({
   readonly subtitle?: string;
   /** El enlace de la esquina: «Ver todos →». Discreto hasta que se busca. */
   readonly action?: { readonly label: string; readonly href: string };
+  /** Un control a la derecha del título, como el interruptor «Mostrar esta sección». */
+  readonly extra?: ReactNode;
   readonly flush?: boolean;
   readonly children: ReactNode;
 }) {
@@ -35,6 +38,7 @@ export function SectionCard({
             <h2 className="dash-card__title">{title}</h2>
             {subtitle && <p className="dash-card__subtitle">{subtitle}</p>}
           </div>
+          {extra}
           {action && (
             <Link className="dash-card__action" href={action.href}>
               {action.label} <span aria-hidden="true">→</span>

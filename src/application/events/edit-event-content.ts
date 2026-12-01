@@ -150,6 +150,11 @@ export class EditEventContent {
     blockLists: unknown,
     /* La variante elegida por sección (`{ hero: 'reel' }`). Ver `block-variants.ts`. */
     blockVariants: unknown = null,
+    /*
+     * Las secciones que se decidió no mostrar (`["story", "gifts"]`). `null` deja las que hubiera
+     * como estaban: es lo que manda un formulario que no tiene interruptores. Ver `parseHiddenBlocks`.
+     */
+    hiddenBlocks: unknown = null,
   ): Promise<SaveContentResult> {
     /*
      * Enviado es enviado. Antes el cliente podía seguir guardando en revisión —y al guardar sobre
@@ -244,6 +249,9 @@ export class EditEventContent {
     if (variants.length > 0) {
       await this.events.saveBlockVariants({ scope: actor, eventId, patches: variants });
     }
+
+    const hidden = parseHiddenBlocks(hiddenBlocks);
+    if (hidden) await this.events.saveHiddenBlocks({ scope: actor, eventId, hidden });
 
     await this.events.markClientSaved(actor, eventId);
 
@@ -382,6 +390,11 @@ export class EditEventContent {
     blockTexts: unknown,
     blockLists: unknown,
     blockVariants: unknown = null,
+    /*
+     * Las secciones que se decidió no mostrar (`["story", "gifts"]`). `null` deja las que hubiera
+     * como estaban: es lo que manda un formulario que no tiene interruptores. Ver `parseHiddenBlocks`.
+     */
+    hiddenBlocks: unknown = null,
   ): Promise<SaveContentResult> {
     const parsed = eventContentDraftSchema.safeParse(input);
     const parsedCollections = eventCollectionsSchema.safeParse(collections);
@@ -429,6 +442,9 @@ export class EditEventContent {
     if (variants.length > 0) {
       await this.events.saveBlockVariantsAsPlatform({ credentials, clientId, eventId, patches: variants });
     }
+
+    const hidden = parseHiddenBlocks(hiddenBlocks);
+    if (hidden) await this.events.saveHiddenBlocksAsPlatform({ credentials, clientId, eventId, hidden });
 
     /*
      * Guardar como plataforma **apaga la espera del cliente**.
@@ -488,4 +504,17 @@ function fieldErrors(
   }
 
   return errors;
+}
+
+/**
+ * La lista de secciones ocultas que llega del formulario, o `null` si no llegó ninguna.
+ *
+ * `null` y no `[]` cuando falta: un formulario sin interruptores no está diciendo «enséñalas
+ * todas», no está diciendo nada, y tomarlo como lo primero volvería a encender lo que otro
+ * apagó. Lo que no sea texto se descarta; las que no se pueden ocultar las filtra el repositorio.
+ */
+function parseHiddenBlocks(value: unknown): readonly string[] | null {
+  if (!Array.isArray(value)) return null;
+
+  return value.filter((key): key is string => typeof key === 'string' && /^[a-z]+$/.test(key));
 }

@@ -84,6 +84,8 @@ export function checkContentCompleteness(
     if (!isContentBlockKey(block.blockKey)) continue;
     /* Fuera del plan: se puede llenar, pero no es obligatoria. Ver la cabecera. */
     if (block.requiredByPlan === false) continue;
+    /* Oculta por decisión de quien arma la invitación: no se pinta, así que no se exige. */
+    if (block.hidden) continue;
 
     const missing = missingOf(source, block);
 

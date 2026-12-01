@@ -134,6 +134,26 @@ export interface EventBlockRecord {
    * alta del evento ante un catálogo incompleto.
    */
   readonly requiredByPlan?: boolean;
+  /**
+   * Si quien arma la invitación decidió **no mostrar** esta sección (`event_blocks.is_hidden`).
+   *
+   * Es distinto de `is_enabled`, que lo decide el plan y que el mantenimiento del catálogo
+   * recalcula: esto lo decide la persona en el editor y nadie más lo toca. Una sección oculta no
+   * se pinta, no se pide para publicar y conserva lo que tuviera guardado, por si se vuelve a
+   * encender. Ver `canHideSection`.
+   */
+  readonly hidden?: boolean;
+}
+
+/**
+ * Las secciones que **no** se pueden ocultar: sin portada no hay invitación y sin confirmación no
+ * hay a quién responder. El pie y la bienvenida no son pasos del editor.
+ */
+const ALWAYS_SHOWN: ReadonlySet<string> = new Set(['hero', 'rsvp', 'footer', 'welcome']);
+
+/** Si el editor puede ofrecer apagar esta sección. */
+export function canHideSection(blockKey: string): boolean {
+  return !ALWAYS_SHOWN.has(blockKey);
 }
 
 /** Un bloque listo para pintar: su contenido ya validado y con qué variante se pinta. */
@@ -486,6 +506,9 @@ export function assembleInvitation(
   blocks: readonly EventBlockRecord[],
 ): readonly AssembledBlock[] {
   return blocks
+    /* Las que se decidió no mostrar no se arman siquiera: ni en la invitación ni en la vista
+       previa, que tiene que enseñar exactamente lo que verán los invitados. */
+    .filter((block) => !block.hidden)
     .map((block) => assembleBlockContent(source, block))
     .filter((block): block is AssembledBlock => block !== null)
     .sort((a, b) => a.position - b.position);

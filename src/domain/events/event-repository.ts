@@ -344,6 +344,24 @@ export interface EventRepository {
     readonly patches: readonly BlockVariantPatch[];
   }): Promise<boolean>;
 
+  /**
+   * Deja ocultas exactamente las secciones de `hidden` y enseña las demás (`event_blocks.is_hidden`).
+   * Las que no se pueden ocultar (`canHideSection`) se ignoran. No toca el contenido de ninguna.
+   * Devuelve `false` si el evento no está en el alcance.
+   */
+  saveHiddenBlocks(input: {
+    readonly scope: TenantScope;
+    readonly eventId: string;
+    readonly hidden: readonly string[];
+  }): Promise<boolean>;
+
+  saveHiddenBlocksAsPlatform(input: {
+    readonly credentials: PlatformCredentials;
+    readonly clientId: string;
+    readonly eventId: string;
+    readonly hidden: readonly string[];
+  }): Promise<boolean>;
+
   includedFeaturesAsPlatform(
     credentials: PlatformCredentials,
     clientId: string,

@@ -17,6 +17,7 @@ import { BlockTextFields } from '../BlockTextFields';
 import { CollectionEditor } from '../CollectionEditor';
 import { Field, NativeField, RowField, type EditableCollections } from './fields';
 import { DraftImageField, GalleryUploadButton, ImageUpload, type UploadImage } from './ImageUpload';
+import { LIST_EXAMPLES, type ExampleKey } from './list-examples';
 
 /**
  * Lo que se pregunta en un paso: los campos del evento, su lista y los textos de esa sección.
@@ -78,7 +79,10 @@ const FIELD_UI: Readonly<
   contactPhone: { label: 'Teléfono' },
   contactInstagram: { label: 'Instagram' },
   rsvpDeadline: { label: 'Fecha límite para confirmar', help: 'Opcional.', native: 'date' },
-  musicUrl: { label: 'Música de fondo', help: 'Enlace directo al archivo de audio (https://…).' },
+  musicUrl: {
+    label: 'Música de fondo',
+    help: 'El enlace directo a un archivo de audio (.mp3). Los de YouTube, Spotify o Drive no suenan en la invitación.',
+  },
   musicTitle: { label: 'Nombre de la canción', help: 'Opcional. Se lee junto al botón de la música.' },
 };
 
@@ -124,7 +128,7 @@ const PLACEHOLDERS: Readonly<Partial<Record<EventFieldKey, string>>> = {
   contactWhatsapp: '529991234567',
   contactPhone: '999 123 4567',
   contactInstagram: '@anaydiego',
-  musicUrl: 'https://…',
+  musicUrl: 'https://…/cancion.mp3',
 };
 
 export function StepFields({
@@ -146,6 +150,8 @@ export function StepFields({
   onEdit,
   textFields = 'all',
   textOverrides,
+  pendingExamples,
+  dismissExample,
 }: {
   readonly step: ContentStep;
   readonly draft: EventContentDraft;
@@ -180,7 +186,17 @@ export function StepFields({
   readonly textOverrides?: Readonly<
     Record<string, { readonly label?: string; readonly placeholder?: string; readonly help?: string }>
   >;
+  /** Las listas que todavía enseñan su fila de ejemplo. Ver `list-examples.ts`. */
+  readonly pendingExamples?: ReadonlySet<ExampleKey>;
+  readonly dismissExample?: (key: ExampleKey) => void;
 }) {
+  /** La fila de ejemplo de una lista, si sigue pendiente. */
+  function exampleFor<K extends ExampleKey>(key: K) {
+    return pendingExamples?.has(key) && dismissExample
+      ? { row: LIST_EXAMPLES[key], onDismiss: () => dismissExample(key) }
+      : undefined;
+  }
+
   const found = blockTexts.find((candidate) => candidate.blockKey === step.blockKey);
   const shown = (name: string) => textFields === 'all' || textFields.includes(name);
   const block: EditableBlockTexts | undefined = found && {
@@ -343,6 +359,7 @@ export function StepFields({
           title="Los detalles"
           description="Avisos cortos: estacionamiento, regalos, si pueden ir niños. Un título y una frase."
           rows={lists.details ?? []}
+          example={exampleFor('details')}
           max={BLOCK_LIST_MAX.details}
           addLabel="Añadir un detalle"
           emptyLabel="Todavía no hay detalles. Añade al menos uno."
@@ -391,6 +408,7 @@ export function StepFields({
           title="Los colores"
           description="Entre dos y seis. Con nombre, la sección también se entiende sin ver el color."
           rows={lists.dresscode ?? []}
+          example={exampleFor('dresscode')}
           max={BLOCK_LIST_MAX.dresscode}
           addLabel="Añadir un color"
           emptyLabel="Todavía no hay colores. Añade al menos dos."
@@ -445,6 +463,7 @@ export function StepFields({
           title="Las personas"
           description="Quién celebra, en el orden en que quieres presentarlos: la novia y el novio, o la quinceañera y sus papás."
           rows={lists.protagonists ?? []}
+          example={exampleFor('protagonists')}
           max={BLOCK_LIST_MAX.protagonists}
           addLabel="Añadir una persona"
           emptyLabel="Todavía no hay nadie. Añade al menos una persona."
@@ -502,6 +521,7 @@ export function StepFields({
           title="Las mesas"
           description="Dónde pueden regalarles: una tienda con su número de evento, la lluvia de sobres o una transferencia. Puedes dejarla vacía y quedarse solo con el mensaje."
           rows={lists.gifts ?? []}
+          example={exampleFor('gifts')}
           max={BLOCK_LIST_MAX.gifts}
           addLabel="Añadir una mesa"
           emptyLabel="Sin mesas: la sección muestra solo el mensaje."
@@ -552,6 +572,7 @@ export function StepFields({
           title="Sedes"
           description="La ceremonia, la recepción, lo que haga falta. Salen en el orden en que las pongas."
           rows={collections.venues}
+          example={exampleFor('venues')}
           max={12}
           addLabel="Añadir una sede"
           emptyLabel="Todavía no hay ninguna sede."
@@ -653,6 +674,7 @@ export function StepFields({
           title="Qué pasa y cuándo"
           description="La hora se escribe tal cual: «7:00 pm», «al caer la tarde»."
           rows={collections.schedule}
+          example={exampleFor('schedule')}
           max={30}
           addLabel="Añadir un momento"
           emptyLabel="Todavía no hay cronograma."

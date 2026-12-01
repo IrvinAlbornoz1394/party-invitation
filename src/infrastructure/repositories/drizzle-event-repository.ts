@@ -2,6 +2,7 @@ import 'server-only';
 
 import { asc, eq, sql } from 'drizzle-orm';
 import type { TenantScope } from '@/domain/auth/actor';
+import { canHideSection } from '@/domain/invitation/event-content';
 import {
   VENUE_KINDS,
   type EventCollections,
@@ -1114,6 +1115,48 @@ export class DrizzleEventRepository implements EventRepository {
       scope: { clientId: input.clientId, eventId: null },
       eventId: input.eventId,
       patches: input.patches,
+    });
+  }
+
+  async saveHiddenBlocks(input: {
+    readonly scope: TenantScope;
+    readonly eventId: string;
+    readonly hidden: readonly string[];
+  }): Promise<boolean> {
+    const { eventId } = input;
+    const hidden = input.hidden.filter(canHideSection);
+
+    return withTenant(input.scope, async (tx) => {
+      const owned = await tx.execute(sql`select 1 from public.events where id = ${eventId}::uuid`);
+
+      if (owned.rows.length === 0) return false;
+
+      /* Una sola escritura para todas: cada sección queda oculta si está en la lista y visible si
+         no. Solo se tocan las que cambian, para no mover `updated_at` de las demás. */
+      await tx.execute(
+        sql`update public.event_blocks
+               set is_hidden = (block_key = any(${`{${hidden.join(',')}}`}::text[])),
+                   updated_at = now()
+             where event_id = ${eventId}::uuid
+               and is_hidden is distinct from (block_key = any(${`{${hidden.join(',')}}`}::text[]))`,
+      );
+
+      return true;
+    });
+  }
+
+  async saveHiddenBlocksAsPlatform(input: {
+    readonly credentials: PlatformCredentials;
+    readonly clientId: string;
+    readonly eventId: string;
+    readonly hidden: readonly string[];
+  }): Promise<boolean> {
+    if (!(await authorizeClient(input.credentials, input.clientId))) return false;
+
+    return this.saveHiddenBlocks({
+      scope: { clientId: input.clientId, eventId: null },
+      eventId: input.eventId,
+      hidden: input.hidden,
     });
   }
 

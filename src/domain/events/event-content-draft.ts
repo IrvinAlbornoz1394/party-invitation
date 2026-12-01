@@ -95,6 +95,10 @@ const optionalImageUrl = z
   .transform((value) => (value === '' ? null : value))
   .nullable();
 
+/** Sitios cuyos enlaces son páginas de reproducción y no archivos de audio. Ver `musicUrl`. */
+const STREAMING_PAGE =
+  /^https?:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be|spotify\.com|music\.apple\.com|soundcloud\.com|deezer\.com|tiktok\.com|instagram\.com|facebook\.com|drive\.google\.com|docs\.google\.com)(\/|$)/i;
+
 export const eventContentDraftSchema = z.object({
   /*
    * El único obligatorio, y con motivo: es lo que la invitación anuncia. Sin él, la portada no
@@ -136,7 +140,20 @@ export const eventContentDraftSchema = z.object({
    * llegar en cualquier petición, pero en Esencial no se escribe.
    */
   musicUrl: z
-    .union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Pega el enlace completo, con https://.' })])
+    .union([
+      z.literal(''),
+      z
+        .url({ protocol: /^https?$/, error: 'Pega el enlace completo, con https://.' })
+        /*
+         * La invitación toca la música con un `<audio>`, que solo entiende un **archivo** de audio.
+         * Las páginas de YouTube, Spotify, Drive y compañía son páginas, no archivos: se guardaban
+         * sin aviso y la invitación se quedaba muda (comprobado el 2026-12-01). Se rechazan aquí,
+         * que es donde todavía se puede decir por qué.
+         */
+        .refine((value) => !STREAMING_PAGE.test(value), {
+          error: 'Ese enlace es de una página (YouTube, Spotify, Drive…) y no suena en la invitación. Necesitamos el enlace directo al archivo de audio (.mp3).',
+        }),
+    ])
     .transform((value) => (value === '' ? null : value))
     .nullable()
     .default(null),
