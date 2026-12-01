@@ -2,10 +2,9 @@
 
 import { useActionState, useState, useTransition } from 'react';
 import { Alert, Button, Modal, Tag } from 'antd';
-import { Copy, Link2, LockOpen, MessageSquareWarning, Rocket } from 'lucide-react';
+import { Copy, LockOpen, MessageSquareWarning, Rocket } from 'lucide-react';
 import { reopenForClientAction } from '@/app/admin/(authenticated)/eventos/enlace/actions';
 import type { ClientProgress } from '@/domain/events/client-progress';
-import { ContentLinkDialog } from './ContentLinkDialog';
 import { RequestCorrectionsDialog } from './RequestCorrectionsDialog';
 import type { IncompleteBlock } from '@/domain/events/content-completeness';
 import { EVENT_STATUS_LABELS, isEventStatus } from '@/domain/events/event-status';
@@ -15,8 +14,12 @@ import { formatDate, formatDaysUntil, formatLongDate, formatMoney, pluralize } f
 import { InvitationLink } from '../primitives/InvitationLink';
 
 /**
- * Lo que la plataforma puede hacer con un evento además de escribir su contenido: publicarlo y
- * pasarle el enlace al cliente.
+ * Lo que la plataforma puede hacer con un evento además de escribir su contenido: publicarlo,
+ * pedir correcciones o devolverle la edición al cliente.
+ *
+ * El enlace para que el cliente llene su información **no** va aquí: este panel solo se ve en la
+ * vista previa y ese enlace sirve desde cualquier paso. Está en la cabecera del editor
+ * (`ClientFillLinkButton`).
  *
  * Va encima del formulario y no al final. Con cinco tarjetas de campos, un botón al pie obliga a
  * recorrer la pantalla entera para encontrarlo, y sobre todo esconde lo único que hay que saber
@@ -75,7 +78,6 @@ export function EventPublishPanel({
 }) {
   const [publishState, publish, publishing] = useActionState(publishAction, initialState);
   const [confirming, setConfirming] = useState(false);
-  const [linkOpen, setLinkOpen] = useState(false);
   const [correctionsOpen, setCorrectionsOpen] = useState(false);
   const [reopening, startReopen] = useTransition();
   const [reopenResult, setReopenResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -112,10 +114,6 @@ export function EventPublishPanel({
         </div>
 
         <div className="dash-publish__actions">
-          <Button icon={<Link2 size={15} strokeWidth={1.9} aria-hidden="true" />} onClick={() => setLinkOpen(true)}>
-            Enlace para el cliente
-          </Button>
-
           {canReopen && (
             <Button
               icon={<MessageSquareWarning size={15} strokeWidth={1.9} aria-hidden="true" />}
@@ -203,12 +201,6 @@ export function EventPublishPanel({
           <InvitationLink url={invitationUrl} label="Enlace de la invitación publicada" />
         </div>
       )}
-
-      <ContentLinkDialog
-        event={linkOpen ? { id: eventId, title: eventTitle } : null}
-        clientPhone={clientPhone}
-        onClose={() => setLinkOpen(false)}
-      />
 
       <RequestCorrectionsDialog
         open={correctionsOpen}

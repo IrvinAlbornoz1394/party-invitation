@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { ClientFillLinkButton } from '@/components/dashboard/admin/ClientFillLinkButton';
 import { EventPublishPanel } from '@/components/dashboard/admin/EventPublishPanel';
 import { ContentWizard } from '@/components/dashboard/client/wizard/ContentWizard';
 import { siteUrl } from '@/components/dashboard/site-url';
@@ -86,6 +87,9 @@ export default async function AdminEventContentPage({
       previewUrl={`/admin/eventos/${id}/vista`}
       /* Un evento que ya llegó a revisión no se entra a capturar, se entra a mirar y publicar:
          la pantalla abre en la vista previa y los pasos quedan para corregir algo. */
+      /* El enlace para que el cliente llene su información, en la cabecera y no en el último paso:
+         se decide delegar la captura desde cualquier paso, no al ir a publicar. */
+      headerActions={event.status === 'archived' ? null : <ClientFillLinkButton eventId={id} eventTitle={event.title} />}
       openAtPreview={event.status === 'review' || event.clientProgress.changeRequestedAt !== null}
       banner={
         <EventPublishPanel

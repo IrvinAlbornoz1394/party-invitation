@@ -494,6 +494,31 @@
   flex-wrap: wrap;
 }
 
+/* El enlace para que el cliente llene su información (`ClientFillLinkButton`): el botón y, debajo,
+   para qué es. Alineado a la derecha como el resto de acciones de la cabecera. */
+.dash-client-fill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+.dash-client-fill__hint {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: right;
+  color: var(--dash-muted);
+}
+@media (max-width: 640px) {
+  .dash-client-fill {
+    align-items: flex-start;
+  }
+  .dash-client-fill__hint {
+    text-align: left;
+  }
+}
+
 /* ── Superficie de tarjeta ────────────────────────────────────────────────── */
 .dash-card {
   display: flex;
