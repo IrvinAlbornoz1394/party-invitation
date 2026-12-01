@@ -514,6 +514,52 @@ composición se lee quieta. Las piezas visuales comunes están en `shared/mirado
 tema `mirador` (marfil, carbón, oro champán y azul petróleo, con Playfair en cursiva) en
 `scripts/seed.ts`.
 
+`matine` es la primera que se define por **un medio**: la boda es una película antigua en blanco y
+negro. Solo para boda, con catorce variantes nuevas, todas `reel`, bienvenida incluida. Se
+alternan tres clases de sección:
+
+- **Escenas**: una foto a sangre proyectada (`FilmPhoto`). Usa el mismo parallax de `mirador`, y
+  además tiembla en la ventanilla y salta de cuadro cada tantos segundos, desfasada entre secciones
+  con `slipDelay`. Portada (en pantalla panorámica con perforaciones), reparto (protagonistas,
+  con un rótulo sobre negro y los nombres corriendo en una marquesina de dos líneas en sentidos
+  opuestos y a distinta velocidad: `FilmMarquee`),
+  sedes, detalles, confirmación y cierre («Fin», con el iris cerrándose).
+- **Intertítulos**: el cartón negro del cine mudo con filete doble (`Intertitle`). Fecha (con el
+  contador de proyector y el día en el centro) y vestimenta, cuyos tonos son lo único en color de
+  la película.
+- **Papel**: itinerario (cartelera con una tira de película como línea de tiempo) y regalos. Lo que el invitado tiene que guardar va en **boletos** con talón
+  (`Ticket`): cada sede, cada mesa de regalos y la confirmación («Admisión»).
+
+La historia (`story.reel`) es la única sección anclada: va **a mitad de la función**, entre la
+cartelera y los fotogramas, porque arranca a pantalla completa y tras la portada serían dos planos
+a sangre seguidos. La foto llena la pantalla y se queda quieta mientras el invitado sigue bajando;
+después se cierra **en iris** hasta un círculo con el título debajo, y se suelta para que entre el
+texto. Las tiras de perforaciones (`Sprockets`) de los costados viven en la sección y no en el
+escenario anclado, así que siguen corriendo mientras la foto está quieta: eso es lo que la hace
+leerse como una cinta en el proyector. El avance se mide contra el contenedor que se desplaza
+(`shared/find-scroller.ts`, el mismo que usa `ParallaxScene`), y con «reducir movimiento» se ve
+directamente el círculo.
+
+Encima de cada sección va `FilmOverlay`: grano, rayones, polvo, parpadeo y viñeta. En las de papel
+va `quiet`, solo con grano y una viñeta suave. La capa **no lleva `z-index` propio**: con él sería
+un contexto de apilamiento, el grano se mezclaría contra ella en vez de contra la foto y los
+negros saldrían lavados. Todas las fotos salen en blanco y negro por el tema
+(`photo.filter: grayscale(1)…`). Las de la galería (una hoja de contactos de fotogramas) **recuperan el color
+al llegar a ellas**: un `IntersectionObserver` les pone `data-lit` mientras cruzan el centro de la
+pantalla (una línea del 2 % del alto), y al salir vuelven al blanco y negro. Los fotogramas sueltos lo recuperan al
+tocarlos (`inv-film-colorize`). Esa clase le pone el
+filtro a mano a las fotos de la galería, porque `PhotoButton` no lleva `inv-photo`.
+
+La bienvenida, `welcome.reel`, es el cartel de la función en un intertítulo. Al pulsar «Comenzar
+la función», el contador de proyector cuenta 3, 2, 1 y un destello abre la invitación. Son 3,3 s
+de CSS sobre `data-state="leaving"`, y con «reducir movimiento» se salta la cuenta.
+
+Las piezas están en `shared/film-parts.tsx` y los efectos en la sección «`matine`» de
+`globals.css`. Solo animan `transform` y `opacity`, y con `prefers-reduced-motion` se quedan
+quietos o se quitan. El tema `matine` (papel de copia, negro de sala y plata, con Cormorant fina,
+Jost y Pinyon) está en `scripts/seed.ts`. Los números de proyector usan Bebas Neue
+(`MARQUEE_FONT`).
+
 ## Rehacer una variante o escribir otra
 
 La pregunta llega en cuanto una plantilla ya montada tiene que cambiar de aspecto en un bloque, y

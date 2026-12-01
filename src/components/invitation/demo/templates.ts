@@ -1078,6 +1078,57 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'footer', registryId: 'footer.depth' },
     ],
   },
+
+  /* ── Matiné: la boda como película antigua ────────────────────────────── */
+  {
+    key: 'matine',
+    name: 'Matiné',
+    structureKey: 'matine',
+    eventTypeKey: 'wedding',
+    eventTypeName: 'Boda',
+    tagline:
+      'Una película antigua en blanco y negro: grano, rayones y saltos de cuadro, intertítulos de cine mudo y una cuenta 3, 2, 1 de proyector para entrar.',
+    themeKey: 'matine',
+    cover: demoImage(WEDDING_PHOTOS.couple, 1200, 900),
+    music: DEMO_MUSIC,
+    sampleKey: 'boda',
+    blocks: [
+      { blockKey: 'welcome', registryId: 'welcome.reel', removable: true, config: { openLabel: 'Comenzar la función' } },
+      { blockKey: 'hero', registryId: 'hero.reel', config: { showCountdown: false } },
+      { blockKey: 'protagonists', registryId: 'protagonists.reel', config: { eyebrow: 'Reparto', title: 'Protagonistas' } },
+      { blockKey: 'calendar', registryId: 'calendar.reel', config: { eyebrow: 'Estreno', title: 'Guarda la fecha' } },
+      { blockKey: 'location', registryId: 'location.reel', config: { eyebrow: 'Locaciones', title: 'Dónde se filma' } },
+      { blockKey: 'schedule', registryId: 'schedule.reel', config: { eyebrow: 'Cartelera', title: 'El programa del día' } },
+      /* A mitad de la función y no tras la portada: el iris arranca a pantalla completa, y entre la
+         cartelera y los fotogramas —las dos sin foto a sangre— no se junta con otro plano igual. */
+      { blockKey: 'story', registryId: 'story.reel', config: { eyebrow: 'La trama', title: 'Nuestra historia' } },
+      { blockKey: 'gallery', registryId: 'gallery.reel', config: { eyebrow: 'Fotogramas', title: 'Detrás de cámaras' } },
+      { blockKey: 'dresscode', registryId: 'dresscode.reel', config: { eyebrow: 'Vestuario', title: 'Código de vestimenta' } },
+      {
+        blockKey: 'details',
+        registryId: 'details.reel',
+        /* Como en `mirador`: las muestras no traen foto en detalles ni en la confirmación, y aquí
+           la escena proyectada es la mitad del bloque. */
+        config: {
+          eyebrow: 'Notas de producción',
+          title: 'Para tomar en cuenta',
+          image: demoImage(WEDDING_PHOTOS.venue, 1200, 1600),
+        },
+      },
+      { blockKey: 'gifts', registryId: 'gifts.reel', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo' } },
+      {
+        blockKey: 'rsvp',
+        registryId: 'rsvp.reel',
+        config: { eyebrow: 'Taquilla', title: 'Reserva tu lugar', image: demoImage(WEDDING_PHOTOS.rings, 1200, 1600) },
+      },
+      {
+        blockKey: 'closing',
+        registryId: 'closing.reel',
+        config: { eyebrow: 'Gracias', title: 'Gracias por ser parte de nuestra película' },
+      },
+      { blockKey: 'footer', registryId: 'footer.reel' },
+    ],
+  },
 ];
 
 /**

@@ -3,6 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
 import clsx from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { findScroller } from './find-scroller';
 
 /**
  * El parallax de `mirador`: una sección cuyo fondo avanza más despacio que su contenido.
@@ -33,19 +34,6 @@ import { twMerge } from 'tailwind-merge';
  * Con `prefers-reduced-motion` no se escucha el desplazamiento: `--inv-px` se queda en `0` y las
  * capas en su sitio. La composición está pensada para leerse igual quieta.
  */
-
-/** El ancestro que se desplaza, o `null` si es la ventana. */
-function findScroller(node: HTMLElement): HTMLElement | null {
-  let current = node.parentElement;
-  while (current && current !== document.body) {
-    const { overflowY } = getComputedStyle(current);
-    if (/(auto|scroll|overlay)/.test(overflowY) && current.scrollHeight > current.clientHeight) {
-      return current;
-    }
-    current = current.parentElement;
-  }
-  return null;
-}
 
 export function ParallaxScene({
   as: Tag = 'section',

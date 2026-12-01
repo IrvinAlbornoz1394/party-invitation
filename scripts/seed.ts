@@ -745,6 +745,25 @@ const VARIANTS: {
   { blockKey: 'rsvp', variantKey: 'depth', name: 'Confirmación en tarjeta sobre foto en parallax' },
   { blockKey: 'closing', variantKey: 'depth', name: 'Cierre a pantalla completa con la foto en parallax' },
   { blockKey: 'footer', variantKey: 'depth', name: 'Pie oscuro con los nombres a la deriva' },
+  /*
+   * `matine`: la boda como película antigua en blanco y negro —grano, rayones, parpadeo y saltos
+   * de cuadro—, con intertítulos de cine mudo, boletos de papel y el contador de proyector. Ver
+   * `shared/film-parts.tsx`. La bienvenida pide el plan de las demás bienvenidas.
+   */
+  { blockKey: 'welcome', variantKey: 'reel', name: 'Bienvenida de cine: cartel de la función y cuenta 3, 2, 1 de proyector', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'reel', name: 'Portada proyectada en blanco y negro, en pantalla panorámica con perforaciones' },
+  { blockKey: 'story', variantKey: 'reel', name: 'Historia en plano anclado que se cierra en iris sobre la cinta' },
+  { blockKey: 'protagonists', variantKey: 'reel', name: 'El reparto: una escena proyectada por persona con su crédito' },
+  { blockKey: 'calendar', variantKey: 'reel', name: 'Fecha en un intertítulo con el contador de proyector' },
+  { blockKey: 'location', variantKey: 'reel', name: 'Sedes como escenas, con los datos en un boleto de cine' },
+  { blockKey: 'schedule', variantKey: 'reel', name: 'Itinerario como cartelera, con una tira de película de línea de tiempo' },
+  { blockKey: 'gallery', variantKey: 'reel', name: 'Hoja de contactos: fotogramas en blanco y negro que recuperan el color al llegar a ellos' },
+  { blockKey: 'dresscode', variantKey: 'reel', name: 'Vestimenta en un intertítulo, los tonos en fotogramas de color' },
+  { blockKey: 'details', variantKey: 'reel', name: 'Detalles en cartones de subtítulo sobre una escena proyectada' },
+  { blockKey: 'gifts', variantKey: 'reel', name: 'Mesa de regalos en boletos de cine sobre papel' },
+  { blockKey: 'rsvp', variantKey: 'reel', name: 'Confirmación en un boleto de admisión sobre una escena' },
+  { blockKey: 'closing', variantKey: 'reel', name: 'Cierre «Fin» con el iris cerrándose sobre la última escena' },
+  { blockKey: 'footer', variantKey: 'reel', name: 'Créditos finales con la tira de película en los bordes' },
 ];
 
 /**
@@ -1635,6 +1654,44 @@ const TEMPLATES: {
       { blockKey: 'footer', variantKey: 'depth', isRequired: true },
     ],
   },
+  {
+    key: 'matine',
+    name: 'Matiné',
+    description:
+      'La boda como una película antigua en blanco y negro: grano, rayones y saltos de cuadro, intertítulos de cine mudo, boletos de papel y una cuenta 3, 2, 1 de proyector para entrar.',
+    eventTypes: ['wedding'],
+    defaultThemeKey: 'matine',
+    isActive: true,
+    /*
+     * La decimoséptima estructura, y la primera que se define por **un medio**: la invitación es
+     * un rollo de película. Se alternan escenas —fotos a sangre en blanco y negro con grano,
+     * rayones, parpadeo y el temblor de la ventanilla— e intertítulos, el cartón negro del cine
+     * mudo. Lo que el invitado tiene que guardar (sedes, confirmación, regalos) va en boletos de
+     * papel. Ver `shared/film-parts.tsx` y la sección «`matine`» de `globals.css`.
+     *
+     * Catorce variantes nuevas, todas `reel`, así que no compite con ninguna plantilla. Reutiliza
+     * el parallax de `mirador` para las escenas, la cuenta regresiva, el visor de fotos y las
+     * piezas de cada bloque (sedes, confirmación, vestimenta, pie).
+     */
+    blocks: [
+      { blockKey: 'welcome', variantKey: 'reel', config: { openLabel: 'Comenzar la función' } },
+      { blockKey: 'hero', variantKey: 'reel', isRequired: true, config: { showCountdown: false } },
+      { blockKey: 'protagonists', variantKey: 'reel', config: { eyebrow: 'Reparto', title: 'Protagonistas' } },
+      { blockKey: 'calendar', variantKey: 'reel', config: { eyebrow: 'Estreno', title: 'Guarda la fecha' } },
+      { blockKey: 'location', variantKey: 'reel', config: { eyebrow: 'Locaciones', title: 'Dónde se filma' } },
+      { blockKey: 'schedule', variantKey: 'reel', config: { eyebrow: 'Cartelera', title: 'El programa del día' } },
+      /* A mitad de la función y no tras la portada: el iris arranca a pantalla completa, y entre la
+         cartelera y los fotogramas —las dos sin foto a sangre— no se junta con otro plano igual. */
+      { blockKey: 'story', variantKey: 'reel', config: { eyebrow: 'La trama', title: 'Nuestra historia' } },
+      { blockKey: 'gallery', variantKey: 'reel', config: { eyebrow: 'Fotogramas', title: 'Detrás de cámaras' } },
+      { blockKey: 'dresscode', variantKey: 'reel', config: { eyebrow: 'Vestuario', title: 'Código de vestimenta' } },
+      { blockKey: 'details', variantKey: 'reel', config: { eyebrow: 'Notas de producción', title: 'Para tomar en cuenta' } },
+      { blockKey: 'gifts', variantKey: 'reel', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo', registries: [] } },
+      { blockKey: 'rsvp', variantKey: 'reel', isRequired: true, config: { eyebrow: 'Taquilla', title: 'Reserva tu lugar' } },
+      { blockKey: 'closing', variantKey: 'reel', config: { eyebrow: 'Gracias', title: 'Gracias por ser parte de nuestra película' } },
+      { blockKey: 'footer', variantKey: 'reel', isRequired: true },
+    ],
+  },
 ];
 
 /**
@@ -2516,6 +2573,50 @@ const THEMES = [
       /* Un punto más de contraste: bajo el velo, las fotos planas se apagan. */
       photo: { filter: 'saturate(0.95) contrast(1.05)' },
       ornament: { line: '2rem', node: '4px', nodeRadius: '50%', nodeRotate: '0deg', opacity: '0.6' },
+      edge: { height: '0px' },
+    },
+  },
+  {
+    key: 'matine',
+    name: 'Matiné',
+    description:
+      'Blanco y negro de película antigua: papel de copia fotográfica, negro de sala y plata. Todas las fotos en blanco y negro, con una garalde fina para los intertítulos.',
+    isActive: true,
+    tokens: {
+      colors: {
+        /* El papel de una copia en gelatina de plata: blanco roto, nunca blanco puro, que junto a
+           una escena oscura deslumbra. */
+        background: '#efebe3',
+        /* El cartón de los boletos, un punto más tostado que el papel. */
+        surface: '#e3dccf',
+        ink: '#151413',
+        inkSoft: '#57534d',
+        /* Negro de sala: botones y tarjetas. */
+        primary: '#1d1c1a',
+        onPrimary: '#f4f0e8',
+        /* Plata envejecida: rótulos y filetes. 5:1 sobre el papel. */
+        accent: '#6b655c',
+        line: '#cfc7b9',
+        /* El velo de las escenas: casi negro, para que la letra clara se lea sobre cualquier foto. */
+        overlay: 'rgba(8, 8, 7, 0.58)',
+      },
+      fonts: {
+        /* Cormorant fina: la garalde de los intertítulos del cine mudo, que a tamaño grande y en
+           peso ligero es la que mejor se lee sobre negro. */
+        display: "var(--font-cormorant, 'Cormorant Garamond'), Georgia, serif",
+        body: "var(--font-jost, 'Jost'), 'Helvetica Neue', Arial, sans-serif",
+        /* Pinyon: solo el «&» de la bienvenida y el «Fin». */
+        script: "var(--font-pinyon, 'Pinyon Script'), cursive",
+      },
+      /* Todo a escuadra: cartones, boletos y fotogramas son papel cortado. */
+      radii: { sm: '0px', md: '0px', lg: '0px' },
+      shadows: { soft: '0 24px 48px -28px rgba(0, 0, 0, 0.6)' },
+      motion: { reveal: '0.9s cubic-bezier(0.22, 1, 0.36, 1)' },
+      space: { block: 'clamp(5rem, 13vw, 9rem)' },
+      /* El blanco y negro de toda la película: sin color, con contraste de copia y un tinte
+         mínimo de plata vieja. Las fotos de la galería lo recuperan al tocarlas. */
+      photo: { filter: 'grayscale(1) contrast(1.12) brightness(0.97) sepia(0.08)' },
+      ornament: { line: '2rem', node: '6px', nodeRadius: '0', nodeRotate: '45deg', opacity: '0.6' },
       edge: { height: '0px' },
     },
   },

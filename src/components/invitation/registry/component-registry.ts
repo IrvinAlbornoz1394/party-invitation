@@ -212,6 +212,20 @@ import { GiftsDepth } from '../blocks/gifts/GiftsDepth';
 import { RsvpDepth } from '../blocks/rsvp/RsvpDepth';
 import { ClosingDepth } from '../blocks/closing/ClosingDepth';
 import { FooterDepth } from '../blocks/footer/FooterDepth';
+import { WelcomeReel } from '../blocks/welcome/WelcomeReel';
+import { HeroReel } from '../blocks/hero/HeroReel';
+import { StoryReel } from '../blocks/story/StoryReel';
+import { ProtagonistsReel } from '../blocks/protagonists/ProtagonistsReel';
+import { CalendarReel } from '../blocks/calendar/CalendarReel';
+import { LocationReel } from '../blocks/location/LocationReel';
+import { ScheduleReel } from '../blocks/schedule/ScheduleReel';
+import { GalleryReel } from '../blocks/gallery/GalleryReel';
+import { DresscodeReel } from '../blocks/dresscode/DresscodeReel';
+import { DetailsReel } from '../blocks/details/DetailsReel';
+import { GiftsReel } from '../blocks/gifts/GiftsReel';
+import { RsvpReel } from '../blocks/rsvp/RsvpReel';
+import { ClosingReel } from '../blocks/closing/ClosingReel';
+import { FooterReel } from '../blocks/footer/FooterReel';
 
 /**
  * El Component Registry: el único sitio del código que sabe qué componente es cada
@@ -669,6 +683,21 @@ const REGISTRY: Readonly<Record<string, RegisteredComponent>> = {
   'rsvp.depth': { blockKey: 'rsvp', component: RsvpDepth },
   'closing.depth': { blockKey: 'closing', component: ClosingDepth },
   'footer.depth': { blockKey: 'footer', component: FooterDepth },
+  /* matine: la boda como película antigua en blanco y negro. Ver `shared/film-parts.tsx`. */
+  'welcome.reel': { blockKey: 'welcome', component: WelcomeReel },
+  'hero.reel': { blockKey: 'hero', component: HeroReel },
+  'story.reel': { blockKey: 'story', component: StoryReel },
+  'protagonists.reel': { blockKey: 'protagonists', component: ProtagonistsReel },
+  'calendar.reel': { blockKey: 'calendar', component: CalendarReel },
+  'location.reel': { blockKey: 'location', component: LocationReel },
+  'schedule.reel': { blockKey: 'schedule', component: ScheduleReel },
+  'gallery.reel': { blockKey: 'gallery', component: GalleryReel },
+  'dresscode.reel': { blockKey: 'dresscode', component: DresscodeReel },
+  'details.reel': { blockKey: 'details', component: DetailsReel },
+  'gifts.reel': { blockKey: 'gifts', component: GiftsReel },
+  'rsvp.reel': { blockKey: 'rsvp', component: RsvpReel },
+  'closing.reel': { blockKey: 'closing', component: ClosingReel },
+  'footer.reel': { blockKey: 'footer', component: FooterReel },
 };
 
 /**
