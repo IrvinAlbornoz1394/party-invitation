@@ -30,13 +30,17 @@ const TIMEOUT_MS = 15_000;
 
 export class SupabaseImageStorage implements ImageStorage {
   private readonly base: string;
+  private readonly storage: string;
+  private readonly bucket: string;
 
   constructor(
     projectUrl: string,
     private readonly serviceKey: string,
     bucket: string,
   ) {
-    this.base = `${projectUrl.replace(/\/+$/, '')}/storage/v1/object/${encodeURIComponent(bucket)}`;
+    this.storage = `${projectUrl.replace(/\/+$/, '')}/storage/v1`;
+    this.bucket = encodeURIComponent(bucket);
+    this.base = `${this.storage}/object/${this.bucket}`;
   }
 
   async save(key: string, image: StoredImage): Promise<void> {
@@ -80,6 +84,56 @@ export class SupabaseImageStorage implements ImageStorage {
     }
 
     return { bytes: new Uint8Array(await response.arrayBuffer()), contentType };
+  }
+
+  async signUpload(key: string): Promise<string> {
+    const response = await fetch(`${this.storage}/object/upload/sign/${this.bucket}/${encodePath(key)}`, {
+      method: 'POST',
+      headers: { ...this.auth(), 'x-upsert': 'false' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+
+    if (!response.ok) throw new Error(`Supabase Storage ${response.status} al firmar la subida`);
+
+    const { url } = (await response.json()) as { url: string };
+
+    return `${this.storage}${url}`;
+  }
+
+  async signRead(key: string, seconds: number): Promise<string> {
+    const response = await fetch(`${this.storage}/object/sign/${this.bucket}/${encodePath(key)}`, {
+      method: 'POST',
+      headers: { ...this.auth(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ expiresIn: seconds }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+
+    if (!response.ok) throw new Error(`Supabase Storage ${response.status} al firmar la lectura`);
+
+    const { signedURL } = (await response.json()) as { signedURL: string };
+
+    return `${this.storage}${signedURL}`;
+  }
+
+  async readHead(key: string, length: number): Promise<Uint8Array | null> {
+    const response = await fetch(`${this.base}/${encodePath(key)}`, {
+      headers: { ...this.auth(), Range: `bytes=0-${length - 1}` },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: 'no-store',
+    });
+
+    if (response.status === 404 || response.status === 400) return null;
+    if (!response.ok) throw new Error(`Supabase Storage ${response.status} al leer ${key}`);
+
+    return new Uint8Array(await response.arrayBuffer()).slice(0, length);
+  }
+
+  async remove(key: string): Promise<void> {
+    await fetch(`${this.base}/${encodePath(key)}`, {
+      method: 'DELETE',
+      headers: this.auth(),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    }).catch(() => undefined);
   }
 
   /* Las dos cabeceras: la clave `service_role` heredada las acepta y la nueva `sb_secret_…` va en

@@ -17,6 +17,7 @@ import { BlockTextFields } from '../BlockTextFields';
 import { CollectionEditor } from '../CollectionEditor';
 import { Field, NativeField, RowField, type EditableCollections } from './fields';
 import { DraftImageField, GalleryUploadButton, ImageUpload, type UploadImage } from './ImageUpload';
+import { MusicField, type UploadMusic } from './MusicField';
 import { LIST_EXAMPLES, type ExampleKey } from './list-examples';
 
 /**
@@ -84,6 +85,7 @@ const FIELD_UI: Readonly<
     help: 'El enlace directo a un archivo de audio (.mp3). Los de YouTube, Spotify o Drive no suenan en la invitación.',
   },
   musicTitle: { label: 'Nombre de la canción', help: 'Opcional. Se lee junto al botón de la música.' },
+  musicVolume: { label: 'Volumen' },
 };
 
 /**
@@ -120,6 +122,11 @@ function exampleOf(field: EventFieldKey, examples: EventFieldExamples): string |
   return PLACEHOLDERS[field];
 }
 
+/** Un valor del borrador como texto de un campo. El volumen es el único número. */
+function textOf(value: string | number | null): string | null {
+  return typeof value === 'number' ? String(value) : value;
+}
+
 /** Cuántas fotos admite la galería. El mismo tope que `eventCollectionsSchema`. */
 const GALLERY_MAX = 60;
 
@@ -147,6 +154,7 @@ export function StepFields({
   lists,
   setLists,
   uploadImage,
+  uploadMusic,
   onEdit,
   textFields = 'all',
   textOverrides,
@@ -175,6 +183,8 @@ export function StepFields({
   readonly setLists: Dispatch<SetStateAction<EditableBlockLists>>;
   /** Sube una foto del evento. Ver `ImageUpload`. */
   readonly uploadImage: UploadImage;
+  /** Sube la canción. Sin esto, el campo de la música no se pinta. Ver `MusicField`. */
+  readonly uploadMusic?: UploadMusic;
   /** Avisa al guardado automático de un cambio que no viene de teclear. */
   readonly onEdit: () => void;
   /**
@@ -302,6 +312,22 @@ export function StepFields({
   function renderField(field: EventFieldKey): ReactNode {
     const ui = FIELD_UI[field];
 
+    /* La canción y su volumen van juntos en un solo control: el volumen se ajusta oyéndola. */
+    if (field === 'musicVolume') return null;
+
+    if (field === 'musicUrl') {
+      return uploadMusic ? (
+        <MusicField
+          key={field}
+          initialUrl={draft.musicUrl}
+          initialVolume={draft.musicVolume}
+          error={errors.musicUrl ?? errors.musicVolume}
+          upload={uploadMusic}
+          onEdit={onEdit}
+        />
+      ) : null;
+    }
+
     if (ui.native) {
       const help = field === 'time' ? `Hora local de ${timeZone}` : ui.help;
 
@@ -331,7 +357,7 @@ export function StepFields({
           name={field}
           label={labels[field] ?? ui.label}
           help={ui.help}
-          initial={draft[field]}
+          initial={textOf(draft[field])}
           error={errors[field]}
           upload={uploadImage}
           onEdit={onEdit}
@@ -349,7 +375,7 @@ export function StepFields({
         required={ui.required}
         multiline={ui.multiline}
         maxLength={ui.maxLength}
-        initial={draft[field]}
+        initial={textOf(draft[field])}
         errors={errors}
       />
     );

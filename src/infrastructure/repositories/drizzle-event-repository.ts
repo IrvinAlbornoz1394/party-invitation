@@ -288,7 +288,8 @@ export class DrizzleEventRepository implements EventRepository {
                    contact_instagram,
                    to_char(rsvp_deadline, 'YYYY-MM-DD') as rsvp_deadline,
                    music_url,
-                   music_title
+                   music_title,
+                   music_volume
               from public.events
              where id = ${eventId}::uuid`,
       );
@@ -319,6 +320,7 @@ export class DrizzleEventRepository implements EventRepository {
         rsvpDeadline: row.rsvp_deadline,
         musicUrl: row.music_url,
         musicTitle: row.music_title,
+        musicVolume: row.music_volume == null ? null : Number(row.music_volume),
         },
       };
     });
@@ -672,7 +674,9 @@ export class DrizzleEventRepository implements EventRepository {
                    music_url          = case when ${planIncludes('musica')}
                                               then ${draft.musicUrl} else music_url end,
                    music_title         = case when ${planIncludes('musica')}
-                                              then ${draft.musicTitle} else music_title end
+                                              then ${draft.musicTitle} else music_title end,
+                   music_volume        = case when ${planIncludes('musica')}
+                                              then ${draft.musicVolume}::smallint else music_volume end
              where id = ${input.eventId}::uuid`,
       );
 

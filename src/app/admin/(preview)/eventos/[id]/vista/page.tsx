@@ -51,6 +51,7 @@ export default async function AdminEventPreviewPage({
       blockKey={bloque}
       musicUrl={loaded.content.musicUrl}
       musicTitle={loaded.content.musicTitle}
+      musicVolume={loaded.content.musicVolume}
     />
   );
 }

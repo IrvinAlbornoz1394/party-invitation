@@ -2,6 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import type { ImageStorage, StoredImage } from '@/domain/media/image-storage';
 import { contentTypeOfKey } from '@/domain/media/uploaded-image';
+import { AUDIO_CONTENT_TYPE, isAudioKey } from '@/domain/media/uploaded-audio';
 
 /**
  * Las fotos en una carpeta del disco. Para desarrollo.
@@ -27,7 +28,7 @@ export class LocalImageStorage implements ImageStorage {
   }
 
   async read(key: string): Promise<StoredImage | null> {
-    const contentType = contentTypeOfKey(key);
+    const contentType = isAudioKey(key) ? AUDIO_CONTENT_TYPE : contentTypeOfKey(key);
 
     if (contentType === null) return null;
 

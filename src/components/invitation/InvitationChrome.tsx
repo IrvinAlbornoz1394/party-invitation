@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronUp, Music2, Pause } from 'lucide-react';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
+import { DEFAULT_MUSIC_VOLUME } from '@/domain/media/uploaded-audio';
 
 /**
  * Los dos mandos flotantes de una invitación: la música y el volver arriba.
@@ -25,14 +26,17 @@ import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
 export function InvitationChrome({
   musicUrl,
   musicTitle,
+  musicVolume = null,
 }: {
   /** La pista de fondo. Sin ella no se pinta el botón: no hay nada que reproducir. */
   readonly musicUrl: string | null;
   readonly musicTitle: string | null;
+  /** De 0 a 100; `null` es el de siempre (`DEFAULT_MUSIC_VOLUME`). */
+  readonly musicVolume?: number | null;
 }) {
   return (
     <div className="pointer-events-none fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2.5 pb-[env(safe-area-inset-bottom)]">
-      {musicUrl ? <MusicToggle src={musicUrl} title={musicTitle} /> : null}
+      {musicUrl ? <MusicToggle src={musicUrl} title={musicTitle} volume={(musicVolume ?? DEFAULT_MUSIC_VOLUME) / 100} /> : null}
       <BackToTop />
     </div>
   );
@@ -42,8 +46,16 @@ export function InvitationChrome({
 const controlClasses =
   'pointer-events-auto grid size-11 place-items-center rounded-full border border-inv-line bg-inv-surface/85 text-inv-ink shadow-inv-soft backdrop-blur-md transition-[opacity,transform,background-color] hover:bg-inv-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-inv-primary';
 
-function MusicToggle({ src, title }: { readonly src: string; readonly title: string | null }) {
-  const { playing, blocked, toggle } = useBackgroundMusic(src);
+function MusicToggle({
+  src,
+  title,
+  volume,
+}: {
+  readonly src: string;
+  readonly title: string | null;
+  readonly volume: number;
+}) {
+  const { playing, blocked, toggle } = useBackgroundMusic(src, volume);
 
   /*
    * Tres estados y no dos. «Bloqueada» es el caso normal en un móvil: el navegador no deja sonar

@@ -139,10 +139,6 @@ const STEP_FIELDS: Readonly<Partial<Record<ContentBlockKey, readonly StepField[]
     event('time'),
     event('city'),
     event('heroImageUrl'),
-    /* La música se pide aquí porque es lo primero que se oye al abrir la invitación. Solo en los
-       planes que la incluyen: `contentSteps` la quita si el plan no tiene `musica`. */
-    event('musicUrl'),
-    event('musicTitle'),
   ],
   /*
    * Los rótulos, la fotografía y **al final el texto**. El orden lo pide el propio campo: es el
@@ -168,8 +164,14 @@ const STEP_FIELDS: Readonly<Partial<Record<ContentBlockKey, readonly StepField[]
 };
 
 /** Qué lista ordenada se edita en cada sección. Las tres tienen su propio bloque. */
-/** Los campos de la música: solo en los planes con `musica`. */
-const MUSIC_FIELDS: ReadonlySet<EventFieldKey> = new Set(['musicUrl', 'musicTitle']);
+/**
+ * Los campos de la música, en el último paso —la vista previa— y solo en los planes con `musica`.
+ *
+ * Estuvieron en la portada «porque es lo primero que se oye», pero ahí se pedían antes de haber
+ * visto nada, y el volumen no se puede decidir sin escuchar la canción con la invitación delante.
+ * En la vista previa se sube, se oye y se ajusta junto a lo que acompaña.
+ */
+const MUSIC_FIELDS: readonly StepField[] = [event('musicUrl'), event('musicVolume'), event('musicTitle')];
 
 /** Cómo contactan a quien celebra. Ver `contentSteps` para dónde van sin confirmación. */
 const CONTACT_FIELDS: readonly StepField[] = [
@@ -221,12 +223,7 @@ export function contentSteps(
   const sections = ordered
     .map((block) => {
       const blockKey = block.blockKey as ContentBlockKey;
-      const fields = (STEP_FIELDS[blockKey] ?? []).filter(
-        (field) =>
-          field.from !== 'event' ||
-          !MUSIC_FIELDS.has(field.key) ||
-          planFeatures.has('musica'),
-      );
+      const fields = STEP_FIELDS[blockKey] ?? [];
 
       return {
         blockKey,
@@ -246,7 +243,7 @@ export function contentSteps(
     {
       blockKey: null,
       label: PREVIEW_STEP_LABEL,
-      fields: [],
+      fields: planFeatures.has('musica') ? MUSIC_FIELDS : [],
       collection: null,
       list: null,
       required: false,

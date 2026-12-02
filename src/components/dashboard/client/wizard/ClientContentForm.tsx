@@ -29,6 +29,7 @@ import { BlockTextFields } from '../BlockTextFields';
 import { PageHeader } from '../../primitives/PageHeader';
 import { SectionCard } from '../../primitives/SectionCard';
 import type { UploadImage } from './ImageUpload';
+import { makeMusicUploader, type MusicActions } from './music-upload';
 import { VariantPicker } from './VariantPicker';
 import { StepFields } from './StepFields';
 import { stepExampleKey, useListExamples } from './list-examples';
@@ -143,6 +144,7 @@ export function ClientContentForm({
   timeZone,
   action,
   uploadAction,
+  musicActions,
   submitAction,
   initialState,
   variants = null,
@@ -163,6 +165,8 @@ export function ClientContentForm({
   readonly timeZone: string;
   readonly action: (state: ContentState, formData: FormData) => Promise<ContentState>;
   readonly uploadAction: (formData: FormData) => Promise<ImageUploadResult>;
+  /** Las acciones para subir la canción. Ver `music-upload.ts`. */
+  readonly musicActions: MusicActions;
   readonly submitAction: (state: SubmitState, formData: FormData) => Promise<SubmitState>;
   readonly initialState: ContentState;
   /** Las variantes elegibles por sección si el plan permite cambiarlas. Ver `ContentWizard`. */
@@ -174,6 +178,9 @@ export function ClientContentForm({
   /* ── Las etapas, a partir de los pasos de siempre ─────────────────────────── */
 
   const sectionSteps = useMemo(() => steps.filter((step) => step.blockKey !== null), [steps]);
+  /* La música vive en el paso de la vista previa (ver `MUSIC_FIELDS`); aquí va en la etapa 3, que
+     es la última. Vacío si el plan no la incluye. */
+  const musicStep = useMemo(() => steps.find((step) => step.blockKey === null && step.fields.length > 0), [steps]);
   const presentEventFields = useMemo(
     () =>
       new Set(
@@ -343,6 +350,8 @@ export function ClientContentForm({
     originalCollections: initialCollections,
   });
 
+  const uploadMusic = makeMusicUploader(eventId, musicActions);
+
   const uploadImage: UploadImage = (file) => {
     const formData = new FormData();
     formData.set('eventId', eventId);
@@ -446,6 +455,7 @@ export function ClientContentForm({
     lists,
     setLists: changeLists,
     uploadImage,
+    uploadMusic,
     onEdit: markEdited,
     pendingExamples,
     dismissExample,
@@ -689,6 +699,12 @@ export function ClientContentForm({
                   </div>
                 ))}
               </SectionCard>
+
+              {musicStep && (
+                <SectionCard title="Música de fondo">
+                  <StepFields step={musicStep} {...fieldProps} textFields={[]} />
+                </SectionCard>
+              )}
             </div>
 
             {exampleWarning && (

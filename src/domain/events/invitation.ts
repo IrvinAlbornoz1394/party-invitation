@@ -55,6 +55,8 @@ export interface InvitationContent {
   readonly blocks: readonly EventBlockRecord[];
   readonly musicUrl: string | null;
   readonly musicTitle: string | null;
+  /** De 0 a 100; `null` es el de siempre. */
+  readonly musicVolume: number | null;
 }
 
 /**

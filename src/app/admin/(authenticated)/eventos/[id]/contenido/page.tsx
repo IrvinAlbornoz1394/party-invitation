@@ -16,6 +16,9 @@ import {
   publishEventAction,
   saveAdminContentAction,
   uploadAdminEventImageAction,
+  prepareAdminMusicUploadAction,
+  confirmAdminMusicUploadAction,
+  uploadAdminMusicAction,
 } from './actions';
 import { INITIAL_ADMIN_CONTENT_STATE, INITIAL_PUBLISH_STATE } from './form-state';
 
@@ -81,6 +84,11 @@ export default async function AdminEventContentPage({
       timeZone={TIME_ZONE_LABEL}
       action={saveAdminContentAction}
       uploadAction={uploadAdminEventImageAction}
+      musicActions={{
+        prepare: prepareAdminMusicUploadAction,
+        confirm: confirmAdminMusicUploadAction,
+        upload: uploadAdminMusicAction,
+      }}
       initialState={INITIAL_ADMIN_CONTENT_STATE}
       title={event.title}
       description={`Contenido de la invitación de ${event.clientName ?? 'este cliente'}. Se guarda igual que lo guardaría el cliente.`}
