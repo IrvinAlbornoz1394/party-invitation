@@ -203,6 +203,8 @@ export function ContentWizard({
 
     if (toggles) setTexts((current) => ({ ...current, [blockKey]: { ...current[blockKey], ...toggles } }));
     setVariantChoice((currentChoice) => ({ ...currentChoice, [blockKey]: variantKey }));
+    /* Todo cambio recarga la vista previa salvo los de `markQuietEdit`. */
+    reloadWanted.current = true;
     setEdits((count) => count + 1);
   };
 
@@ -247,11 +249,15 @@ export function ContentWizard({
    */
   const changeCollections: Dispatch<SetStateAction<EditableCollections>> = (value) => {
     setCollections(value);
+    /* Todo cambio recarga la vista previa salvo los de `markQuietEdit`. */
+    reloadWanted.current = true;
     setEdits((count) => count + 1);
   };
 
   const changeLists: Dispatch<SetStateAction<EditableBlockLists>> = (value) => {
     setLists(value);
+    /* Todo cambio recarga la vista previa salvo los de `markQuietEdit`. */
+    reloadWanted.current = true;
     setEdits((count) => count + 1);
   };
 
@@ -260,6 +266,8 @@ export function ContentWizard({
       ...currentTexts,
       [blockKey]: { ...currentTexts[blockKey], [field]: value },
     }));
+    /* Todo cambio recarga la vista previa salvo los de `markQuietEdit`. */
+    reloadWanted.current = true;
     setEdits((count) => count + 1);
   };
 
