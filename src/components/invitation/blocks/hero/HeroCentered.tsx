@@ -3,6 +3,7 @@ import { BlockImage } from '../../shared/BlockImage';
 import { ScrollHint } from '../../shared/ScrollHint';
 import { Countdown } from '../../shared/Countdown';
 import type { HeroVariantProps } from './hero-variant';
+import { heroPhotoStyle } from './hero-photo-style';
 import { hasText } from '../../shared/has-text';
 
 /**
@@ -34,6 +35,7 @@ export function HeroCentered({ content }: HeroVariantProps) {
     <section
       data-block="hero"
       data-variant="centered"
+      style={heroPhotoStyle(content)}
       className="relative isolate flex min-h-[var(--inv-viewport,100svh)] w-full items-center justify-center overflow-hidden bg-inv-bg text-center font-inv-body text-inv-on-primary inv-on-photo"
     >
       {content.image ? (

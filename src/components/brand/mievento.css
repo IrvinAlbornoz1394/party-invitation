@@ -69,9 +69,10 @@
   font-size: 21px;
 }
 .mievento--sm .mievento__tagline {
-  margin-top: 3px;
-  font-size: 6.5px;
-  letter-spacing: 0.24em;
+  margin-top: 4px;
+  /* 6.5px no se leía: a ese cuerpo las versalitas espaciadas eran una raya punteada. */
+  font-size: 7.5px;
+  letter-spacing: 0.22em;
 }
 
 .mievento--md .mievento__name {

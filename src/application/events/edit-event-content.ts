@@ -276,6 +276,7 @@ export class EditEventContent {
     loaded: { readonly content: InvitationContent } | null,
     blockTexts: unknown,
     blockLists: unknown,
+    { platform = false }: { readonly platform?: boolean } = {},
   ):
     | { readonly outcome: 'valid'; readonly patches: readonly BlockConfigPatch[] }
     | { readonly outcome: 'invalid'; readonly errors: Readonly<Record<string, string>> } {
@@ -287,6 +288,7 @@ export class EditEventContent {
       loaded.content.source,
       loaded.content.blocks,
       coerceBlockTexts(blockTexts),
+      { platform },
     );
     const lists = parseBlockLists(loaded.content.blocks, blockLists);
 
@@ -373,7 +375,7 @@ export class EditEventContent {
 
     return {
       steps: contentSteps(loaded.content.blocks, loaded.content.source, new Set(features)),
-      texts: editableBlockTexts(loaded.content.source, loaded.content.blocks),
+      texts: editableBlockTexts(loaded.content.source, loaded.content.blocks, { platform: true }),
       lists: editableBlockLists(loaded.content.blocks),
       variants: features.includes(VARIANT_SWAP_FEATURE)
         ? await this.events.listVariantChoicesAsPlatform(credentials, clientId, eventId)
@@ -407,7 +409,7 @@ export class EditEventContent {
        función: el borrador de un admin no puede saltarse una regla que al cliente sí se le
        aplica. */
     const before = await this.invitations.findForPreviewAsPlatform(credentials, clientId, eventId);
-    const texts = this.blockTextPatches(before, blockTexts, blockLists);
+    const texts = this.blockTextPatches(before, blockTexts, blockLists, { platform: true });
 
     if (texts.outcome === 'invalid') return texts;
 

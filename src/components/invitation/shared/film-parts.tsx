@@ -107,7 +107,7 @@ export function FilmPhoto({
             background:
               veil === 'deep'
                 ? 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 75%, transparent) 0%, var(--inv-color-overlay) 50%, color-mix(in srgb, var(--inv-color-overlay) 90%, #000) 100%)'
-                : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 50%, transparent) 0%, transparent 38%, transparent 55%, var(--inv-color-overlay) 100%)',
+                : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 50%, transparent) 0%, transparent 38%, transparent 55%, var(--inv-veil-dense, var(--inv-color-overlay)) 100%)',
           }}
         />
       )}

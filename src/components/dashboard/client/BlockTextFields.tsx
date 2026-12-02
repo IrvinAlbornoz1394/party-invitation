@@ -1,6 +1,7 @@
 'use client';
 
-import { Checkbox, Input } from 'antd';
+import { Button, Checkbox, ColorPicker, Input, Slider } from 'antd';
+import { DEFAULT_VEIL_STRENGTH } from '@/components/invitation/blocks/hero/hero-photo-style';
 import type { BlockTextField, EditableBlockTexts } from '@/domain/events/event-block-texts';
 
 /**
@@ -64,6 +65,64 @@ export function BlockTextFields({
         const error = errors[`blocks.${block.blockKey}.${field.name}`];
         const note = error ?? field.help;
         const value = values[field.name] ?? '';
+
+        /* Un ajuste que solo cuenta con un sí/no del bloque encendido —el velo, con los efectos—. */
+        const off = field.requires !== undefined && values[field.requires] === 'false';
+
+        /* Un color: vacío es «lo del diseño». Viaja como `#rrggbb` o como cadena vacía. */
+        if (field.kind === 'color') {
+          return (
+            <div className="dash-form__field" key={field.name}>
+              <span className="dash-form__label">{field.label}</span>
+              <div className="block-setting">
+                <ColorPicker
+                  value={value || null}
+                  disabled={off}
+                  disabledAlpha
+                  showText={() => (value ? value.toUpperCase() : field.emptyLabel ?? 'Del diseño')}
+                  onChangeComplete={(color) => onChange(field.name, `#${color.toHex().slice(0, 6)}`)}
+                />
+                {value && !off && (
+                  <Button size="small" type="link" onClick={() => onChange(field.name, '')}>
+                    {field.emptyLabel ? `Volver a «${field.emptyLabel.toLowerCase()}»` : 'Quitar'}
+                  </Button>
+                )}
+              </div>
+              {note && <p className={error ? 'dash-form__error' : 'dash-form__help'}>{note}</p>}
+            </div>
+          );
+        }
+
+        /* Un porcentaje: vacío es lo del diseño, que se enseña en la barra sin guardarlo. */
+        if (field.kind === 'percent') {
+          const shown = value === '' ? DEFAULT_VEIL_STRENGTH : Number(value);
+
+          return (
+            <div className="dash-form__field" key={field.name}>
+              <span className="dash-form__label">
+                {field.label}: {value === '' ? `${shown}% (la del diseño)` : `${shown}%`}
+              </span>
+              <div className="block-setting">
+                <Slider
+                  className="block-setting__slider"
+                  min={0}
+                  max={100}
+                  value={shown}
+                  disabled={off}
+                  tooltip={{ formatter: (percent) => `${percent}%` }}
+                  aria-label={field.label}
+                  onChange={(percent) => onChange(field.name, String(percent))}
+                />
+                {value !== '' && !off && (
+                  <Button size="small" type="link" onClick={() => onChange(field.name, '')}>
+                    Volver a la del diseño
+                  </Button>
+                )}
+              </div>
+              {note && <p className={error ? 'dash-form__error' : 'dash-form__help'}>{note}</p>}
+            </div>
+          );
+        }
 
         /* Un sí/no del bloque: casilla con su explicación debajo. Viaja como `'true'`/`'false'`. */
         if (field.kind === 'toggle') {

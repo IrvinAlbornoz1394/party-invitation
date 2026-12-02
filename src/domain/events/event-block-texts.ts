@@ -70,7 +70,16 @@ export interface BlockTextField {
    * `toggle` para un sí/no del bloque (se pinta como casilla y se guarda como booleano). En el
    * formulario viaja como `'true'` / `'false'`, igual que los demás campos viajan como texto.
    */
-  readonly kind?: 'text' | 'toggle';
+  readonly kind?: 'text' | 'toggle' | 'color' | 'percent';
+  /**
+   * Solo lo ve y lo guarda el admin de la plataforma. El enlace del cliente no lo recibe y, si lo
+   * manda igual, se descarta al guardar.
+   */
+  readonly platformOnly?: boolean;
+  /** Un sí/no del mismo bloque que tiene que estar en «sí» para que este campo cuente. */
+  readonly requires?: string;
+  /** Para `color`: qué se usa mientras está vacío («El del tema», «Automático»). */
+  readonly emptyLabel?: string;
   /**
    * Las variantes (`registry_id`) en que el campo tiene sentido. Sin esto, en todas. Es lo que
    * esconde «Efectos sobre la foto» en las portadas que no ponen nada encima de la foto.
@@ -134,6 +143,32 @@ const TEXT_FIELDS: TextFieldTable = {
       label: 'Usar los efectos del diseño sobre la foto',
       help: 'El velo o degradado que el diseño pone encima de la foto para que el texto se lea. Quítalo si tu foto ya trae su propio difuminado o fondo; revisa en la vista previa que el texto se siga leyendo.',
       onlyFor: HERO_PHOTO_EFFECT_VARIANTS,
+    },
+    {
+      name: 'photoVeilColor',
+      kind: 'color',
+      label: 'Color del velo',
+      emptyLabel: 'El del tema',
+      help: 'Un velo del tono de la foto se nota menos que uno negro.',
+      onlyFor: HERO_PHOTO_EFFECT_VARIANTS,
+      requires: 'photoEffects',
+    },
+    {
+      name: 'photoVeilStrength',
+      kind: 'percent',
+      label: 'Intensidad del velo',
+      help: 'Qué tan sólido es en su punto más denso, donde va el texto. Súbela si el texto no se lee; bájala si tapa la foto.',
+      onlyFor: HERO_PHOTO_EFFECT_VARIANTS,
+      requires: 'photoEffects',
+    },
+    {
+      name: 'photoTextColor',
+      kind: 'color',
+      label: 'Color del texto sobre la foto',
+      emptyLabel: 'Automático',
+      help: 'Automático usa el del tema, o blanco o negro según el color del velo. Solo lo ves tú: el cliente no.',
+      onlyFor: HERO_PHOTO_EFFECT_VARIANTS,
+      platformOnly: true,
     },
   ],
   protagonists: [
@@ -358,6 +393,8 @@ export interface EditableBlockTexts {
 export function editableBlockTexts(
   source: EventContentSource,
   blocks: readonly EventBlockRecord[],
+  /** Si quien edita es el admin de la plataforma: sin esto no salen los campos `platformOnly`. */
+  { platform = false }: { readonly platform?: boolean } = {},
 ): readonly EditableBlockTexts[] {
   const editable: EditableBlockTexts[] = [];
 
@@ -365,7 +402,9 @@ export function editableBlockTexts(
     if (!isContentBlockKey(block.blockKey)) continue;
 
     const projected = new Set(projectedFieldsOf(source, block.blockKey));
-    const fields = TEXT_FIELDS[block.blockKey].filter((field) => !projected.has(field.name));
+    const fields = TEXT_FIELDS[block.blockKey].filter(
+      (field) => !projected.has(field.name) && (platform || !field.platformOnly),
+    );
 
     if (fields.length === 0) continue;
 
@@ -376,7 +415,11 @@ export function editableBlockTexts(
 
       /* Un sí/no sin guardar vale lo que diga su esquema por defecto, que en todos es «sí». */
       values[field.name] =
-        field.kind === 'toggle' ? String(stored !== false) : typeof stored === 'string' ? stored : '';
+        field.kind === 'toggle'
+          ? String(stored !== false)
+          : typeof stored === 'string' || typeof stored === 'number'
+            ? String(stored)
+            : '';
     }
 
     editable.push({ blockKey: block.blockKey, registryId: block.registryId, fields, values });
@@ -450,6 +493,8 @@ export function parseBlockTexts(
   source: EventContentSource,
   blocks: readonly EventBlockRecord[],
   input: BlockTextsInput,
+  /** Igual que en `editableBlockTexts`: el cliente no puede guardar un campo `platformOnly`. */
+  { platform = false }: { readonly platform?: boolean } = {},
 ): BlockTextsResult {
   const patches: BlockConfigPatch[] = [];
   const errors: Record<string, string> = {};
@@ -462,7 +507,9 @@ export function parseBlockTexts(
     if (!submitted) continue;
 
     const projected = new Set(projectedFieldsOf(source, block.blockKey));
-    const fields = TEXT_FIELDS[block.blockKey].filter((field) => !projected.has(field.name));
+    const fields = TEXT_FIELDS[block.blockKey].filter(
+      (field) => !projected.has(field.name) && (platform || !field.platformOnly),
+    );
 
     if (fields.length === 0) continue;
 
@@ -476,7 +523,7 @@ export function parseBlockTexts(
      */
     const shape = (BLOCK_CONTENT_SCHEMAS[block.blockKey] as z.ZodObject<Record<string, z.ZodType>>)
       .shape;
-    const config: Record<string, string | boolean | null> = {};
+    const config: Record<string, string | number | boolean | null> = {};
     let failed = false;
 
     for (const field of fields) {
@@ -497,6 +544,19 @@ export function parseBlockTexts(
       if (!fieldSchema) continue;
 
       const trimmed = raw.trim();
+
+      /* Un color o un porcentaje: vacío es «lo del diseño» (`null`); lo demás, lo que diga el
+         contrato. No hay nada que escribir mal a mano —los pone un selector—, así que un valor
+         que no encaja se descarta en vez de detener el guardado. */
+      if (field.kind === 'color' || field.kind === 'percent') {
+        const candidate =
+          trimmed.length === 0 ? null : field.kind === 'percent' ? Number(trimmed) : trimmed;
+        const parsed = fieldSchema.safeParse(candidate);
+
+        if (parsed.success) config[field.name] = parsed.data as string | number | null;
+        continue;
+      }
+
       /* Si el campo admite `null`, el vacío es «bórralo». Si no lo admite, el vacío sigue su
          camino hasta el esquema para que conteste que falta: ver el punto 2 de la cabecera. */
       const value = trimmed.length === 0 && fieldSchema.safeParse(null).success ? null : trimmed;

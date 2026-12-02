@@ -122,10 +122,10 @@
 .dash__brand {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   align-items: flex-start;
   flex: none;
-  padding: 2px 6px 0;
+  padding: 2px 6px 6px;
   text-decoration: none;
 }
 /* El distintivo que separa la herramienta interna del producto del cliente. Su único trabajo
@@ -133,6 +133,9 @@
    Enmarcado y no suelto: junto a una bajada que ya va en versalitas espaciadas, sin marco se
    confundiría con ella. */
 .dash__brand-badge {
+  /* Alineado con el nombre y no con el monograma: es una nota del nombre, no un tercer
+     elemento suelto. 36 del monograma + 10 de separación (`.mievento`). */
+  margin-left: 46px;
   padding: 2px 7px;
   border: 1px solid #ffffff2e;
   border-radius: 3px;

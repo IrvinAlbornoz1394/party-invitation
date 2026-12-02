@@ -1,0 +1,71 @@
+import type { CSSProperties } from 'react';
+import type { HeroContent } from '@/domain/invitation/blocks/hero';
+import { contrastRatio } from '@/domain/invitation/theme';
+
+/**
+ * Los ajustes de la foto de portada —color e intensidad del velo, color del texto— convertidos en
+ * variables CSS para la raíz de la variante.
+ *
+ * ## Por qué variables y no clases
+ *
+ * Todo lo que se pinta sobre la foto ya sale de dos tokens: `--inv-color-overlay` (el velo, sus
+ * degradados y el halo del texto) y `--inv-color-on-photo` (la tinta). Redefinirlos en la raíz de
+ * la portada reapunta de golpe los `inv-scrim`, el velo de `DepthPhoto` / `FilmPhoto` y el texto
+ * `inv-on-photo` sin tocar un solo degradado de las seis variantes.
+ *
+ * - `--inv-color-overlay` es el punto **medio** del velo: el 70% del más denso, la misma
+ *   proporción que tiene el tema (alfa ~0.44 frente a ~0.62).
+ * - `--inv-veil-dense` es el punto **más sólido**, el que pide «intensidad». `.inv-scrim` lo usa
+ *   si existe y si no mezcla el del tema con negro, como siempre.
+ *
+ * Sin nada ajustado devuelve `undefined` y la portada queda exactamente como la dejó el tema.
+ */
+
+/** Lo que pone el diseño en su punto más denso (ver `.inv-scrim` en `globals.css`), en %. */
+export const DEFAULT_VEIL_STRENGTH = 62;
+
+const MID_RATIO = 0.7;
+const LIGHT_TEXT = '#ffffff';
+const DARK_TEXT = '#161616';
+
+/** La tinta que se lee sobre un velo de ese color: blanco o casi negro. */
+export function autoTextOn(veil: string): string {
+  const light = contrastRatio(LIGHT_TEXT, veil) ?? 21;
+  const dark = contrastRatio(DARK_TEXT, veil) ?? 0;
+
+  return light >= dark ? LIGHT_TEXT : DARK_TEXT;
+}
+
+function isLight(color: string): boolean {
+  return autoTextOn(color) === DARK_TEXT;
+}
+
+export function heroPhotoStyle(content: HeroContent): CSSProperties | undefined {
+  const variables: Record<string, string> = {};
+  const { photoVeilColor: veil, photoVeilStrength: strength, photoTextColor: text } = content;
+
+  if (content.photoEffects && (veil !== null || strength !== null)) {
+    /* Sin color propio, el del tema: `--inv-veil-base` es su `overlay` tal cual, publicado aparte
+       porque redefinir `--inv-color-overlay` a partir de sí mismo sería un ciclo. */
+    const base = veil ?? 'var(--inv-veil-base)';
+    const dense = (strength ?? DEFAULT_VEIL_STRENGTH) / 100;
+
+    variables['--inv-veil-dense'] = `rgb(from ${base} r g b / ${dense})`;
+    variables['--inv-color-overlay'] = `rgb(from ${base} r g b / ${(dense * MID_RATIO).toFixed(3)})`;
+  }
+
+  /* El texto: el elegido, o el que contraste con el velo si el velo tiene color propio. */
+  const ink = text ?? (content.photoEffects && veil !== null ? autoTextOn(veil) : null);
+
+  if (ink !== null) {
+    variables['--inv-color-on-photo'] = ink;
+    /* El halo, del lado contrario a la letra: una letra oscura con sombra oscura se emborrona. */
+    variables['--inv-on-photo-ink'] = isLight(ink)
+      ? 'var(--inv-veil-dense, color-mix(in srgb, var(--inv-color-overlay) 70%, #000))'
+      : 'rgb(255 255 255 / 0.7)';
+  } else if (variables['--inv-veil-dense']) {
+    variables['--inv-on-photo-ink'] = 'var(--inv-veil-dense)';
+  }
+
+  return Object.keys(variables).length > 0 ? (variables as CSSProperties) : undefined;
+}
