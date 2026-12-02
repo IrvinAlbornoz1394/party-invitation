@@ -39,7 +39,7 @@ export function MiEventoWordmark({
    */
   readonly title?: string;
 }) {
-  const markSize = size === 'lg' ? 56 : size === 'sm' ? 28 : 36;
+  const markSize = size === 'lg' ? 56 : size === 'sm' ? 36 : 36;
 
   return (
     <span className={`mievento mievento--${size} mievento--${tone}`} role={title ? 'img' : undefined} aria-label={title}>
