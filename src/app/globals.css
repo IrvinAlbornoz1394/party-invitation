@@ -292,7 +292,7 @@
    * contraste y equivocado de diseño, porque a esa densidad la banda del texto deja de ser un velo
    * y se vuelve una barra negra—. El 70% es el más suave que mantiene margen sobre el 4.5.
    */
-  /* `--inv-veil-dense`: la intensidad que se ajusta en la portada (ver `hero-photo-style.ts`). */
+  /* `--inv-veil-dense`: la intensidad que se ajusta en la portada y en la bienvenida (ver `shared/photo-veil-style.ts`). */
   --inv-scrim-dense: var(--inv-veil-dense, color-mix(in srgb, var(--inv-color-overlay) 70%, #000));
   --inv-scrim-mid: var(--inv-color-overlay);
 }

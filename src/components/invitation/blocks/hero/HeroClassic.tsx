@@ -4,7 +4,7 @@ import { BlockImage } from '../../shared/BlockImage';
 import { ScrollHint } from '../../shared/ScrollHint';
 import { Countdown } from '../../shared/Countdown';
 import type { HeroVariantProps } from './hero-variant';
-import { heroPhotoStyle } from './hero-photo-style';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { hasText } from '../../shared/has-text';
 
 /**
@@ -52,7 +52,7 @@ export function HeroClassic({ content }: HeroVariantProps) {
     <section
       data-block="hero"
       data-variant="classic"
-      style={heroPhotoStyle(content)}
+      style={photoVeilStyle(content)}
       className="relative isolate flex min-h-[var(--inv-viewport,100svh)] w-full flex-col justify-center overflow-hidden bg-inv-bg font-inv-body text-inv-on-primary inv-on-photo"
     >
       {content.image ? (

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { blockImageSchema, isoInstant, line } from './shared';
+import { blockImageSchema, hexColor, isoInstant, line } from './shared';
 
 /**
  * El contenido del bloque **bienvenida**: la pantalla que tapa la invitación hasta que el
@@ -68,7 +68,38 @@ export const welcomeContentSchema = z.object({
    * encuentra—, así que el contenido puede omitirlo pero el componente siempre recibe algo.
    */
   openLabel: line(40).default('Abrir invitación'),
+  /**
+   * El color del velo que tapa la foto, en `#rrggbb`. `null` es el del tema
+   * (`--inv-color-overlay`). Solo lo pintan las variantes con velo
+   * (`WELCOME_PHOTO_VEIL_VARIANTS`); las demás lo ignoran. Mismo criterio que en la portada: es
+   * un ajuste a esta foto, no el aspecto de la invitación.
+   */
+  photoVeilColor: hexColor.nullable().default(null),
+  /** Qué tan sólido es el velo en su punto más denso, de 0 a 100. `null` es lo del diseño. */
+  photoVeilStrength: z.number().int().min(0).max(100).nullable().default(null),
+  /**
+   * El color del texto sobre el velo. `null` es automático: el del tema, o —si el velo tiene
+   * color propio— blanco o casi negro, el que contraste. Solo lo toca el admin.
+   */
+  photoTextColor: hexColor.nullable().default(null),
 });
+
+/**
+ * Las variantes que pintan un velo con el color `overlay` del tema encima de la foto (o del fondo
+ * de color cuando no hay foto): las del `inv-scrim` y `spotlight`, con su degradado y su foco.
+ * Las demás —sobres, cartas, arcos, papelería— enmarcan la foto sin nada encima.
+ */
+export const WELCOME_PHOTO_VEIL_VARIANTS: readonly string[] = [
+  'welcome.band',
+  'welcome.countdown',
+  'welcome.crown',
+  'welcome.filigree',
+  'welcome.gilded',
+  'welcome.luminous',
+  'welcome.monogram',
+  'welcome.spotlight',
+  'welcome.torn',
+];
 
 /** El contenido de una bienvenida, ya validado y con los valores por defecto puestos. */
 export type WelcomeContent = z.output<typeof welcomeContentSchema>;

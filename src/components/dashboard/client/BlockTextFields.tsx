@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, ColorPicker, Input, Slider } from 'antd';
-import { DEFAULT_VEIL_STRENGTH } from '@/components/invitation/blocks/hero/hero-photo-style';
+import { DEFAULT_VEIL_STRENGTH } from '@/components/invitation/shared/photo-veil-style';
 import type { BlockTextField, EditableBlockTexts } from '@/domain/events/event-block-texts';
 
 /**

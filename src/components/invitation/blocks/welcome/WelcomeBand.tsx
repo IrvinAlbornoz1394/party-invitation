@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Heart } from 'lucide-react';
 import { BlockImage } from '../../shared/BlockImage';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { hasText } from '../../shared/has-text';
 
@@ -46,6 +47,7 @@ export function WelcomeBand({ content }: WelcomeVariantProps) {
   return (
     <WelcomeShell
       variant="band"
+      style={photoVeilStyle(content)}
       label={`Bienvenida a la invitación de ${content.celebrantName}`}
       contentClassName="justify-end px-5 pb-6 sm:px-8 sm:pb-9"
       backdrop={

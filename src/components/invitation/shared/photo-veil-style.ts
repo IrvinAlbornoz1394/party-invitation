@@ -1,10 +1,10 @@
 import type { CSSProperties } from 'react';
-import type { HeroContent } from '@/domain/invitation/blocks/hero';
 import { contrastRatio } from '@/domain/invitation/theme';
 
 /**
- * Los ajustes de la foto de portada —color e intensidad del velo, color del texto— convertidos en
- * variables CSS para la raíz de la variante.
+ * Los ajustes del velo sobre la foto —color e intensidad del velo, color del texto— convertidos en
+ * variables CSS para la raíz de la variante. Los usan la portada (`hero`) y la bienvenida
+ * (`welcome`), que pintan su velo con los mismos tokens.
  *
  * ## Por qué variables y no clases
  *
@@ -40,11 +40,20 @@ function isLight(color: string): boolean {
   return autoTextOn(color) === DARK_TEXT;
 }
 
-export function heroPhotoStyle(content: HeroContent): CSSProperties | undefined {
+/** Lo que lee de un bloque. Sin `photoEffects` el velo cuenta siempre (la bienvenida no lo apaga). */
+export interface PhotoVeilSettings {
+  readonly photoEffects?: boolean;
+  readonly photoVeilColor: string | null;
+  readonly photoVeilStrength: number | null;
+  readonly photoTextColor: string | null;
+}
+
+export function photoVeilStyle(content: PhotoVeilSettings): CSSProperties | undefined {
   const variables: Record<string, string> = {};
   const { photoVeilColor: veil, photoVeilStrength: strength, photoTextColor: text } = content;
+  const effects = content.photoEffects ?? true;
 
-  if (content.photoEffects && (veil !== null || strength !== null)) {
+  if (effects && (veil !== null || strength !== null)) {
     /* Sin color propio, el del tema: `--inv-veil-base` es su `overlay` tal cual, publicado aparte
        porque redefinir `--inv-color-overlay` a partir de sí mismo sería un ciclo. */
     const base = veil ?? 'var(--inv-veil-base)';
@@ -55,7 +64,7 @@ export function heroPhotoStyle(content: HeroContent): CSSProperties | undefined 
   }
 
   /* El texto: el elegido, o el que contraste con el velo si el velo tiene color propio. */
-  const ink = text ?? (content.photoEffects && veil !== null ? autoTextOn(veil) : null);
+  const ink = text ?? (effects && veil !== null ? autoTextOn(veil) : null);
 
   if (ink !== null) {
     variables['--inv-color-on-photo'] = ink;

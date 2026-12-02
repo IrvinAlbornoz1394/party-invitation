@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { blockImageSchema, isoInstant, line } from './shared';
+import { blockImageSchema, hexColor, isoInstant, line } from './shared';
 
 /**
  * El contenido del bloque **portada**, y con él el contrato que toda variante cumple.
@@ -32,13 +32,6 @@ import { blockImageSchema, isoInstant, line } from './shared';
  * contenido: si `heroContentSchema` tuviera un campo `color`, cambiar de tema dejaría de
  * cambiar el aspecto del evento y habría que editar cada bloque a mano.
  */
-
-/** Un color de la foto, en `#rrggbb` minúsculas. */
-const photoColor = z
-  .string()
-  .trim()
-  .regex(/^#[0-9a-f]{6}$/i)
-  .transform((value) => value.toLowerCase());
 
 export const heroContentSchema = z.object({
   /** El rótulo pequeño de arriba: «Mis XV años», «Nuestra boda». */
@@ -77,14 +70,14 @@ export const heroContentSchema = z.object({
    * invitación sino un ajuste **a esta foto**. Una foto clara pide un velo más denso, una con
    * cielo azul queda mejor con un velo del mismo tono; eso no lo puede saber el tema.
    */
-  photoVeilColor: photoColor.nullable().default(null),
+  photoVeilColor: hexColor.nullable().default(null),
   /** Qué tan sólido es el velo en su punto más denso, de 0 a 100. `null` es lo del diseño. */
   photoVeilStrength: z.number().int().min(0).max(100).nullable().default(null),
   /**
    * El color del texto que va sobre la foto. `null` es automático: el del tema, o —si el velo
    * tiene color propio— blanco o casi negro, el que contraste con él. Solo lo toca el admin.
    */
-  photoTextColor: photoColor.nullable().default(null),
+  photoTextColor: hexColor.nullable().default(null),
 });
 
 /**

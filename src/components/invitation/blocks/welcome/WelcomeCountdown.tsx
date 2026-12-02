@@ -1,5 +1,6 @@
 import { BlockImage } from '../../shared/BlockImage';
 import { Countdown } from '../../shared/Countdown';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { couple } from './welcome-name';
 import { hasText } from '../../shared/has-text';
@@ -35,6 +36,7 @@ export function WelcomeCountdown({ content }: WelcomeVariantProps) {
   return (
     <WelcomeShell
       variant="countdown"
+      style={photoVeilStyle(content)}
       label={`Bienvenida a la invitación de ${content.celebrantName}`}
       className="text-inv-on-primary inv-on-photo"
       contentClassName="items-center justify-center px-7 py-12 text-center"

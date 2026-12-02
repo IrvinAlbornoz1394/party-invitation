@@ -1,5 +1,6 @@
 import { BlockImage } from '../../shared/BlockImage';
 import { BotanicalSpray, TiaraGlyph } from '../../shared/paper-ornaments';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { hasText } from '../../shared/has-text';
 
@@ -44,6 +45,7 @@ export function WelcomeGilded({ content }: WelcomeVariantProps) {
   return (
     <WelcomeShell
       variant="gilded"
+      style={photoVeilStyle(content)}
       label={`Bienvenida a la invitación de ${content.celebrantName}`}
       className="text-inv-on-primary inv-on-photo"
       contentClassName="items-center justify-center px-10 py-16 text-center sm:px-14"

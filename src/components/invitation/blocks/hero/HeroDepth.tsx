@@ -5,7 +5,7 @@ import { hasText } from '../../shared/has-text';
 import { DepthPhoto } from '../../shared/mirador-parts';
 import { ParallaxFade, ParallaxLayer, ParallaxScene } from '../../shared/Parallax';
 import type { HeroVariantProps } from './hero-variant';
-import { heroPhotoStyle } from './hero-photo-style';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 
 /** Parte «Ana & Diego» en sus dos nombres; con un solo festejado devuelve uno. */
 function splitNames(name: string): readonly string[] {
@@ -35,7 +35,7 @@ export function HeroDepth({ content }: HeroVariantProps) {
     <ParallaxScene
       block="hero"
       variant="depth"
-      style={heroPhotoStyle(content)}
+      style={photoVeilStyle(content)}
       className="inv-on-photo flex min-h-[var(--inv-viewport,100svh)] flex-col bg-inv-ink font-inv-body"
     >
       <DepthPhoto image={content.image} veil={content.photoEffects ? 'soft' : 'none'} priority />

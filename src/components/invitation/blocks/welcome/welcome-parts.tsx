@@ -9,6 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type AnimationEvent as ReactAnimationEvent,
   type ComponentType,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import clsx from 'clsx';
@@ -69,6 +70,7 @@ export function WelcomeShell({
   backdrop,
   contentClassName,
   className,
+  style,
   leaveTimeoutMs = 1800,
   children,
 }: {
@@ -80,6 +82,8 @@ export function WelcomeShell({
   readonly backdrop?: ReactNode;
   readonly contentClassName?: string;
   readonly className?: string;
+  /** Variables de la raíz: el color y la intensidad del velo (ver `shared/photo-veil-style.ts`). */
+  readonly style?: CSSProperties;
   /**
    * Cuánto esperar el `animationend` antes de quitar la puerta de todos modos. Lo suben las
    * variantes cuya salida dura más que el telón estándar —los sobres—, para que la red de
@@ -202,6 +206,7 @@ export function WelcomeShell({
       aria-label={label}
       onKeyDown={onKeyDown}
       onAnimationEnd={onAnimationEnd}
+      style={style}
       className={clsx(
         'inv-gate isolate overflow-hidden bg-inv-bg font-inv-body text-inv-ink outline-none',
         stage === 'page'

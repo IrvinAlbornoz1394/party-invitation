@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { eventDateParts } from '@/domain/invitation/event-date';
 import { BlockImage } from '../../shared/BlockImage';
 import { TornEdge } from '../../shared/paper-ornaments';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { hasText } from '../../shared/has-text';
 
@@ -39,6 +40,7 @@ export function WelcomeTorn({ content }: WelcomeVariantProps) {
   return (
     <WelcomeShell
       variant="torn"
+      style={photoVeilStyle(content)}
       label={`Bienvenida a la invitación de ${content.celebrantName}`}
       contentClassName="justify-start"
     >

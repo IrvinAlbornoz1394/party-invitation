@@ -23,6 +23,13 @@ export const line = (max: number) => z.string().trim().min(1).max(max);
  * la red —servidor a cliente— y `Date` no sobrevive a ese viaje sin serializar. La conversión
  * la hace quien la necesita.
  */
+/** Un color elegido con selector, en `#rrggbb` minúsculas (el velo y el texto sobre la foto). */
+export const hexColor = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-f]{6}$/i)
+  .transform((value) => value.toLowerCase());
+
 export const isoInstant = z
   .string()
   .refine((value) => !Number.isNaN(Date.parse(value)), 'No es una fecha válida en ISO 8601');
