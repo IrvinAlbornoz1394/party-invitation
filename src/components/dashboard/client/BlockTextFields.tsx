@@ -1,6 +1,6 @@
 'use client';
 
-import { Input } from 'antd';
+import { Checkbox, Input } from 'antd';
 import type { BlockTextField, EditableBlockTexts } from '@/domain/events/event-block-texts';
 
 /**
@@ -64,6 +64,21 @@ export function BlockTextFields({
         const error = errors[`blocks.${block.blockKey}.${field.name}`];
         const note = error ?? field.help;
         const value = values[field.name] ?? '';
+
+        /* Un sí/no del bloque: casilla con su explicación debajo. Viaja como `'true'`/`'false'`. */
+        if (field.kind === 'toggle') {
+          return (
+            <div className="dash-form__field" key={field.name}>
+              <Checkbox
+                checked={value !== 'false'}
+                onChange={(event) => onChange(field.name, String(event.target.checked))}
+              >
+                {field.label}
+              </Checkbox>
+              {note && <p className={error ? 'dash-form__error' : 'dash-form__help'}>{note}</p>}
+            </div>
+          );
+        }
 
         return (
           /*

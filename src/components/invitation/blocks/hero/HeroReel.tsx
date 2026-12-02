@@ -34,7 +34,7 @@ export function HeroReel({ content }: HeroVariantProps) {
       variant="reel"
       className="inv-on-photo flex min-h-[var(--inv-viewport,100svh)] flex-col bg-inv-ink font-inv-body"
     >
-      <FilmPhoto image={content.image} veil="soft" priority depth={0.25} />
+      <FilmPhoto image={content.image} veil={content.photoEffects ? 'soft' : 'none'} priority depth={0.25} />
       <FilmOverlay />
 
       {/* La pantalla panorámica: dos franjas negras y la tira de película en los bordes. */}

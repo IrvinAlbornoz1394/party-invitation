@@ -22,7 +22,7 @@ import {
 } from '@/domain/events/content-hints';
 import type { ContentStep, EventFieldKey, StepField } from '@/domain/events/content-steps';
 import type { EventCollections } from '@/domain/events/event-collections';
-import type { EditableBlockTexts } from '@/domain/events/event-block-texts';
+import { fieldAppliesTo, type EditableBlockTexts } from '@/domain/events/event-block-texts';
 import type { EventContentDraft } from '@/domain/events/event-content-draft';
 import type { ImageUploadResult } from '@/domain/media/uploaded-image';
 import { BlockTextFields } from '../BlockTextFields';
@@ -32,6 +32,7 @@ import type { UploadImage } from './ImageUpload';
 import { VariantPicker } from './VariantPicker';
 import { StepFields } from './StepFields';
 import { stepExampleKey, useListExamples } from './list-examples';
+import { currentRegistryId, useVariantToggles } from './variant-toggles';
 import { isStepHidden, submittedPayload, useHiddenSections } from './hidden-sections';
 import { HiddenOriginalFields, HiddenSectionNote, SectionSwitch } from './section-visibility';
 import type { EditableCollections } from './fields';
@@ -293,7 +294,15 @@ export function ClientContentForm({
   const [variantChoice, setVariantChoice] = useState<Record<string, string>>(() =>
     Object.fromEntries((variants ?? []).map((choice) => [choice.blockKey, choice.current])),
   );
+  /* Los sí/no que dependen de la variante (los efectos de la portada): al cambiar de variante se
+     recuerda lo de la que se deja y se pone lo de la nueva. Ver `variant-toggles.ts`. */
+  const swapToggles = useVariantToggles(blockTexts, variants);
+
   const changeVariant = (blockKey: string, variantKey: string) => {
+    const from = variantChoice[blockKey];
+    const toggles = from ? swapToggles(blockKey, from, variantKey, texts[blockKey] ?? {}) : null;
+
+    if (toggles) setTexts((current) => ({ ...current, [blockKey]: { ...current[blockKey], ...toggles } }));
     setVariantChoice((currentChoice) => ({ ...currentChoice, [blockKey]: variantKey }));
     setEdits((count) => count + 1);
   };
@@ -454,7 +463,12 @@ export function ClientContentForm({
     .filter((block) => !hiddenSections.has(block.blockKey))
     .map((block) => ({
       ...block,
-      fields: block.fields.filter((field) => !(CLIENT_TEXTS[block.blockKey] ?? []).includes(field.name)),
+      fields: block.fields.filter(
+        (field) =>
+          !(CLIENT_TEXTS[block.blockKey] ?? []).includes(field.name) &&
+          /* Con la variante elegida ahora en el selector, aunque no se haya guardado. */
+          fieldAppliesTo(field, currentRegistryId(block.blockKey, variantChoice, block.registryId) ?? block.registryId),
+      ),
     }))
     .filter((block) => block.fields.length > 0);
 
@@ -642,6 +656,7 @@ export function ClientContentForm({
                         <StepFields
                           step={step}
                           {...fieldProps}
+                          registryId={step.blockKey ? currentRegistryId(step.blockKey, variantChoice, undefined) : undefined}
                           textFields={step.clientTexts}
                           textOverrides={CLIENT_TEXT_OVERRIDES[step.blockKey ?? '']}
                         />

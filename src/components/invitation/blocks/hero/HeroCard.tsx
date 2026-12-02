@@ -67,7 +67,9 @@ export function HeroCard({ content }: HeroVariantProps) {
             justo donde tiene que verse. Oscureciendo arriba, el papel entra sobre un fondo denso
             y la fotografía se abre debajo, que es de donde sale el aire de la referencia.
           */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 inv-scrim" data-from="top" />
+          {content.photoEffects && (
+            <div aria-hidden="true" className="absolute inset-0 -z-10 inv-scrim" data-from="top" />
+          )}
         </>
       ) : (
         /* Sin fotografía, el color principal del tema hace de fondo: la tarjeta necesita algo

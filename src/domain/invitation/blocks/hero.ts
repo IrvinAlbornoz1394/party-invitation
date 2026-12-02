@@ -56,7 +56,33 @@ export const heroContentSchema = z.object({
   image: blockImageSchema.nullable().default(null),
   /** Si la portada muestra la cuenta regresiva. Es contenido, no diseño: el organizador decide. */
   showCountdown: z.boolean().default(true),
+  /**
+   * Si la portada pone sus efectos encima de la foto: el velo o el degradado que garantiza que el
+   * texto se lea. Hay fotos que ya traen su propio difuminado o fondo, y con el velo encima se
+   * ensucian; por eso lo decide quien arma la invitación. Solo cuenta en las variantes que tienen
+   * efectos (`HERO_PHOTO_EFFECT_VARIANTS`); las demás no pintan nada encima de la foto.
+   */
+  photoEffects: z.boolean().default(true),
 });
+
+/**
+ * Las portadas que ponen algo **encima** de la foto, y por tanto en las que se ofrece apagarlo:
+ *
+ * - `classic`, `centered`, `card` y `script`: el velo `inv-scrim`, desde abajo, el centro, arriba
+ *   o la columna del texto.
+ * - `depth` y `reel`: el degradado de `DepthPhoto` / `FilmPhoto`. El grano de `reel` no es un
+ *   efecto de la foto sino de la película entera, y se queda.
+ *
+ * Las demás enmarcan la foto —arco, polaroid, media luna, tarjeta— sin nada encima.
+ */
+export const HERO_PHOTO_EFFECT_VARIANTS: readonly string[] = [
+  'hero.classic',
+  'hero.centered',
+  'hero.card',
+  'hero.script',
+  'hero.depth',
+  'hero.reel',
+];
 
 /**
  * ## Por qué la portada no tiene botón

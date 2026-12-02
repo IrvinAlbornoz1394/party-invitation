@@ -70,7 +70,8 @@ export function FilmPhoto({
 }: {
   readonly image: BlockImageContent | null;
   readonly depth?: number;
-  readonly veil?: 'soft' | 'deep';
+  /** `none`: sin velo, cuando la portada apaga sus efectos (`photoEffects`). */
+  readonly veil?: 'soft' | 'deep' | 'none';
   readonly priority?: boolean;
   readonly sizes?: string;
   readonly slipDelay?: number;
@@ -98,16 +99,18 @@ export function FilmPhoto({
           </div>
         </div>
       </ParallaxLayer>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            veil === 'deep'
-              ? 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 75%, transparent) 0%, var(--inv-color-overlay) 50%, color-mix(in srgb, var(--inv-color-overlay) 90%, #000) 100%)'
-              : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 50%, transparent) 0%, transparent 38%, transparent 55%, var(--inv-color-overlay) 100%)',
-        }}
-      />
+      {veil !== 'none' && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              veil === 'deep'
+                ? 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 75%, transparent) 0%, var(--inv-color-overlay) 50%, color-mix(in srgb, var(--inv-color-overlay) 90%, #000) 100%)'
+                : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 50%, transparent) 0%, transparent 38%, transparent 55%, var(--inv-color-overlay) 100%)',
+          }}
+        />
+      )}
     </>
   );
 }

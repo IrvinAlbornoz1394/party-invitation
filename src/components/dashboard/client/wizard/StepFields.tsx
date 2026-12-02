@@ -11,7 +11,7 @@ import type { DetailItem } from '@/domain/invitation/blocks/details';
 import type { DresscodeSwatch } from '@/domain/invitation/blocks/dresscode';
 import type { GiftRegistry } from '@/domain/invitation/blocks/gifts';
 import type { Protagonist } from '@/domain/invitation/blocks/protagonists';
-import type { EditableBlockTexts } from '@/domain/events/event-block-texts';
+import { fieldAppliesTo, type EditableBlockTexts } from '@/domain/events/event-block-texts';
 import type { EventContentDraft } from '@/domain/events/event-content-draft';
 import { BlockTextFields } from '../BlockTextFields';
 import { CollectionEditor } from '../CollectionEditor';
@@ -152,6 +152,7 @@ export function StepFields({
   textOverrides,
   pendingExamples,
   dismissExample,
+  registryId,
 }: {
   readonly step: ContentStep;
   readonly draft: EventContentDraft;
@@ -189,6 +190,12 @@ export function StepFields({
   /** Las listas que todavía enseñan su fila de ejemplo. Ver `list-examples.ts`. */
   readonly pendingExamples?: ReadonlySet<ExampleKey>;
   readonly dismissExample?: (key: ExampleKey) => void;
+  /**
+   * La variante elegida **ahora** en el selector (`hero.classic`), aunque no se haya guardado. Los
+   * campos que solo aplican a algunas variantes se enseñan o esconden con ella. Sin esto, la
+   * guardada.
+   */
+  readonly registryId?: string;
 }) {
   /** La fila de ejemplo de una lista, si sigue pendiente. */
   function exampleFor<K extends ExampleKey>(key: K) {
@@ -202,7 +209,7 @@ export function StepFields({
   const block: EditableBlockTexts | undefined = found && {
     ...found,
     fields: found.fields
-      .filter((field) => shown(field.name))
+      .filter((field) => shown(field.name) && fieldAppliesTo(field, registryId ?? found.registryId))
       .map((field) => ({ ...field, ...textOverrides?.[field.name] })),
   };
 

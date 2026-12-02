@@ -46,7 +46,8 @@ export function DepthPhoto({
 }: {
   readonly image: BlockImageContent | null;
   readonly depth?: number;
-  readonly veil?: 'soft' | 'deep';
+  /** `none`: sin velo, cuando la portada apaga sus efectos (`photoEffects`). */
+  readonly veil?: 'soft' | 'deep' | 'none';
   readonly priority?: boolean;
   readonly sizes?: string;
 }) {
@@ -66,16 +67,18 @@ export function DepthPhoto({
         )}
       </ParallaxLayer>
       {/* El velo no se mueve: si se moviera con la foto, su borde asomaría al final del recorrido. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          background:
-            veil === 'deep'
-              ? 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 80%, transparent) 0%, var(--inv-color-overlay) 45%, color-mix(in srgb, var(--inv-color-overlay) 92%, #000) 100%)'
-              : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 55%, transparent) 0%, transparent 35%, transparent 55%, var(--inv-color-overlay) 100%)',
-        }}
-      />
+      {veil !== 'none' && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              veil === 'deep'
+                ? 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 80%, transparent) 0%, var(--inv-color-overlay) 45%, color-mix(in srgb, var(--inv-color-overlay) 92%, #000) 100%)'
+                : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 55%, transparent) 0%, transparent 35%, transparent 55%, var(--inv-color-overlay) 100%)',
+          }}
+        />
+      )}
     </>
   );
 }

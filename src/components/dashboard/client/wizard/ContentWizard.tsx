@@ -30,6 +30,7 @@ import { StepFields } from './StepFields';
 import type { EditableCollections } from './fields';
 import { VariantPicker } from './VariantPicker';
 import { stepExampleKey, useListExamples } from './list-examples';
+import { currentRegistryId, useVariantToggles } from './variant-toggles';
 import { isStepHidden, submittedPayload, useHiddenSections } from './hidden-sections';
 import { HiddenOriginalFields, HiddenSectionNote, SectionSwitch } from './section-visibility';
 import '../content-editor.css';
@@ -188,7 +189,15 @@ export function ContentWizard({
     Object.fromEntries((variants ?? []).map((choice) => [choice.blockKey, choice.current])),
   );
 
+  /* Los sí/no que dependen de la variante (los efectos de la portada): al cambiar de variante se
+     recuerda lo de la que se deja y se pone lo de la nueva. Ver `variant-toggles.ts`. */
+  const swapToggles = useVariantToggles(blockTexts, variants);
+
   const changeVariant = (blockKey: string, variantKey: string) => {
+    const from = variantChoice[blockKey];
+    const toggles = from ? swapToggles(blockKey, from, variantKey, texts[blockKey] ?? {}) : null;
+
+    if (toggles) setTexts((current) => ({ ...current, [blockKey]: { ...current[blockKey], ...toggles } }));
     setVariantChoice((currentChoice) => ({ ...currentChoice, [blockKey]: variantKey }));
     setEdits((count) => count + 1);
   };
@@ -491,6 +500,9 @@ export function ContentWizard({
                       onEdit={markEdited}
                       pendingExamples={pendingExamples}
                       dismissExample={dismissExample}
+                      registryId={
+                        candidate.blockKey ? currentRegistryId(candidate.blockKey, variantChoice, undefined) : undefined
+                      }
                     />
                     </fieldset>
                   </SectionCard>
