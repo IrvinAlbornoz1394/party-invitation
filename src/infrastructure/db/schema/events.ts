@@ -147,6 +147,8 @@ export const events = pgTable(
 
     musicUrl: text('music_url'),
     musicTitle: text('music_title'),
+    /** De 0 a 100. `null` es el volumen de siempre. Ver el incremento `2026-12-02_volumen_musica`. */
+    musicVolume: smallint('music_volume'),
 
     heroImageUrl: text('hero_image_url'),
     storyImageUrl: text('story_image_url'),

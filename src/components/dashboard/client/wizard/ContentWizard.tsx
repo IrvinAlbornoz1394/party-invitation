@@ -26,6 +26,7 @@ import type { ImageUploadResult } from '@/domain/media/uploaded-image';
 import { PageHeader } from '../../primitives/PageHeader';
 import { SectionCard } from '../../primitives/SectionCard';
 import type { UploadImage } from './ImageUpload';
+import { makeMusicUploader, type MusicActions } from './music-upload';
 import { StepFields } from './StepFields';
 import type { EditableCollections } from './fields';
 import { VariantPicker } from './VariantPicker';
@@ -119,6 +120,7 @@ export function ContentWizard({
   timeZone,
   action,
   uploadAction,
+  musicActions,
   initialState,
   title = 'Contenido',
   description = 'Lo que dice tu invitación, sección por sección. El diseño lo ponemos nosotros.',
@@ -140,6 +142,8 @@ export function ContentWizard({
   readonly action: (state: ContentState, formData: FormData) => Promise<ContentState>;
   /** Sube una foto: recibe `eventId` y `file`. Ver `ImageUpload`. */
   readonly uploadAction: (formData: FormData) => Promise<ImageUploadResult>;
+  /** Las acciones para subir la canción. Ver `music-upload.ts`. */
+  readonly musicActions: MusicActions;
   readonly initialState: ContentState;
   readonly title?: string;
   readonly description?: string;
@@ -290,6 +294,8 @@ export function ContentWizard({
 
     return null;
   };
+
+  const uploadMusic = makeMusicUploader(eventId, musicActions);
 
   const uploadImage: UploadImage = (file) => {
     const formData = new FormData();
@@ -455,7 +461,35 @@ export function ContentWizard({
             {variants && <input type="hidden" name="variants" value={JSON.stringify(variantChoice)} />}
 
             {steps.map((candidate, index) =>
-              candidate.blockKey === null ? null : (
+              candidate.blockKey === null ? (
+                /* La vista previa no es una sección, pero ahí va la música: se sube y se ajusta
+                   oyéndola con la invitación entera al lado. Ver `MUSIC_FIELDS`. */
+                candidate.fields.length > 0 && (
+                  <div key={candidate.label} hidden={index !== step}>
+                    <SectionCard title="Música de fondo">
+                      <StepFields
+                        step={candidate}
+                        draft={draft}
+                        errors={state.errors}
+                        examples={examples}
+                        labels={labels}
+                        singleCelebrant={singleCelebrant}
+                        timeZone={timeZone}
+                        collections={collections}
+                        setCollections={changeCollections}
+                        blockTexts={blockTexts}
+                        texts={texts}
+                        onTextChange={changeText}
+                        lists={lists}
+                        setLists={changeLists}
+                        uploadImage={uploadImage}
+                        uploadMusic={uploadMusic}
+                        onEdit={markEdited}
+                      />
+                    </SectionCard>
+                  </div>
+                )
+              ) : (
                 /*
                   `hidden` y no un desmontaje: ver la cabecera. El atributo lo respeta la hoja de
                   estilos del panel y, a diferencia de `display:none` puesto a mano, lo entienden

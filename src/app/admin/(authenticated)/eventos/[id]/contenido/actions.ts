@@ -8,8 +8,10 @@ import {
   editEventContent,
   findEventForPlatform,
   publishEvent,
+  eventMusic,
   uploadEventImage,
 } from '@/infrastructure/container';
+import type { AudioUploadResult, AudioUploadTicket } from '@/domain/media/uploaded-audio';
 import { requirePlatformCredentials } from '@/lib/auth/current-session';
 import {
   INITIAL_ADMIN_CONTENT_STATE,
@@ -59,6 +61,7 @@ export async function saveAdminContentAction(
     rsvpDeadline: readText(formData, 'rsvpDeadline'),
     musicUrl: readText(formData, 'musicUrl'),
     musicTitle: readText(formData, 'musicTitle'),
+    musicVolume: readText(formData, 'musicVolume'),
   };
 
   const result = await editEventContent.saveAsPlatform(
@@ -173,6 +176,38 @@ export async function uploadAdminEventImageAction(formData: FormData): Promise<I
   if (!(file instanceof File)) return { status: 'error', message: 'Elige una foto.' };
 
   return uploadEventImage.execute(event.id, file);
+}
+
+/** La música desde el admin. Ver `prepareMusicUploadAction` en el panel. */
+export async function prepareAdminMusicUploadAction(eventId: string, size: number): Promise<AudioUploadTicket> {
+  const credentials = await requirePlatformCredentials();
+  const event = await findEventForPlatform.execute(credentials, eventId);
+
+  if (event === null) notFound();
+
+  return eventMusic.prepare(event.id, size);
+}
+
+export async function confirmAdminMusicUploadAction(eventId: string, url: string): Promise<AudioUploadResult> {
+  const credentials = await requirePlatformCredentials();
+  const event = await findEventForPlatform.execute(credentials, eventId);
+
+  if (event === null) notFound();
+
+  return eventMusic.confirm(event.id, url);
+}
+
+export async function uploadAdminMusicAction(formData: FormData): Promise<AudioUploadResult> {
+  const credentials = await requirePlatformCredentials();
+  const event = await findEventForPlatform.execute(credentials, readText(formData, 'eventId'));
+
+  if (event === null) notFound();
+
+  const file = formData.get('file');
+
+  if (!(file instanceof File)) return { status: 'error', message: 'Elige una canción.' };
+
+  return eventMusic.upload(event.id, file);
 }
 
 /** Lo que llega del campo oculto con las colecciones, tolerando basura. */

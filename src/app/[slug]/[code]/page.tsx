@@ -131,6 +131,7 @@ export default async function InvitationPage({ params }: PageProps) {
         blocks={blocks}
         musicUrl={content.musicUrl}
         musicTitle={content.musicTitle}
+        musicVolume={content.musicVolume}
       />
     </InvitationVisitor>
   );

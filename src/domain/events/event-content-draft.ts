@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { audioKeyOfUrl } from '@/domain/media/uploaded-audio';
 import { IMAGE_URL_MESSAGE, imageUrlSchema } from '@/domain/media/image-url';
 import { WHATSAPP_NUMBER_HINT, normalizeWhatsappNumber } from './whatsapp-number';
 
@@ -57,6 +58,8 @@ export interface EventContentDraft {
   /** La música de fondo. Solo se guarda si el plan incluye `musica`. */
   readonly musicUrl: string | null;
   readonly musicTitle: string | null;
+  /** De 0 a 100; `null` es el de siempre (`DEFAULT_MUSIC_VOLUME`). */
+  readonly musicVolume: number | null;
 }
 
 /**
@@ -140,24 +143,42 @@ export const eventContentDraftSchema = z.object({
    * llegar en cualquier petición, pero en Esencial no se escribe.
    */
   musicUrl: z
-    .union([
-      z.literal(''),
-      z
-        .url({ protocol: /^https?$/, error: 'Pega el enlace completo, con https://.' })
-        /*
-         * La invitación toca la música con un `<audio>`, que solo entiende un **archivo** de audio.
-         * Las páginas de YouTube, Spotify, Drive y compañía son páginas, no archivos: se guardaban
-         * sin aviso y la invitación se quedaba muda (comprobado el 2026-12-01). Se rechazan aquí,
-         * que es donde todavía se puede decir por qué.
-         */
-        .refine((value) => !STREAMING_PAGE.test(value), {
-          error: 'Ese enlace es de una página (YouTube, Spotify, Drive…) y no suena en la invitación. Necesitamos el enlace directo al archivo de audio (.mp3).',
-        }),
-    ])
+    .string()
+    .trim()
+    .superRefine((value, context) => {
+      /* Vacío, o el mp3 subido desde el formulario (ver `domain/media/uploaded-audio.ts`). */
+      if (value === '' || audioKeyOfUrl(value) !== null) return;
+
+      if (!z.url({ protocol: /^https?$/ }).safeParse(value).success) {
+        context.addIssue({ code: 'custom', message: 'Sube el mp3, o pega el enlace completo, con https://.' });
+        return;
+      }
+
+      /*
+       * La invitación toca la música con un `<audio>`, que solo entiende un **archivo** de audio.
+       * Las páginas de YouTube, Spotify, Drive y compañía son páginas, no archivos: se guardaban
+       * sin aviso y la invitación se quedaba muda (comprobado el 2026-12-01). Se rechazan aquí,
+       * que es donde todavía se puede decir por qué.
+       */
+      if (STREAMING_PAGE.test(value)) {
+        context.addIssue({
+          code: 'custom',
+          message:
+            'Ese enlace es de una página (YouTube, Spotify, Drive…) y no suena en la invitación. Sube el archivo mp3.',
+        });
+      }
+    })
     .transform((value) => (value === '' ? null : value))
     .nullable()
     .default(null),
   musicTitle: optionalText(120).default(null),
+  /* Vacío es el volumen de siempre (`DEFAULT_MUSIC_VOLUME`); se guarda `null` para que cambiar
+     ese valor algún día alcance a todos los eventos que nunca lo tocaron. */
+  musicVolume: z
+    .union([z.literal(''), z.coerce.number().int().min(0).max(100, 'El volumen va de 0 a 100.')])
+    .transform((value) => (value === '' ? null : value))
+    .nullable()
+    .default(null),
 });
 
 export type EventContentDraftInput = z.input<typeof eventContentDraftSchema>;

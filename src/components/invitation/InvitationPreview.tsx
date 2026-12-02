@@ -40,6 +40,7 @@ export function InvitationPreview({
   blockKey,
   musicUrl,
   musicTitle,
+  musicVolume = null,
 }: {
   readonly theme: InvitationTheme;
   readonly source: EventContentSource;
@@ -48,6 +49,7 @@ export function InvitationPreview({
   readonly blockKey: string | undefined;
   readonly musicUrl: string | null;
   readonly musicTitle: string | null;
+  readonly musicVolume?: number | null;
 }) {
   const assembled = assembleInvitation(source, blocks);
 
@@ -58,6 +60,7 @@ export function InvitationPreview({
         blocks={assembled}
         musicUrl={musicUrl}
         musicTitle={musicTitle}
+        musicVolume={musicVolume}
       />
     );
   }
@@ -80,6 +83,7 @@ export function InvitationPreview({
         blocks={assembled}
         musicUrl={musicUrl}
         musicTitle={musicTitle}
+        musicVolume={musicVolume}
       />
     );
   }

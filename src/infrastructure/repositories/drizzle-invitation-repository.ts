@@ -105,6 +105,7 @@ const [row] = await tx
     rsvpDeadline: events.rsvpDeadline,
     musicUrl: events.musicUrl,
     musicTitle: events.musicTitle,
+    musicVolume: events.musicVolume,
     themeTokens: themes.tokens,
     paletteKey: events.paletteKey,
     customColors: events.customColors,
@@ -199,6 +200,7 @@ const content: InvitationContent = {
   customColors: row.customColors,
   musicUrl: row.musicUrl,
   musicTitle: row.musicTitle,
+  musicVolume: row.musicVolume,
   blocks,
   source: {
     celebrantName: row.celebrantName,

@@ -38,6 +38,7 @@ export function InvitationRenderer({
   blocks,
   musicUrl = null,
   musicTitle = null,
+  musicVolume = null,
 }: {
   /** El tema del evento, ya leído con `parseInvitationTheme`: sin huecos y con contraste válido. */
   readonly theme: InvitationTheme;
@@ -45,6 +46,8 @@ export function InvitationRenderer({
   readonly blocks: readonly AssembledBlock[];
   readonly musicUrl?: string | null;
   readonly musicTitle?: string | null;
+  /** De 0 a 100; `null` es el de siempre. */
+  readonly musicVolume?: number | null;
 }) {
   const gate = blocks.find((block) => block.blockKey === 'welcome');
   const sections = blocks.filter((block) => block.blockKey !== 'welcome');
@@ -61,7 +64,7 @@ export function InvitationRenderer({
         ))}
       </main>
 
-      <InvitationChrome musicUrl={musicUrl} musicTitle={musicTitle} />
+      <InvitationChrome musicUrl={musicUrl} musicTitle={musicTitle} musicVolume={musicVolume} />
     </ThemeScope>
   );
 }

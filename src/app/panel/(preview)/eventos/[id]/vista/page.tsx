@@ -72,6 +72,7 @@ export default async function EventPreviewPage({
       blockKey={bloque}
       musicUrl={loaded.content.musicUrl}
       musicTitle={loaded.content.musicTitle}
+      musicVolume={loaded.content.musicVolume}
     />
   );
 }

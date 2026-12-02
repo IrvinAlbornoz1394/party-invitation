@@ -78,6 +78,7 @@ import {
   SubmitRsvp,
 } from '@/application/guests/manage-guests';
 import { ReadEventImage, UploadEventImage } from '@/application/media/event-images';
+import { EventMusic } from '@/application/media/event-music';
 import type { InvitationNotifier } from '@/domain/auth/invitation-notifier';
 import type { EventNotifier } from '@/domain/events/event-notifier';
 import type { ProspectNotifier } from '@/domain/prospects/prospect-notifier';
@@ -439,3 +440,4 @@ const imageStorage: ImageStorage =
 
 export const uploadEventImage = new UploadEventImage(imageStorage);
 export const readEventImage = new ReadEventImage(imageStorage);
+export const eventMusic = new EventMusic(imageStorage);

@@ -10,6 +10,9 @@ import {
   saveEventContentAction,
   submitContentAction,
   uploadEventImageAction,
+  prepareMusicUploadAction,
+  confirmMusicUploadAction,
+  uploadMusicAction,
 } from './actions';
 import { INITIAL_CONTENT_STATE } from './form-state';
 
@@ -101,6 +104,11 @@ export default async function EventContentPage({
       timeZone={TIME_ZONE_LABEL}
       action={saveEventContentAction}
       uploadAction={uploadEventImageAction}
+      musicActions={{
+        prepare: prepareMusicUploadAction,
+        confirm: confirmMusicUploadAction,
+        upload: uploadMusicAction,
+      }}
       submitAction={submitContentAction}
       initialState={INITIAL_CONTENT_STATE}
     />

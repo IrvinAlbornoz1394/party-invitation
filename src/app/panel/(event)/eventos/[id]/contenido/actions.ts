@@ -4,7 +4,14 @@ import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import type { EventContentDraftInput } from '@/domain/events/event-content-draft';
 import type { ImageUploadResult } from '@/domain/media/uploaded-image';
-import { editEventContent, submitEventContent, requestContentChanges, uploadEventImage } from '@/infrastructure/container';
+import {
+  editEventContent,
+  eventMusic,
+  submitEventContent,
+  requestContentChanges,
+  uploadEventImage,
+} from '@/infrastructure/container';
+import type { AudioUploadResult, AudioUploadTicket } from '@/domain/media/uploaded-audio';
 import { requireEventAccess } from '@/lib/auth/current-session';
 import {
   INITIAL_CONTENT_STATE,
@@ -58,6 +65,7 @@ export async function saveEventContentAction(
     rsvpDeadline: readText(formData, 'rsvpDeadline'),
     musicUrl: readText(formData, 'musicUrl'),
     musicTitle: readText(formData, 'musicTitle'),
+    musicVolume: readText(formData, 'musicVolume'),
   };
 
   /*
@@ -150,6 +158,40 @@ export async function uploadEventImageAction(formData: FormData): Promise<ImageU
   if (!(file instanceof File)) return { status: 'error', message: 'Elige una foto.' };
 
   return uploadEventImage.execute(eventId, file);
+}
+
+/**
+ * La música de fondo, en tres llamadas: dónde subirla, confirmar lo subido y —solo sin
+ * almacenamiento externo— subirla entera. Ver `EventMusic`. La puerta es la misma que la de las
+ * fotos: acceso de escritura al evento.
+ */
+export async function prepareMusicUploadAction(eventId: string, size: number): Promise<AudioUploadTicket> {
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  return eventMusic.prepare(eventId, size);
+}
+
+export async function confirmMusicUploadAction(eventId: string, url: string): Promise<AudioUploadResult> {
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  return eventMusic.confirm(eventId, url);
+}
+
+export async function uploadMusicAction(formData: FormData): Promise<AudioUploadResult> {
+  const eventId = readText(formData, 'eventId');
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  const file = formData.get('file');
+
+  if (!(file instanceof File)) return { status: 'error', message: 'Elige una canción.' };
+
+  return eventMusic.upload(eventId, file);
 }
 
 /** Lee las colecciones del campo oculto. Ante cualquier duda, tres listas vacías. */
