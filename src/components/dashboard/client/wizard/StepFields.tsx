@@ -156,6 +156,7 @@ export function StepFields({
   uploadImage,
   uploadMusic,
   onEdit,
+  onQuietEdit,
   textFields = 'all',
   textOverrides,
   pendingExamples,
@@ -187,6 +188,8 @@ export function StepFields({
   readonly uploadMusic?: UploadMusic;
   /** Avisa al guardado automático de un cambio que no viene de teclear. */
   readonly onEdit: () => void;
+  /** Como `onEdit`, pero sin recargar la vista previa: el volumen de la música. */
+  readonly onQuietEdit?: () => void;
   /**
    * Qué textos de la sección se pintan. `'all'` en el editor del admin; el formulario del cliente
    * deja los textos para su etapa «Personalizar textos» y aquí solo enseña los que son contenido
@@ -324,6 +327,7 @@ export function StepFields({
           error={errors.musicUrl ?? errors.musicVolume}
           upload={uploadMusic}
           onEdit={onEdit}
+          onQuietEdit={onQuietEdit ?? onEdit}
         />
       ) : null;
     }

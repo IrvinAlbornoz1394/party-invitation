@@ -237,6 +237,8 @@ export function ContentWizard({
   /* Hasta qué edición se guardó ya. Sin esto, al terminar un guardado explícito el efecto se
      vuelve a montar y escribe otra vez exactamente lo mismo. */
   const saved = useRef(0);
+  /* Si desde el último guardado hubo algún cambio que el marco tenga que enseñar. Ver `markQuietEdit`. */
+  const reloadWanted = useRef(false);
 
   /*
    * Añadir una foto, reordenar el cronograma o quitar una sede **no** disparan un `input`: son
@@ -262,7 +264,16 @@ export function ContentWizard({
   };
 
   /* Una foto subida o quitada cambia un campo oculto, que no dispara `input`. */
-  const markEdited = () => setEdits((count) => count + 1);
+  const markEdited = () => {
+    reloadWanted.current = true;
+    setEdits((count) => count + 1);
+  };
+  /*
+   * Un cambio que se guarda pero **no recarga** la vista previa: el volumen de la música. Se oye
+   * al momento en el marco (ver `preview-music.ts`), y recargarlo cortaría la canción a media
+   * frase cada vez que se mueve la barra.
+   */
+  const markQuietEdit = () => setEdits((count) => count + 1);
 
   /* Las secciones apagadas. Cambiar una cuenta como edición: el guardado automático la escribe y
      la vista previa deja de pintarla. Ver `hidden-sections.ts`. */
@@ -317,6 +328,8 @@ export function ContentWizard({
 
       saved.current = edits;
       setAutosave('saving');
+      const reload = reloadWanted.current;
+      reloadWanted.current = false;
 
       /*
        * La acción, llamada a mano y no por `useActionState`: así lo que conteste no sustituye al
@@ -328,9 +341,17 @@ export function ContentWizard({
         .then((result) => {
           setAutosave('idle');
 
-          if (result.status === 'success') setAutosaved((value) => value + 1);
+          if (result.status !== 'success') {
+            reloadWanted.current ||= reload;
+            return;
+          }
+
+          if (reload) setAutosaved((value) => value + 1);
         })
-        .catch(() => setAutosave('idle'));
+        .catch(() => {
+          setAutosave('idle');
+          reloadWanted.current ||= reload;
+        });
     }, AUTOSAVE_DELAY_MS);
 
     return () => clearTimeout(timer);
@@ -432,7 +453,7 @@ export function ContentWizard({
             action={formAction}
             /* `onInput` en el formulario y no en cada campo: el evento burbujea desde cualquiera
                de ellos, así que un solo escucha cubre los cuarenta y los que vengan. */
-            onInput={() => setEdits((value) => value + 1)}
+            onInput={markEdited}
             /* Con un ejemplo sin quitar no se guarda: se lleva al paso y se dice qué hacer. Cancelar
                el `submit` aquí también cancela la acción de servidor. */
             onSubmit={(submitEvent) => {
@@ -485,6 +506,7 @@ export function ContentWizard({
                         uploadImage={uploadImage}
                         uploadMusic={uploadMusic}
                         onEdit={markEdited}
+                        onQuietEdit={markQuietEdit}
                       />
                     </SectionCard>
                   </div>

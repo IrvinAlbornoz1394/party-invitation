@@ -614,14 +614,7 @@
   margin-inline: 4px;
 }
 
-/* La música de fondo (`MusicField`): el reproductor a lo ancho y el volumen debajo, separado. */
-.music-field__player {
-  display: block;
-  width: 100%;
-  max-width: 420px;
-  height: 40px;
-  margin-bottom: var(--dash-gap-xs);
-}
+/* La música de fondo (`MusicField`): el volumen debajo, separado. */
 .music-field__volume {
   margin-top: var(--dash-gap-sm);
   padding-top: var(--dash-gap-sm);
