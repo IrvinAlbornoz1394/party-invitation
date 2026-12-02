@@ -3,6 +3,7 @@ import { BlockImage } from '../../shared/BlockImage';
 import { Countdown } from '../../shared/Countdown';
 import { ScrollHint } from '../../shared/ScrollHint';
 import type { HeroVariantProps } from './hero-variant';
+import { heroPhotoStyle } from './hero-photo-style';
 import { hasText } from '../../shared/has-text';
 
 /**
@@ -49,6 +50,7 @@ export function HeroScript({ content }: HeroVariantProps) {
     <section
       data-block="hero"
       data-variant="script"
+      style={heroPhotoStyle(content)}
       className="relative isolate flex min-h-[var(--inv-viewport,100svh)] w-full flex-col justify-end overflow-hidden bg-inv-primary font-inv-body text-inv-on-primary inv-on-photo"
     >
       {content.image && (

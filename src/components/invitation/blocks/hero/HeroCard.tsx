@@ -5,6 +5,7 @@ import { BlockOrnament } from '../../shared/BlockOrnament';
 import { Countdown } from '../../shared/Countdown';
 import { ScrollHint } from '../../shared/ScrollHint';
 import type { HeroVariantProps } from './hero-variant';
+import { heroPhotoStyle } from './hero-photo-style';
 import { hasText } from '../../shared/has-text';
 
 /**
@@ -55,6 +56,7 @@ export function HeroCard({ content }: HeroVariantProps) {
     <section
       data-block="hero"
       data-variant="card"
+      style={heroPhotoStyle(content)}
       className="relative isolate flex min-h-[var(--inv-viewport,100svh)] w-full flex-col items-center justify-center overflow-hidden bg-inv-bg px-5 py-16 font-inv-body sm:px-10 sm:py-20"
     >
       {content.image ? (

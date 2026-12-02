@@ -33,6 +33,13 @@ import { blockImageSchema, isoInstant, line } from './shared';
  * cambiar el aspecto del evento y habría que editar cada bloque a mano.
  */
 
+/** Un color de la foto, en `#rrggbb` minúsculas. */
+const photoColor = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-f]{6}$/i)
+  .transform((value) => value.toLowerCase());
+
 export const heroContentSchema = z.object({
   /** El rótulo pequeño de arriba: «Mis XV años», «Nuestra boda». */
   eventTypeLabel: line(60).nullable().default(null),
@@ -63,6 +70,21 @@ export const heroContentSchema = z.object({
    * efectos (`HERO_PHOTO_EFFECT_VARIANTS`); las demás no pintan nada encima de la foto.
    */
   photoEffects: z.boolean().default(true),
+  /**
+   * El color del velo, en `#rrggbb`. `null` es el del tema (`--inv-color-overlay`).
+   *
+   * Contradice a medias el «Qué NO está aquí» de arriba, y a propósito: no es el aspecto de la
+   * invitación sino un ajuste **a esta foto**. Una foto clara pide un velo más denso, una con
+   * cielo azul queda mejor con un velo del mismo tono; eso no lo puede saber el tema.
+   */
+  photoVeilColor: photoColor.nullable().default(null),
+  /** Qué tan sólido es el velo en su punto más denso, de 0 a 100. `null` es lo del diseño. */
+  photoVeilStrength: z.number().int().min(0).max(100).nullable().default(null),
+  /**
+   * El color del texto que va sobre la foto. `null` es automático: el del tema, o —si el velo
+   * tiene color propio— blanco o casi negro, el que contraste con él. Solo lo toca el admin.
+   */
+  photoTextColor: photoColor.nullable().default(null),
 });
 
 /**

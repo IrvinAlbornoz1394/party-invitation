@@ -75,7 +75,7 @@ export function DepthPhoto({
             background:
               veil === 'deep'
                 ? 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 80%, transparent) 0%, var(--inv-color-overlay) 45%, color-mix(in srgb, var(--inv-color-overlay) 92%, #000) 100%)'
-                : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 55%, transparent) 0%, transparent 35%, transparent 55%, var(--inv-color-overlay) 100%)',
+                : 'linear-gradient(180deg, color-mix(in srgb, var(--inv-color-overlay) 55%, transparent) 0%, transparent 35%, transparent 55%, var(--inv-veil-dense, var(--inv-color-overlay)) 100%)',
           }}
         />
       )}

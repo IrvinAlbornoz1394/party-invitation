@@ -5,6 +5,7 @@ import { FilmOverlay, FilmPhoto, MARQUEE_FONT, Sprockets } from '../../shared/fi
 import { hasText } from '../../shared/has-text';
 import { ParallaxFade, ParallaxLayer, ParallaxScene } from '../../shared/Parallax';
 import type { HeroVariantProps } from './hero-variant';
+import { heroPhotoStyle } from './hero-photo-style';
 
 /** Parte «Ana & Diego» en sus dos nombres; con un solo festejado devuelve uno. */
 function splitNames(name: string): readonly string[] {
@@ -32,6 +33,7 @@ export function HeroReel({ content }: HeroVariantProps) {
     <ParallaxScene
       block="hero"
       variant="reel"
+      style={heroPhotoStyle(content)}
       className="inv-on-photo flex min-h-[var(--inv-viewport,100svh)] flex-col bg-inv-ink font-inv-body"
     >
       <FilmPhoto image={content.image} veil={content.photoEffects ? 'soft' : 'none'} priority depth={0.25} />
