@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { insideEditor, readToPreview, tellEditor } from '@/components/invitation/preview-music';
 
 /** Eventos que el navegador considera interacción y por tanto desbloquean el audio. */
 const gestures = ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown', 'scroll'] as const;
@@ -36,11 +37,24 @@ export function useBackgroundMusic(src: string, volume = .45) {
     audioRef.current = audio;
 
     // "playing" significa que de verdad se escucha, no solo que el elemento avanza en mudo.
+    /* Dentro del editor no arranca sola: la manda el formulario. Ver `preview-music.ts`. */
+    const remote = insideEditor();
+    if (remote) wantsMusic.current = false;
+
     const sync = () => {
       if (!alive) return;
       const audible = !audio.paused && !audio.muted;
       setPlaying(audible);
       setBlocked(wantsMusic.current && !audible);
+      if (remote) tellEditor({ kind: 'state', playing: audible });
+    };
+
+    const onMessage = (event: MessageEvent) => {
+      const message = readToPreview(event);
+      if (!message || !alive) return;
+      if (typeof message.volume === 'number') audio.volume = Math.min(Math.max(message.volume, 0), 1);
+      if (message.play === true) { wantsMusic.current = true; audio.muted = false; void audio.play().catch(() => sync()); }
+      if (message.play === false) { wantsMusic.current = false; audio.pause(); }
     };
     audio.addEventListener('play', sync);
     audio.addEventListener('pause', sync);
@@ -83,17 +97,23 @@ export function useBackgroundMusic(src: string, volume = .45) {
       sync();
     }
 
-    const onVisibility = () => { if (document.hidden) audio.pause(); else void start(); };
+    const onVisibility = () => { if (document.hidden) audio.pause(); else if (!remote) void start(); };
     const onPageHide = () => audio.pause();
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', onPageHide);
-    void start();
+    if (remote) {
+      window.addEventListener('message', onMessage);
+      tellEditor({ kind: 'ready' });
+    } else {
+      void start();
+    }
 
     return () => {
       alive = false;
       disarm();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('message', onMessage);
       audio.removeEventListener('play', sync);
       audio.removeEventListener('pause', sync);
       audio.removeEventListener('volumechange', sync);

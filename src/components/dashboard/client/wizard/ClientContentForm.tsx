@@ -315,6 +315,8 @@ export function ClientContentForm({
   };
   const formRef = useRef<HTMLFormElement>(null);
   const saved = useRef(0);
+  /* Si desde el último guardado hubo algún cambio que el marco tenga que enseñar. Ver `markQuietEdit`. */
+  const reloadWanted = useRef(false);
 
   const changeCollections: Dispatch<SetStateAction<EditableCollections>> = (value) => {
     setCollections(value);
@@ -331,7 +333,16 @@ export function ClientContentForm({
     setEdits((count) => count + 1);
   };
 
-  const markEdited = () => setEdits((count) => count + 1);
+  const markEdited = () => {
+    reloadWanted.current = true;
+    setEdits((count) => count + 1);
+  };
+  /*
+   * Un cambio que se guarda pero **no recarga** la vista previa: el volumen de la música. Se oye
+   * al momento en el marco (ver `preview-music.ts`), y recargarlo cortaría la canción a media
+   * frase cada vez que se mueve la barra.
+   */
+  const markQuietEdit = () => setEdits((count) => count + 1);
 
   /* Las filas de ejemplo de las listas vacías, solo en pantalla. Ver `list-examples.ts`. */
   const { pending: pendingExamples, dismiss: dismissExample } = useListExamples(steps, blockLists, initialCollections);
@@ -370,13 +381,23 @@ export function ClientContentForm({
 
       saved.current = edits;
       setAutosave('saving');
+      const reload = reloadWanted.current;
+      reloadWanted.current = false;
 
       void action(initialState, new FormData(form))
         .then((result) => {
           setAutosave('idle');
-          if (result.status === 'success') setAutosaved((value) => value + 1);
+          if (result.status !== 'success') {
+            reloadWanted.current ||= reload;
+            return;
+          }
+
+          if (reload) setAutosaved((value) => value + 1);
         })
-        .catch(() => setAutosave('idle'));
+        .catch(() => {
+          setAutosave('idle');
+          reloadWanted.current ||= reload;
+        });
     }, AUTOSAVE_DELAY_MS);
 
     return () => clearTimeout(timer);
@@ -457,6 +478,7 @@ export function ClientContentForm({
     uploadImage,
     uploadMusic,
     onEdit: markEdited,
+    onQuietEdit: markQuietEdit,
     pendingExamples,
     dismissExample,
   };
@@ -579,7 +601,7 @@ export function ClientContentForm({
             ref={formRef}
             action={formAction}
             hidden={view.stage === 'saved'}
-            onInput={() => setEdits((value) => value + 1)}
+            onInput={markEdited}
             /* Con un ejemplo sin quitar en la sección que se guarda, no se guarda. Ver `ContentWizard`. */
             onSubmit={(submitEvent) => {
               const currentStep = view.stage === 2 ? stageTwoSteps[view.index] : undefined;

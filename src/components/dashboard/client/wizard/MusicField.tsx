@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Button, Input, Progress, Slider } from 'antd';
-import { Music2, Trash2 } from 'lucide-react';
+import { Music2, Pause, Play, Trash2 } from 'lucide-react';
+import { readFromPreview, tellPreview } from '@/components/invitation/preview-music';
 import {
   AUDIO_ACCEPT,
   DEFAULT_MUSIC_VOLUME,
@@ -15,8 +16,16 @@ import {
  * La música de fondo: subir el mp3, oírlo y elegir a qué volumen suena.
  *
  * Va en el último paso, con la invitación entera al lado: el volumen no se decide en abstracto
- * sino escuchándola. El reproductor de aquí suena **al volumen elegido**, el mismo que tendrá la
- * invitación, así que mover la barra se oye al momento.
+ * sino escuchándola.
+ *
+ * ## Una sola canción sonando, y sin recargar
+ *
+ * En el editor la vista previa no arranca la música sola (ver `preview-music.ts`). Se escucha con
+ * el botón «Escuchar» de aquí, que la toca desde el propio formulario: tiene que ser así porque
+ * Safari solo deja empezar un audio dentro del toque que lo pide, y un mensaje al marco no lo es.
+ * Si en cambio se pulsa el botón flotante de la vista previa, este se calla; y al revés. Mover el
+ * volumen se oye al momento en los dos sitios y se guarda **sin recargar** la vista previa
+ * (`onQuietEdit`).
  *
  * Los dos valores viajan en campos ocultos (`musicUrl`, `musicVolume`) como el resto del
  * formulario. El volumen vacío es «el de siempre» y no se guarda como número: ver `musicVolume`
@@ -35,28 +44,89 @@ export function MusicField({
   error,
   upload,
   onEdit,
+  onQuietEdit,
 }: {
   readonly initialUrl: string | null;
   readonly initialVolume: number | null;
   readonly error?: string;
   readonly upload: UploadMusic;
   readonly onEdit: () => void;
+  /** Guarda sin recargar la vista previa. Para el volumen. */
+  readonly onQuietEdit: () => void;
 }) {
   const [url, setUrl] = useState(initialUrl ?? '');
   const [volume, setVolume] = useState<number | null>(initialVolume);
   const [progress, setProgress] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [pasting, setPasting] = useState(() => (initialUrl ?? '') !== '' && audioKeyOfUrl(initialUrl ?? '') === null);
+  const [playing, setPlaying] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const heard = volume ?? DEFAULT_MUSIC_VOLUME;
   const uploaded = audioKeyOfUrl(url) !== null;
+  /* El volumen vigente, para el efecto de los mensajes sin volver a suscribirse en cada cambio. */
+  const heardRef = useRef(heard);
+  heardRef.current = heard;
 
-  /* El reproductor suena al volumen de la invitación. */
+  /* La canción del formulario: sin controles a la vista, solo el botón «Escuchar». */
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = heard / 100;
-  }, [heard, url]);
+    if (url === '') return;
+
+    const audio = new Audio(url);
+    audio.loop = true;
+    audio.preload = 'none';
+    audio.volume = heardRef.current / 100;
+    audioRef.current = audio;
+
+    const sync = () => setPlaying(!audio.paused);
+    audio.addEventListener('play', sync);
+    audio.addEventListener('pause', sync);
+
+    return () => {
+      audio.pause();
+      audio.removeEventListener('play', sync);
+      audio.removeEventListener('pause', sync);
+      audio.src = '';
+      audioRef.current = null;
+      setPlaying(false);
+    };
+  }, [url]);
+
+  /* La vista previa: al montarse —también tras cada recarga— recibe el volumen elegido; si empieza
+     a sonar por su cuenta, el formulario se calla. */
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      const message = readFromPreview(event);
+      if (!message) return;
+      if (message.kind === 'ready') tellPreview({ volume: heardRef.current / 100 });
+      if (message.kind === 'state' && message.playing) audioRef.current?.pause();
+    };
+
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
+  function setHeard(next: number | null) {
+    setVolume(next);
+    const level = (next ?? DEFAULT_MUSIC_VOLUME) / 100;
+    if (audioRef.current) audioRef.current.volume = level;
+    tellPreview({ volume: level });
+    onQuietEdit();
+  }
+
+  function listen() {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    tellPreview({ play: false });
+    audio.play().catch(() => setProblem('No se pudo reproducir la canción. Revisa que el enlace sea a un archivo mp3.'));
+  }
 
   function change(next: string) {
     setUrl(next);
@@ -98,12 +168,23 @@ export function MusicField({
 
       <span className="dash-form__label">Música de fondo</span>
 
-      {url !== '' && (
-        // Se oye aquí lo que se oirá en la invitación, al volumen elegido.
-        <audio ref={audioRef} className="music-field__player" src={url} controls preload="metadata" />
-      )}
-
       <div className="image-upload__actions">
+        {url !== '' && (
+          <Button
+            type={playing ? 'default' : 'primary'}
+            icon={
+              playing ? (
+                <Pause size={15} strokeWidth={1.9} aria-hidden="true" />
+              ) : (
+                <Play size={15} strokeWidth={1.9} aria-hidden="true" />
+              )
+            }
+            onClick={listen}
+          >
+            {playing ? 'Pausar' : 'Escuchar'}
+          </Button>
+        )}
+
         <Button
           icon={<Music2 size={15} strokeWidth={1.9} aria-hidden="true" />}
           loading={progress !== null}
@@ -176,27 +257,21 @@ export function MusicField({
               value={heard}
               tooltip={{ formatter: (value) => `${value}%` }}
               aria-label="Volumen de la música"
-              onChange={(value) => {
-                setVolume(value);
-                onEdit();
-              }}
+              onChange={(value) => setHeard(value)}
             />
             {volume !== null && (
               <Button
                 size="small"
                 type="link"
-                onClick={() => {
-                  setVolume(null);
-                  onEdit();
-                }}
+                onClick={() => setHeard(null)}
               >
                 Volver al de siempre
               </Button>
             )}
           </div>
           <p className="dash-form__help">
-            Dale play arriba y muévelo: así sonará en la invitación. Un volumen bajo acompaña sin tapar
-            a quien la está leyendo en voz alta.
+            Dale a «Escuchar» y muévelo: así sonará en la invitación. Un volumen bajo acompaña sin tapar
+            a quien la está leyendo.
           </p>
         </div>
       )}
