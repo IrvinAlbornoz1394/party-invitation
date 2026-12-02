@@ -7,6 +7,7 @@ import {
   type EventBlockRecord,
   type EventContentSource,
 } from '@/domain/invitation/event-content';
+import { HERO_PHOTO_EFFECT_VARIANTS } from '@/domain/invitation/blocks/hero';
 
 /**
  * Los textos que cada sección guarda por su cuenta: el rótulo, el título, la bajada, la nota.
@@ -65,6 +66,28 @@ export interface BlockTextField {
   readonly placeholder?: string;
   /** Si el control es un área de texto. Para frases que ocupan dos renglones o más. */
   readonly multiline?: boolean;
+  /**
+   * `toggle` para un sí/no del bloque (se pinta como casilla y se guarda como booleano). En el
+   * formulario viaja como `'true'` / `'false'`, igual que los demás campos viajan como texto.
+   */
+  readonly kind?: 'text' | 'toggle';
+  /**
+   * Las variantes (`registry_id`) en que el campo tiene sentido. Sin esto, en todas. Es lo que
+   * esconde «Efectos sobre la foto» en las portadas que no ponen nada encima de la foto.
+   */
+  readonly onlyFor?: readonly string[];
+}
+
+/**
+ * Si un campo aplica a una variante (`hero.classic`).
+ *
+ * Lo decide el **editor**, no el servidor: la variante puede cambiar en el selector sin haberse
+ * guardado, y la casilla tiene que aparecer o desaparecer en ese momento. Por eso el servidor
+ * manda todos los campos con su `onlyFor` y acepta el valor venga de la variante que venga —una
+ * variante que no lo usa sencillamente lo ignora al pintar—.
+ */
+export function fieldAppliesTo(field: BlockTextField, registryId: string): boolean {
+  return !field.onlyFor || field.onlyFor.includes(registryId);
 }
 
 type TextFieldTable = {
@@ -104,6 +127,13 @@ const TEXT_FIELDS: TextFieldTable = {
       placeholder: 'Con la bendición de nuestros padres',
       label: 'Primera frase',
       help: 'Va encima de los nombres.',
+    },
+    {
+      name: 'photoEffects',
+      kind: 'toggle',
+      label: 'Usar los efectos del diseño sobre la foto',
+      help: 'El velo o degradado que el diseño pone encima de la foto para que el texto se lea. Quítalo si tu foto ya trae su propio difuminado o fondo; revisa en la vista previa que el texto se siga leyendo.',
+      onlyFor: HERO_PHOTO_EFFECT_VARIANTS,
     },
   ],
   protagonists: [
@@ -310,6 +340,8 @@ const TEXT_FIELDS: TextFieldTable = {
 /** Los textos de una sección, listos para pintar en el formulario. */
 export interface EditableBlockTexts {
   readonly blockKey: ContentBlockKey;
+  /** La variante guardada (`hero.classic`): decide qué campos con `onlyFor` se enseñan. */
+  readonly registryId: string;
   readonly fields: readonly BlockTextField[];
   /** Lo que hay guardado hoy, campo a campo. Cadena vacía cuando no hay nada. */
   readonly values: Readonly<Record<string, string>>;
@@ -342,10 +374,12 @@ export function editableBlockTexts(
     for (const field of fields) {
       const stored = block.config[field.name];
 
-      values[field.name] = typeof stored === 'string' ? stored : '';
+      /* Un sí/no sin guardar vale lo que diga su esquema por defecto, que en todos es «sí». */
+      values[field.name] =
+        field.kind === 'toggle' ? String(stored !== false) : typeof stored === 'string' ? stored : '';
     }
 
-    editable.push({ blockKey: block.blockKey, fields, values });
+    editable.push({ blockKey: block.blockKey, registryId: block.registryId, fields, values });
   }
 
   return editable;
@@ -442,13 +476,19 @@ export function parseBlockTexts(
      */
     const shape = (BLOCK_CONTENT_SCHEMAS[block.blockKey] as z.ZodObject<Record<string, z.ZodType>>)
       .shape;
-    const config: Record<string, string | null> = {};
+    const config: Record<string, string | boolean | null> = {};
     let failed = false;
 
     for (const field of fields) {
       const raw = submitted[field.name];
 
       if (typeof raw !== 'string') continue;
+
+      /* Un sí/no no pasa por el recorte de texto: `'true'` es sí y cualquier otra cosa es no. */
+      if (field.kind === 'toggle') {
+        config[field.name] = raw === 'true';
+        continue;
+      }
 
       const fieldSchema = shape[field.name];
 

@@ -54,11 +54,9 @@ export function HeroScript({ content }: HeroVariantProps) {
       {content.image && (
         <>
           <BlockImage image={content.image} priority className="-z-20" />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 inv-scrim"
-            data-from="bottom-tall"
-          />
+          {content.photoEffects && (
+            <div aria-hidden="true" className="absolute inset-0 -z-10 inv-scrim" data-from="bottom-tall" />
+          )}
         </>
       )}
 

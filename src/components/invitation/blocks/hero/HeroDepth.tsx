@@ -36,7 +36,7 @@ export function HeroDepth({ content }: HeroVariantProps) {
       variant="depth"
       className="inv-on-photo flex min-h-[var(--inv-viewport,100svh)] flex-col bg-inv-ink font-inv-body"
     >
-      <DepthPhoto image={content.image} veil="soft" priority />
+      <DepthPhoto image={content.image} veil={content.photoEffects ? 'soft' : 'none'} priority />
 
       <div className="relative flex flex-1 flex-col items-center justify-center px-6 py-20 text-center">
         <ParallaxFade rate={1.8} className="flex flex-col items-center">

@@ -39,7 +39,9 @@ export function HeroCentered({ content }: HeroVariantProps) {
       {content.image ? (
         <>
           <BlockImage image={content.image} priority className="-z-20" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 inv-scrim" data-from="center" />
+          {content.photoEffects && (
+            <div aria-hidden="true" className="absolute inset-0 -z-10 inv-scrim" data-from="center" />
+          )}
         </>
       ) : (
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-inv-primary" />
