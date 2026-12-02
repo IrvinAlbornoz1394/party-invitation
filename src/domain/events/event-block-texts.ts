@@ -8,6 +8,7 @@ import {
   type EventContentSource,
 } from '@/domain/invitation/event-content';
 import { HERO_PHOTO_EFFECT_VARIANTS } from '@/domain/invitation/blocks/hero';
+import { WELCOME_PHOTO_VEIL_VARIANTS } from '@/domain/invitation/blocks/welcome';
 
 /**
  * Los textos que cada sección guarda por su cuenta: el rótulo, el título, la bajada, la nota.
@@ -128,6 +129,30 @@ const TEXT_FIELDS: TextFieldTable = {
       label: 'Texto del botón',
       placeholder: 'Abrir invitación',
       help: 'Lo que hay que pulsar para entrar.',
+    },
+    {
+      name: 'photoVeilColor',
+      kind: 'color',
+      label: 'Color del velo',
+      emptyLabel: 'El del tema',
+      help: 'La capa que el diseño pone sobre la foto para que el texto se lea. Un velo del tono de la foto se nota menos que uno negro.',
+      onlyFor: WELCOME_PHOTO_VEIL_VARIANTS,
+    },
+    {
+      name: 'photoVeilStrength',
+      kind: 'percent',
+      label: 'Intensidad del velo',
+      help: 'Qué tan sólido es en su punto más denso, donde va el texto. Súbela si el texto no se lee; bájala si tapa la foto.',
+      onlyFor: WELCOME_PHOTO_VEIL_VARIANTS,
+    },
+    {
+      name: 'photoTextColor',
+      kind: 'color',
+      label: 'Color del texto sobre la foto',
+      emptyLabel: 'Automático',
+      help: 'Automático usa el del tema, o blanco o negro según el color del velo. Solo lo ves tú: el cliente no.',
+      onlyFor: WELCOME_PHOTO_VEIL_VARIANTS,
+      platformOnly: true,
     },
   ],
   hero: [

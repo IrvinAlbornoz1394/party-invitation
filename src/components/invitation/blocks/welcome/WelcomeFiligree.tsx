@@ -1,5 +1,6 @@
 import { eventDateParts } from '@/domain/invitation/event-date';
 import { BlockImage } from '../../shared/BlockImage';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { FiligreeCorner } from './welcome-ornaments';
 import { hasText } from '../../shared/has-text';
@@ -30,6 +31,7 @@ export function WelcomeFiligree({ content }: WelcomeVariantProps) {
   return (
     <WelcomeShell
       variant="filigree"
+      style={photoVeilStyle(content)}
       label={`Bienvenida a la invitación de ${content.celebrantName}`}
       className="text-inv-on-primary inv-on-photo"
       contentClassName="items-center justify-center px-8 py-14 text-center sm:px-12"

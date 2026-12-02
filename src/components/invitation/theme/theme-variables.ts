@@ -58,7 +58,7 @@ export function themeCssVariables(theme: InvitationTheme): CSSProperties {
   }
 
   /* El velo del tema con otro nombre, para que la portada pueda ajustar `--inv-color-overlay` a
-     partir de él sin un ciclo (ver `blocks/hero/hero-photo-style.ts`). */
+     partir de él sin un ciclo (ver `shared/photo-veil-style.ts`). */
   if (variables['--inv-color-overlay']) variables['--inv-veil-base'] = variables['--inv-color-overlay'];
 
   /*

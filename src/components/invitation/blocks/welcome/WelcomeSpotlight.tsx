@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { ChevronUp } from 'lucide-react';
 import { BlockImage } from '../../shared/BlockImage';
+import { photoVeilStyle } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { hasText } from '../../shared/has-text';
 
@@ -29,6 +30,7 @@ export function WelcomeSpotlight({ content }: WelcomeVariantProps) {
   return (
     <WelcomeShell
       variant="spotlight"
+      style={photoVeilStyle(content)}
       label={`Bienvenida a la invitación de ${content.celebrantName}`}
       className="text-inv-on-primary inv-on-photo"
       contentClassName="justify-end px-7 pt-16 pb-14 text-center sm:px-10 sm:pb-16"
