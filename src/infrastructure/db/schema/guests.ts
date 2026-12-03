@@ -38,6 +38,11 @@ export const guestGroups = pgTable(
     maxChildren: smallint('max_children').notNull().default(0),
     phone: text('phone'),
     notes: text('notes'),
+    /**
+     * Cuándo se le mandó su enlace. Lo pone el botón «Enviar por WhatsApp» del panel y se puede
+     * marcar a mano. `null`: todavía no. Incremento `2026-12-03_invitacion_enviada`.
+     */
+    invitationSentAt: timestamp('invitation_sent_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [

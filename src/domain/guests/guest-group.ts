@@ -41,10 +41,14 @@ export const guestGroupDraftSchema = z.object({
     .int('Los lugares van en número entero.')
     .min(1, 'Cada invitación aparta al menos un lugar.')
     .max(MAX_GROUP_SEATS, `Como máximo ${MAX_GROUP_SEATS} lugares por invitación.`),
-  /* El WhatsApp de la familia, para mandarle su enlace en un toque. Opcional: hay quien prefiere
-     repartirlos a mano. */
-  phone: optionalText(40)
-    .transform((value) => (value === null ? null : (normalizeWhatsappNumber(value) ?? '')))
+  /* El WhatsApp de la familia. **Obligatorio**: es por donde se le manda su invitación, y una
+     familia sin número es una invitación que nadie va a recibir. */
+  phone: z
+    .string()
+    .trim()
+    .min(1, 'Agrega el WhatsApp de la familia: es por donde le mandas su invitación.')
+    .max(40, WHATSAPP_NUMBER_HINT)
+    .transform((value) => normalizeWhatsappNumber(value) ?? '')
     .refine((value) => value !== '', WHATSAPP_NUMBER_HINT),
   notes: optionalText(500),
 });
@@ -66,8 +70,11 @@ export interface GuestGroup {
   readonly name: string;
   readonly inviteCode: string;
   readonly seats: number;
+  /** `null` solo en familias dadas de alta cuando el número era opcional. */
   readonly phone: string | null;
   readonly notes: string | null;
+  /** Cuándo se le mandó su enlace. `null`: todavía no se le envía. */
+  readonly sentAt: Date | null;
   /** La respuesta vigente: la última. `null` mientras no responda. */
   readonly reply: GuestGroupReply | null;
 }
@@ -81,6 +88,8 @@ export interface GuestList {
   readonly celebrant: string;
   readonly eventSlug: string;
   readonly eventStatus: string;
+  /** El mensaje de WhatsApp elegido para este evento. `null`: el sugerido. */
+  readonly inviteMessage: string | null;
   readonly groups: readonly GuestGroup[];
 }
 
@@ -94,6 +103,8 @@ export interface RsvpSummary {
   readonly pendingFamilies: number;
   /** Los lugares de las familias que no han respondido: lo que todavía puede llegar. */
   readonly pendingSeats: number;
+  /** Las familias a las que todavía no se les manda su invitación. */
+  readonly unsentFamilies: number;
 }
 
 export function summarizeGuestList(groups: readonly GuestGroup[]): RsvpSummary {
@@ -103,9 +114,11 @@ export function summarizeGuestList(groups: readonly GuestGroup[]): RsvpSummary {
   let declinedFamilies = 0;
   let pendingFamilies = 0;
   let pendingSeats = 0;
+  let unsentFamilies = 0;
 
   for (const group of groups) {
     seats += group.seats;
+    if (group.sentAt === null) unsentFamilies += 1;
 
     if (group.reply?.status === 'confirmed') {
       confirmedFamilies += 1;
@@ -126,19 +139,53 @@ export function summarizeGuestList(groups: readonly GuestGroup[]): RsvpSummary {
     declinedFamilies,
     pendingFamilies,
     pendingSeats,
+    unsentFamilies,
   };
 }
 
 /**
  * El mensaje con el que el organizador le manda a una familia su enlace.
  *
- * Nombra a la familia y dice que el enlace es suyo: es lo que hace que respondan desde ese y no
- * desde el general que les reenvió alguien más.
+ * Se puede cambiar por evento (`events.guest_invite_message`); sin cambiar, va el sugerido, que
+ * vive **aquí** y no en la base: mejorarlo llega a todos los eventos que no lo tocaron.
  *
- * Nombra la celebración por quien se celebra y no por el título del evento: ese título es el
- * rótulo interno del panel («Boda Pérez – salón 2») y no está escrito para que lo lea un invitado.
- * La frase es la misma que usan los mensajes de confirmación de la invitación.
+ * Va en primera persona porque lo manda quien celebra, desde su propio WhatsApp. Nombra a la
+ * familia y dice que el enlace es suyo: es lo que hace que respondan desde ese y no desde el
+ * general que les reenvió alguien más.
+ *
+ * Las marcas `{familia}`, `{festejado}` y `{enlace}` se cambian por lo de cada familia al enviar.
+ * Si alguien borra `{enlace}`, el enlace se añade al final: un mensaje sin él no sirve de nada.
  */
-export function guestInviteMessage(groupName: string, celebrant: string, url: string): string {
-  return `¡Hola, ${groupName}! Con mucho cariño les compartimos su invitación a la celebración de ${celebrant}. Este enlace es solo para ustedes; ahí mismo pueden confirmar su asistencia: ${url}`;
+export const DEFAULT_GUEST_INVITE_MESSAGE =
+  '¡Hola, {familia}! Con muchísimo cariño les comparto la invitación a mi celebración. Me haría muy feliz que me acompañaran.\n\nEste enlace es solo para ustedes; ahí mismo pueden confirmar su asistencia:\n{enlace}';
+
+/** El tope del mensaje. Un WhatsApp de invitación que pasa de esto ya nadie lo lee entero. */
+export const MAX_GUEST_INVITE_MESSAGE = 1000;
+
+/** Las marcas que se pueden poner en el mensaje, en el orden en que se ofrecen. */
+export const GUEST_MESSAGE_TOKENS = [
+  { token: '{familia}', label: 'Nombre de la familia' },
+  { token: '{festejado}', label: 'Quién celebra' },
+  { token: '{enlace}', label: 'Su enlace' },
+] as const;
+
+/** Lo que se guarda: vacío o igual al sugerido es `null` (seguir con el sugerido). */
+export const guestInviteMessageSchema = z
+  .string()
+  .max(MAX_GUEST_INVITE_MESSAGE, `El mensaje puede tener hasta ${MAX_GUEST_INVITE_MESSAGE} caracteres.`)
+  .transform((value) => value.replace(/\r\n/g, '\n').trim())
+  .transform((value) => (value.length === 0 || value === DEFAULT_GUEST_INVITE_MESSAGE ? null : value));
+
+/** El mensaje listo para mandar a una familia. `template` `null` es el sugerido. */
+export function guestInviteMessage(
+  template: string | null,
+  values: { readonly family: string; readonly celebrant: string; readonly url: string },
+): string {
+  const text = template ?? DEFAULT_GUEST_INVITE_MESSAGE;
+  const filled = text
+    .replaceAll('{familia}', values.family)
+    .replaceAll('{festejado}', values.celebrant)
+    .replaceAll('{enlace}', values.url);
+
+  return text.includes('{enlace}') ? filled : `${filled}\n\n${values.url}`;
 }

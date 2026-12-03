@@ -2,7 +2,7 @@ import type { ClientActor, TenantScope } from '@/domain/auth/actor';
 import { normalizeAccessCode } from '@/domain/events/access-code';
 import type { EventRepository } from '@/domain/events/event-repository';
 import { normalizeEventSlug } from '@/domain/events/event-slug';
-import { guestGroupDraftSchema, type GuestList } from '@/domain/guests/guest-group';
+import { guestGroupDraftSchema, guestInviteMessageSchema, type GuestList } from '@/domain/guests/guest-group';
 import type { GuestRepository } from '@/domain/guests/guest-repository';
 import { rsvpReplySchema, type SubmitRsvpResult } from '@/domain/guests/rsvp-reply';
 
@@ -134,6 +134,42 @@ export class DeleteGuestGroup {
     if (!(await planIncludes(this.events, actor, eventId, GUESTS_FEATURE))) return false;
 
     return this.guests.deleteGroup(actor, eventId, groupId);
+  }
+}
+
+/** Marcar que a una familia ya se le envió su invitación, o quitar la marca. */
+export class MarkInvitationSent {
+  constructor(
+    private readonly guests: GuestRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  async execute(actor: ClientActor, eventId: string, groupId: string, sent: boolean): Promise<boolean> {
+    if (!(await planIncludes(this.events, actor, eventId, GUESTS_FEATURE))) return false;
+
+    return this.guests.markSent(actor, eventId, groupId, sent);
+  }
+}
+
+/** Guardar el mensaje de WhatsApp con el que se mandan las invitaciones del evento. */
+export class SaveGuestInviteMessage {
+  constructor(
+    private readonly guests: GuestRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  async execute(actor: ClientActor, eventId: string, message: string): Promise<SaveGuestGroupResult> {
+    if (!(await planIncludes(this.events, actor, eventId, GUESTS_FEATURE))) return { outcome: 'not-found' };
+
+    const parsed = guestInviteMessageSchema.safeParse(message);
+
+    if (!parsed.success) {
+      return { outcome: 'invalid', reason: parsed.error.issues.at(0)?.message ?? 'Revisa el mensaje.' };
+    }
+
+    return (await this.guests.saveInviteMessage(actor, eventId, parsed.data))
+      ? { outcome: 'saved' }
+      : { outcome: 'not-found' };
   }
 }
 

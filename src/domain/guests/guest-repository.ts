@@ -23,6 +23,12 @@ export interface GuestRepository {
     draft: GuestGroupDraft,
   ): Promise<boolean>;
 
+  /** Marca (o desmarca) que a la familia ya se le envió su invitación. */
+  markSent(scope: TenantScope, eventId: string, groupId: string, sent: boolean): Promise<boolean>;
+
+  /** Guarda el mensaje de WhatsApp del evento. `null` vuelve al sugerido. */
+  saveInviteMessage(scope: TenantScope, eventId: string, message: string | null): Promise<boolean>;
+
   /** Borra la familia y, en cascada, sus respuestas. */
   deleteGroup(scope: TenantScope, eventId: string, groupId: string): Promise<boolean>;
 
