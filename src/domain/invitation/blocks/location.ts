@@ -69,6 +69,13 @@ export const locationVenueSchema = z.object({
 
 export type LocationVenue = z.output<typeof locationVenueSchema>;
 
+/**
+ * Las variantes que **no** pintan la foto de la sede: el arco y el trayecto, que son puro texto y
+ * trazo. En las demás la foto va de fondo o junto a los datos. El editor esconde el campo de la
+ * foto con estas, igual que esconde los ajustes de la portada que una variante no usa.
+ */
+export const LOCATION_VARIANTS_WITHOUT_PHOTO: readonly string[] = ['location.arch', 'location.dual-journey'];
+
 export const locationContentSchema = z.object({
   /** El rótulo pequeño de arriba: «Dónde nos vemos». */
   eyebrow: line(60).nullable().default(null),

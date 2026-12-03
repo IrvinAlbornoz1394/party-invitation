@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { requireDesignAsset } from '@/lib/design-assets';
 import { BlockImage } from '../../shared/BlockImage';
+import { photoWash } from '../../shared/photo-veil-style';
 import { DesignAsset } from '../../shared/DesignAsset';
 import { LeafSprig } from '../../shared/paper-ornaments';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
@@ -44,9 +45,20 @@ export function WelcomeBotanical({ content }: WelcomeVariantProps) {
             <BlockImage
               image={content.image}
               priority
-              className="-z-20 scale-105 opacity-20 blur-[4px]"
+              className="-z-20 scale-105 blur-[4px]"
             />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-inv-surface/60" />
+            {/* El papel encima de la foto. El color del tema es el que salía de la foto al 20%
+                sobre el fondo y la superficie al 60% encima: casi todo superficie. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10"
+              style={{
+                background: photoWash(content, {
+                  color: 'color-mix(in srgb, var(--inv-color-surface) 65%, var(--inv-color-background))',
+                  strength: 92,
+                }),
+              }}
+            />
           </>
         ) : null
       }

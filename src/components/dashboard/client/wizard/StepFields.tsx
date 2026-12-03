@@ -11,7 +11,8 @@ import type { DetailItem } from '@/domain/invitation/blocks/details';
 import type { DresscodeSwatch } from '@/domain/invitation/blocks/dresscode';
 import type { GiftRegistry } from '@/domain/invitation/blocks/gifts';
 import type { Protagonist } from '@/domain/invitation/blocks/protagonists';
-import { fieldAppliesTo, type EditableBlockTexts } from '@/domain/events/event-block-texts';
+import { LOCATION_VARIANTS_WITHOUT_PHOTO } from '@/domain/invitation/blocks/location';
+import { fieldAppliesTo, fieldFor, type EditableBlockTexts } from '@/domain/events/event-block-texts';
 import type { EventContentDraft } from '@/domain/events/event-content-draft';
 import { BlockTextFields } from '../BlockTextFields';
 import { CollectionEditor } from '../CollectionEditor';
@@ -223,7 +224,7 @@ export function StepFields({
     ...found,
     fields: found.fields
       .filter((field) => shown(field.name) && fieldAppliesTo(field, registryId ?? found.registryId))
-      .map((field) => ({ ...field, ...textOverrides?.[field.name] })),
+      .map((field) => ({ ...fieldFor(field, registryId ?? found.registryId), ...textOverrides?.[field.name] })),
   };
 
   /*
@@ -604,6 +605,9 @@ export function StepFields({
   /** La lista ordenada de este paso, si tiene una. Las tres son las de siempre. */
   function renderCollection(): ReactNode {
     if (step.collection === 'venues') {
+      /* Sin variante conocida se ofrece: la mayoría de los diseños de sedes la pintan. */
+      const venuePhoto = !registryId || !LOCATION_VARIANTS_WITHOUT_PHOTO.includes(registryId);
+
       return (
         <CollectionEditor<VenueRow>
           title="Sedes"
@@ -699,6 +703,17 @@ export function StepFields({
                 value={row.detail ?? ''}
                 onChange={(detail) => update({ detail })}
               />
+
+              {venuePhoto && (
+                <ImageUpload
+                  label="Foto del lugar (opcional)"
+                  help="El diseño la usa de fondo o junto a los datos de la sede. Sin foto, se adapta."
+                  error={errors[`venues.${index}.imageUrl`]}
+                  value={row.imageUrl ?? ''}
+                  upload={uploadImage}
+                  onChange={(imageUrl) => update({ imageUrl: imageUrl || null })}
+                />
+              )}
             </>
           )}
         />

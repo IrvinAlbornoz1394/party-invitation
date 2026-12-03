@@ -1,4 +1,5 @@
 import { BlockImage } from '../../shared/BlockImage';
+import { photoWash } from '../../shared/photo-veil-style';
 import { FilmOverlay, Intertitle, Leader, MARQUEE_FONT } from '../../shared/film-parts';
 import { hasText } from '../../shared/has-text';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
@@ -38,8 +39,13 @@ export function WelcomeReel({ content }: WelcomeVariantProps) {
       backdrop={
         <div className="inv-reel-stage absolute inset-0 -z-10">
           {content.image && (
-            <div aria-hidden="true" className="absolute inset-0 opacity-30">
+            <div aria-hidden="true" className="absolute inset-0">
               <BlockImage image={content.image} priority />
+              {/* La sala a oscuras encima de la foto. */}
+              <div
+                className="absolute inset-0"
+                style={{ background: photoWash(content, { color: 'var(--inv-color-ink)', strength: 70 }) }}
+              />
             </div>
           )}
           <FilmOverlay />
