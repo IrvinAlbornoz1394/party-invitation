@@ -238,3 +238,14 @@
     display: flex;
   }
 }
+
+/* ── El mismo QR, en el diálogo del admin (`PhotoQrDialog.tsx`) ─────────── */
+.admin-photo-qr__loading {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+}
+.admin-photo-qr__renew {
+  margin-top: 6px;
+  padding-inline: 0;
+}

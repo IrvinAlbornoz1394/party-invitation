@@ -1,4 +1,5 @@
-import type { ClientActor, TenantScope } from '@/domain/auth/actor';
+import { canAdministerPlatform, type ClientActor, type TenantScope } from '@/domain/auth/actor';
+import type { PlatformCredentials } from '@/domain/auth/platform-credentials';
 import type { EventRepository } from '@/domain/events/event-repository';
 import { normalizeEventSlug } from '@/domain/events/event-slug';
 import type { ImageStorage, StoredImage } from '@/domain/media/image-storage';
@@ -167,6 +168,76 @@ export class SetGuestPhotoCode {
     const code = action === 'generate' ? generatePhotoCode() : null;
 
     return (await this.photos.setPhotoCode(actor, eventId, code)) ? code : false;
+  }
+}
+
+export type PlatformPhotoQrResult =
+  | {
+      readonly outcome: 'ok';
+      readonly slug: string;
+      readonly code: string;
+      readonly title: string;
+      readonly celebrantName: string;
+      readonly closesOn: string | null;
+      readonly uploadsClosed: boolean;
+    }
+  /** La invitación no está publicada: el QR no tendría a dónde llevar todavía. */
+  | { readonly outcome: 'not-published' }
+  /** El plan del evento no trae fotos de invitados. */
+  | { readonly outcome: 'no-plan' }
+  | { readonly outcome: 'not-found' };
+
+/**
+ * El QR de las mesas, desde el panel de plataforma: el mismo código que genera el anfitrión, para
+ * cuando el equipo prepara las tarjetas por él. `ensure` devuelve el vigente o crea el primero;
+ * `renew` lo cambia y el impreso deja de servir.
+ *
+ * Solo con la invitación publicada: es cuando el evento ya está cerrado y tiene sentido imprimir.
+ * `includedFeaturesAsPlatform` es también la autorización —sesión de plataforma y cliente vivo—:
+ * sin ella devuelve una lista vacía y aquí se responde como si no existiera.
+ */
+export class ManageGuestPhotoQrForPlatform {
+  constructor(
+    private readonly photos: GuestPhotoRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  async execute(
+    credentials: PlatformCredentials,
+    clientId: string,
+    eventId: string,
+    mode: 'ensure' | 'renew',
+  ): Promise<PlatformPhotoQrResult> {
+    if (!canAdministerPlatform(credentials.actor) || !isUuid(eventId)) return { outcome: 'not-found' };
+
+    const features = await this.events.includedFeaturesAsPlatform(credentials, clientId, eventId);
+
+    if (!features.includes(ALBUM_FEATURE)) return { outcome: 'no-plan' };
+
+    const scope: TenantScope = { clientId, eventId: null };
+    const album = await this.photos.loadAlbum(scope, eventId);
+
+    if (album === null) return { outcome: 'not-found' };
+    if (!album.published) return { outcome: 'not-published' };
+
+    let code = album.photoCode;
+
+    if (code === null || mode === 'renew') {
+      const next = generatePhotoCode();
+
+      if (!(await this.photos.setPhotoCode(scope, eventId, next))) return { outcome: 'not-found' };
+      code = next;
+    }
+
+    return {
+      outcome: 'ok',
+      slug: album.slug,
+      code,
+      title: album.title,
+      celebrantName: album.celebrantName,
+      closesOn: album.closesOn,
+      uploadsClosed: album.uploadsClosed,
+    };
   }
 }
 
