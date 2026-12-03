@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { AlbumShow } from '@/components/photos/album/AlbumShow';
+import { AlbumLocked, AlbumShow } from '@/components/photos/album/AlbumShow';
 import { GuestPhotoClosed } from '@/components/photos/GuestPhotoUploader';
 import { ThemeScope } from '@/components/invitation/theme/ThemeScope';
 import { resolveInvitationTheme } from '@/domain/invitation/palettes';
@@ -21,9 +21,11 @@ interface PageProps {
  * El álbum compartido: todas las fotos que subieron los invitados, presentadas como un video
  * —las fotos entran volando o desenrollándose y se acomodan en un collage, escena tras escena—.
  *
- * Solo abre con el código del álbum, que el anfitrión genera cuando decide compartirlo (ver el
- * incremento `2026-12-05_album_compartido`). Un código equivocado acaba en la portada, como en la
- * invitación; uno bueno pero apagado o vencido se explica.
+ * Solo abre con el código del álbum, que se crea solo (ver el incremento
+ * `2026-12-05_album_compartido`), y solo muestra las fotos que el anfitrión publicó. Antes de su
+ * fecha —dos días después del evento— enseña la portada cerrada con el día en que se abre. Un
+ * código equivocado acaba en la portada del sitio, como en la invitación; uno bueno pero cerrado
+ * por el anfitrión se explica.
  */
 export default async function GuestAlbumPage({ params }: PageProps) {
   const { slug, code } = await params;
@@ -39,9 +41,24 @@ export default async function GuestAlbumPage({ params }: PageProps) {
   if (result.outcome === 'closed') {
     return (
       <GuestPhotoClosed
-        title="Este álbum ya no está disponible"
-        text="Los anfitriones dejaron de compartirlo, o la invitación ya cumplió su vigencia."
+        title="Este álbum no está disponible"
+        text="Los anfitriones lo cerraron por ahora, o la invitación ya cumplió su vigencia."
       />
+    );
+  }
+
+  if (result.outcome === 'locked') {
+    const { gallery } = result;
+
+    return (
+      <ThemeScope theme={resolveInvitationTheme(gallery.themeTokens, gallery.paletteKey, gallery.customColors)}>
+        <AlbumLocked
+          celebrantName={gallery.celebrantName}
+          subtitle={gallery.eventTypeLabel ?? gallery.title}
+          opensOn={result.opensOn}
+          daysLeft={result.daysLeft}
+        />
+      </ThemeScope>
     );
   }
 

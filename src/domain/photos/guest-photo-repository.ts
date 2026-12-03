@@ -1,5 +1,6 @@
 import type { TenantScope } from '@/domain/auth/actor';
 import type {
+  GalleryOpenMode,
   GuestGalleryResult,
   GuestPhotoAlbum,
   GuestPhotoPageResult,
@@ -36,6 +37,9 @@ export interface GuestPhotoRepository {
     photoId: string,
   ): Promise<{ readonly full: string; readonly thumb: string } | null>;
   setGalleryCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
+  setGalleryMode(scope: TenantScope, eventId: string, mode: GalleryOpenMode): Promise<boolean>;
+  /** Publica o regresa a revisión. Devuelve cuántas cambiaron. */
+  setPhotosPublished(scope: TenantScope, eventId: string, photoIds: readonly string[], published: boolean): Promise<number>;
 
   loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null>;
   setPhotoCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
@@ -44,10 +48,10 @@ export interface GuestPhotoRepository {
     eventId: string,
     photoId: string,
   ): Promise<{ readonly full: string; readonly thumb: string } | null>;
-  /** Borra el registro y devuelve las claves para quitar los archivos. */
-  deletePhoto(
+  /** Borra los registros y devuelve las claves para quitar los archivos. */
+  deletePhotos(
     scope: TenantScope,
     eventId: string,
-    photoId: string,
-  ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+    photoIds: readonly string[],
+  ): Promise<readonly { readonly full: string; readonly thumb: string }[]>;
 }

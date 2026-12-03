@@ -164,6 +164,8 @@ export const events = pgTable(
      * `2026-12-05_album_compartido`.
      */
     galleryCode: text('gallery_code'),
+    /** `null`: el álbum se abre solo por fecha; `true`/`false`: abierto o cerrado por el anfitrión. */
+    galleryOpen: boolean('gallery_open'),
 
     heroImageUrl: text('hero_image_url'),
     storyImageUrl: text('story_image_url'),

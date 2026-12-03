@@ -10,6 +10,7 @@ import {
   isGuestPhotoKey,
   normalizePhotoCode,
   uploaderNameSchema,
+  type GalleryOpenMode,
   type GuestGalleryResult,
   type GuestPhotoAlbum,
   type GuestPhotoPageResult,
@@ -136,7 +137,17 @@ export class LoadGuestPhotoAlbum {
   async execute(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null> {
     if (!(await planIncludes(this.events, scope, eventId))) return null;
 
-    return this.photos.loadAlbum(scope, eventId);
+    const album = await this.photos.loadAlbum(scope, eventId);
+
+    /* El enlace del álbum existe desde el principio: el anfitrión lo puede compartir cuando quiera
+       y, hasta la fecha, muestra el álbum cerrado con el día en que se abre. */
+    if (album !== null && album.galleryCode === null) {
+      const code = generatePhotoCode();
+
+      if (await this.photos.setGalleryCode(scope, eventId, code)) return { ...album, galleryCode: code };
+    }
+
+    return album;
   }
 }
 
@@ -184,24 +195,74 @@ export class ReadGuestPhoto {
   }
 }
 
-export class DeleteGuestPhoto {
+/** Cuántas fotos se pueden tocar de una vez: el álbum entero cabe con holgura. */
+const MAX_BATCH = 2000;
+
+function cleanIds(photoIds: readonly string[]): string[] | null {
+  if (photoIds.length === 0 || photoIds.length > MAX_BATCH) return null;
+  if (!photoIds.every((id) => isUuid(id))) return null;
+
+  return [...new Set(photoIds)];
+}
+
+export class DeleteGuestPhotos {
   constructor(
     private readonly photos: GuestPhotoRepository,
     private readonly events: EventRepository,
     private readonly storage: ImageStorage,
   ) {}
 
-  async execute(actor: ClientActor, eventId: string, photoId: string): Promise<boolean> {
-    if (!isUuid(photoId)) return false;
+  /** Quita las fotos, publicadas o no. Devuelve cuántas se quitaron, o `false` si no se pudo. */
+  async execute(actor: ClientActor, eventId: string, photoIds: readonly string[]): Promise<number | false> {
+    const ids = cleanIds(photoIds);
+
+    if (ids === null) return false;
     if (!(await planIncludes(this.events, actor, eventId))) return false;
 
-    const keys = await this.photos.deletePhoto(actor, eventId, photoId);
+    const keys = await this.photos.deletePhotos(actor, eventId, ids);
 
-    if (keys === null) return false;
+    await Promise.all(
+      keys.flatMap((key) => [this.storage.remove?.(key.full), this.storage.remove?.(key.thumb)]),
+    );
 
-    await Promise.all([this.storage.remove?.(keys.full), this.storage.remove?.(keys.thumb)]);
+    return keys.length;
+  }
+}
 
-    return true;
+export class PublishGuestPhotos {
+  constructor(
+    private readonly photos: GuestPhotoRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  /** Pasa las fotos al álbum (`true`) o las regresa a revisión (`false`). */
+  async execute(
+    actor: ClientActor,
+    eventId: string,
+    photoIds: readonly string[],
+    published: boolean,
+  ): Promise<number | false> {
+    const ids = cleanIds(photoIds);
+
+    if (ids === null) return false;
+    if (!(await planIncludes(this.events, actor, eventId))) return false;
+
+    return this.photos.setPhotosPublished(actor, eventId, ids, published);
+  }
+}
+
+export class SetGuestGalleryMode {
+  constructor(
+    private readonly photos: GuestPhotoRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  /** `auto` se abre solo en su fecha; `open` ya; `closed` no se ve aunque llegue la fecha. */
+  async execute(actor: ClientActor, eventId: string, mode: GalleryOpenMode): Promise<boolean> {
+    if (mode !== 'auto' && mode !== 'open' && mode !== 'closed') return false;
+    if (!(await planIncludes(this.events, actor, eventId))) return false;
+
+    return this.photos.setGalleryMode(actor, eventId, mode);
   }
 }
 
@@ -254,11 +315,11 @@ export class SetGuestGalleryCode {
     private readonly events: EventRepository,
   ) {}
 
-  /** `share` crea (o cambia) el enlace del álbum; `stop` deja de compartirlo. */
-  async execute(actor: ClientActor, eventId: string, action: 'share' | 'stop'): Promise<string | null | false> {
+  /** Cambia el enlace del álbum: el anterior deja de abrir. */
+  async execute(actor: ClientActor, eventId: string): Promise<string | false> {
     if (!(await planIncludes(this.events, actor, eventId))) return false;
 
-    const code = action === 'share' ? generatePhotoCode() : null;
+    const code = generatePhotoCode();
 
     return (await this.photos.setGalleryCode(actor, eventId, code)) ? code : false;
   }

@@ -247,7 +247,7 @@ export function GuestPhotoUploader({
                 ? 'Este álbum ya no recibe más fotos.'
                 : remaining === 0
                   ? `Ya subiste tus ${perDevice} fotos desde este teléfono. ¡Gracias por compartirlas!`
-                  : `Elige hasta ${remaining} ${remaining === 1 ? 'foto' : 'fotos'} de la celebración, revísalas y súbelas. Les llegan a los anfitriones, que podrán compartirlas en el álbum del evento.`}
+                  : `Elige hasta ${remaining} ${remaining === 1 ? 'foto' : 'fotos'} de la celebración, revísalas y súbelas. Les llegan a los anfitriones, que las revisan y las publican en el álbum del evento.`}
             </p>
 
             {!closed && remaining > 0 && (

@@ -33,6 +33,13 @@ export const MAX_PHOTOS_PER_IP_HOUR = 150;
  */
 export const PHOTO_UPLOAD_DAYS_AFTER = 7;
 
+/**
+ * Cuántos días después del día del evento se abre solo el álbum compartido, a las 00:00 en la hora
+ * del evento. Dos: la fiesta del 15 termina de madrugada el 16, el 16 entero queda para subir las
+ * que faltaron, y el 17 se abre. El anfitrión puede abrirlo antes o cerrarlo desde su panel.
+ */
+export const GALLERY_OPENS_DAYS_AFTER = 2;
+
 /** Lo más que puede pesar una foto ya achicada en el teléfono. Una sin achicar no pasa. */
 export const MAX_GUEST_PHOTO_BYTES = 4 * 1024 * 1024;
 export const MAX_GUEST_THUMB_BYTES = 400 * 1024;
@@ -115,7 +122,12 @@ export interface GuestPhoto {
   readonly uploaderName: string | null;
   readonly createdAt: Date;
   readonly byteSize: number;
+  /** `null`: por revisar. Solo las publicadas salen en el álbum compartido. */
+  readonly publishedAt: Date | null;
 }
+
+/** Cómo se decide si el álbum compartido se ve: por fecha, o como lo dejó el anfitrión. */
+export type GalleryOpenMode = 'auto' | 'open' | 'closed';
 
 /** El estado del QR y el álbum de un evento, para el panel. */
 export interface GuestPhotoAlbum {
@@ -125,8 +137,13 @@ export interface GuestPhotoAlbum {
   readonly celebrantName: string;
   /** `null`: el QR está apagado (o nunca se generó). */
   readonly photoCode: string | null;
-  /** `null`: el álbum no se comparte. */
+  /** El código del álbum compartido. Se crea solo la primera vez que se abre el panel. */
   readonly galleryCode: string | null;
+  readonly galleryMode: GalleryOpenMode;
+  /** El día en que se abre solo (AAAA-MM-DD, hora del evento), o `null` sin fecha. */
+  readonly galleryOpensOn: string | null;
+  /** Si hoy se ve, contando el modo y la fecha. */
+  readonly galleryIsOpen: boolean;
   readonly published: boolean;
   /** El último día en que el QR recibe fotos (AAAA-MM-DD, hora del evento), o `null` sin fecha. */
   readonly closesOn: string | null;
@@ -190,6 +207,14 @@ export interface GuestGallery {
 
 export type GuestGalleryResult =
   | { readonly outcome: 'open'; readonly gallery: GuestGallery }
+  /** Todavía no se abre: se enseña la portada con la fecha. `photos` va vacío. */
+  | {
+      readonly outcome: 'locked';
+      readonly gallery: GuestGallery;
+      readonly opensOn: string | null;
+      /** Cuántos días faltan, en la hora del evento. */
+      readonly daysLeft: number | null;
+    }
   | { readonly outcome: 'closed' }
   | { readonly outcome: 'rate-limited' }
   | { readonly outcome: 'denied' };

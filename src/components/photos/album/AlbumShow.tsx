@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Download,
   LayoutGrid,
+  Lock,
   Maximize,
   Minimize,
   Pause,
@@ -588,6 +589,59 @@ function Atmosphere() {
         <span className="album__leak album__leak--warm" />
       </div>
     </>
+  );
+}
+
+/**
+ * El álbum antes de su fecha: la misma portada, sin fotos, con el día en que se abre. Quien recibe
+ * el enlace antes de tiempo sabe que es aquí y cuándo volver.
+ */
+export function AlbumLocked({
+  celebrantName,
+  subtitle,
+  opensOn,
+  daysLeft,
+}: {
+  readonly celebrantName: string;
+  readonly subtitle: string;
+  /** «AAAA-MM-DD» en la hora del evento, o `null` si el evento aún no tiene fecha. */
+  readonly opensOn: string | null;
+  readonly daysLeft: number | null;
+}) {
+  const day = opensOn
+    ? new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+        .format(new Date(`${opensOn}T12:00:00Z`))
+        .replace(',', '')
+    : null;
+  const left =
+    daysLeft === null || daysLeft <= 0 ? null : daysLeft === 1 ? 'Mañana' : `Faltan ${daysLeft} días`;
+
+  return (
+    <div className="album">
+      <Atmosphere />
+      <div className="album__vignette" />
+      <div className="album__intro">
+        <div className="album-locked__frames" aria-hidden="true">
+          <span className="album-locked__frame" />
+          <span className="album-locked__frame" />
+          <span className="album-locked__frame" />
+        </div>
+        <div className="album__intro-veil" />
+        <div className="album__intro-content">
+          <p className="album__eyebrow">Álbum de la celebración</p>
+          <h1 className="album__name">{celebrantName}</h1>
+          <p className="album__subtitle">{subtitle}</p>
+          <p className="album-locked__badge">
+            <Lock size={16} aria-hidden="true" />
+            {day ? `Se abre el ${day}` : 'Se abre muy pronto'}
+          </p>
+          {left && <p className="album__count">{left}</p>}
+          <p className="album-locked__note">
+            Los anfitriones están reuniendo las fotos de los invitados. Guarda este enlace: aquí las verás.
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
