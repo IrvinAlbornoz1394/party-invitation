@@ -62,7 +62,17 @@ export type EventFieldKey = keyof EventContentDraft;
  * enumerar los rótulos de las doce secciones.
  */
 export type StepField =
-  | { readonly from: 'event'; readonly key: EventFieldKey }
+  | {
+      readonly from: 'event';
+      readonly key: EventFieldKey;
+      /**
+       * Una **copia** de un campo que se pide en otro paso: enseña y edita el mismo valor, pero no
+       * se envía con el formulario (no lleva `name`). Es para la fecha y la hora en el paso
+       * «Fecha»: se capturan en la portada, y en la sección que las enseña también hay que poder
+       * corregirlas. Dos inputs con el mismo `name` harían que el servidor leyera solo el primero.
+       */
+      readonly mirror?: true;
+    }
   /** La clave del texto dentro de `event_blocks.config`. Ver `event-block-texts.ts`. */
   | { readonly from: 'block'; readonly key: string };
 
@@ -118,6 +128,7 @@ export interface ContentStep {
  */
 const event = (key: EventFieldKey): StepField => ({ from: 'event', key });
 const text = (key: string): StepField => ({ from: 'block', key });
+const mirror = (key: EventFieldKey): StepField => ({ from: 'event', key, mirror: true });
 
 const STEP_FIELDS: Readonly<Partial<Record<ContentBlockKey, readonly StepField[]>>> = {
   /*
@@ -140,6 +151,9 @@ const STEP_FIELDS: Readonly<Partial<Record<ContentBlockKey, readonly StepField[]
     event('city'),
     event('heroImageUrl'),
   ],
+  /* La fecha y la hora otra vez, como copia de las de la portada: es la sección que las enseña, y
+     ahí es donde se nota si hay que corregirlas. Ver `StepField.mirror`. */
+  calendar: [mirror('date'), mirror('time')],
   /*
    * Los rótulos, la fotografía y **al final el texto**. El orden lo pide el propio campo: es el
    * único del formulario que se escribe en varias frases, y puesto arriba empuja todo lo demás
@@ -220,10 +234,15 @@ export function contentSteps(
     ? null
     : (ordered.find((block) => block.blockKey === 'footer') ?? ordered.at(-1))?.blockKey;
 
+  /* Sin portada no hay original del que copiar: la copia pasa a ser el campo de verdad. */
+  const hasHero = ordered.some((block) => block.blockKey === 'hero');
+
   const sections = ordered
     .map((block) => {
       const blockKey = block.blockKey as ContentBlockKey;
-      const fields = STEP_FIELDS[blockKey] ?? [];
+      const fields = (STEP_FIELDS[blockKey] ?? []).map((field) =>
+        field.from === 'event' && field.mirror && !hasHero ? { from: field.from, key: field.key } : field,
+      );
 
       return {
         blockKey,

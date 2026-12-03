@@ -43,7 +43,9 @@ export function HiddenOriginalFields({
   readonly askedElsewhere?: readonly EventFieldKey[];
 }) {
   const eventKeys = (step: ContentStep) =>
-    step.fields.filter((field) => field.from === 'event').map((field) => field.key as EventFieldKey);
+    step.fields
+      .filter((field) => field.from === 'event' && !field.mirror)
+      .map((field) => field.key as EventFieldKey);
   const visible = new Set([
     ...askedElsewhere,
     ...steps.filter((step) => !isStepHidden(step, hidden)).flatMap(eventKeys),

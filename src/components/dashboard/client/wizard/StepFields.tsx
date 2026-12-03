@@ -157,6 +157,7 @@ export function StepFields({
   uploadImage,
   uploadMusic,
   onEdit,
+  dateTime,
   onQuietEdit,
   textFields = 'all',
   textOverrides,
@@ -189,6 +190,14 @@ export function StepFields({
   readonly uploadMusic?: UploadMusic;
   /** Avisa al guardado automático de un cambio que no viene de teclear. */
   readonly onEdit: () => void;
+  /**
+   * La fecha y la hora como estado del asistente, para que la portada y el paso «Fecha» enseñen
+   * y editen el mismo valor (ver `StepField.mirror`). Sin esto, las copias no se pintan.
+   */
+  readonly dateTime?: {
+    readonly values: Readonly<Record<'date' | 'time', string>>;
+    readonly onChange: (field: 'date' | 'time', value: string) => void;
+  };
   /** Como `onEdit`, pero sin recargar la vista previa: el volumen de la música. */
   readonly onQuietEdit?: () => void;
   /**
@@ -256,9 +265,15 @@ export function StepFields({
        nada que recomponer, y los dos campos solo invitan a llenarlos mal. */
     const asked = step.fields.filter(
       (field) =>
-        field.from === 'block' ||
-        singleCelebrant ||
-        (field.key !== 'celebrantLastName' && field.key !== 'celebrantFullName'),
+        /* Una copia solo se pinta si el asistente comparte el valor; si no, no habría con qué
+           sincronizarla y lo escrito en ella se perdería. */
+        (field.from === 'block' || !field.mirror || dateTime !== undefined) &&
+        (field.from === 'block' ||
+          singleCelebrant ||
+          (field.key !== 'celebrantLastName' && field.key !== 'celebrantFullName')),
+    );
+    const mirrored = new Set(
+      asked.flatMap((field) => (field.from === 'event' && field.mirror ? [field.key] : [])),
     );
     const eventKeys = asked
       .filter((field) => field.from === 'event')
@@ -285,14 +300,14 @@ export function StepFields({
 
         return (
           <div className="content-editor__row" key={pair.join('-')}>
-            {pair.map((candidate) => renderField(candidate))}
+            {pair.map((candidate) => renderField(candidate, mirrored.has(candidate)))}
           </div>
         );
       }
 
       painted.add(key);
 
-      return renderField(key);
+      return renderField(key, mirrored.has(key));
     });
   }
 
@@ -313,7 +328,7 @@ export function StepFields({
     );
   }
 
-  function renderField(field: EventFieldKey): ReactNode {
+  function renderField(field: EventFieldKey, mirror = false): ReactNode {
     const ui = FIELD_UI[field];
 
     /* La canción y su volumen van juntos en un solo control: el volumen se ajusta oyéndola. */
@@ -339,17 +354,30 @@ export function StepFields({
       return (
         <NativeField
           key={field}
-          id={`content-${field}`}
+          id={`content-${field}${mirror ? '-copia' : ''}`}
           label={labels[field] ?? ui.label}
           help={help}
           error={errors[field]}
         >
-          <input
-            className="dash-native-input"
-            type={ui.native}
-            name={field}
-            defaultValue={draft[field] ?? ''}
-          />
+          {dateTime && (field === 'date' || field === 'time') ? (
+            /* Controlado por el asistente: la copia del paso «Fecha» y el original de la portada
+               son el mismo valor. Solo el original lleva `name` y viaja en el formulario; la copia
+               avisa con `onEdit` porque su `input` no tiene nada que enviar, pero sí que guardar. */
+            <input
+              className="dash-native-input"
+              type={ui.native}
+              name={mirror ? undefined : field}
+              value={dateTime.values[field]}
+              onChange={(event) => dateTime.onChange(field, event.target.value)}
+            />
+          ) : (
+            <input
+              className="dash-native-input"
+              type={ui.native}
+              name={field}
+              defaultValue={draft[field] ?? ''}
+            />
+          )}
         </NativeField>
       );
     }
