@@ -24,8 +24,29 @@ import type { Crumb, Navigation } from './nav-model';
  * con `canManageUsers()` y el dominio otra vez debajo. Un menú es una sugerencia de navegación;
  * que una opción no aparezca no impide teclear su URL.
  */
-export function buildClientNavigation(eventCount: number, role: UserRole): Navigation {
+export function buildClientNavigation(
+  eventCount: number,
+  role: UserRole,
+  /** El evento, si el cliente tiene **uno solo**: entonces no hay resumen ni lista que enseñar. */
+  onlyEventId: string | null = null,
+): Navigation {
   const canManageUsers = role === 'owner';
+
+  /*
+   * Con un solo evento, el panel del cliente no existe: `/panel` entra directo al evento y
+   * «Resumen» y «Eventos» redirigen ahí. Desde Ajustes o Equipo, la vuelta es «Mi evento».
+   */
+  if (onlyEventId !== null) {
+    return [
+      {
+        items: [
+          { href: `/panel/eventos/${onlyEventId}`, label: 'Mi evento', icon: CalendarDays },
+          ...(canManageUsers ? [{ href: '/panel/equipo', label: 'Equipo', icon: Users }] : []),
+        ],
+      },
+      { label: 'Cuenta', items: [{ href: '/panel/ajustes', label: 'Ajustes', icon: Settings }] },
+    ];
+  }
 
   return [
     {

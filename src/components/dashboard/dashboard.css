@@ -585,6 +585,34 @@
   gap: var(--dash-gap);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
 }
+/* Cifras de un resumen: en el teléfono se compactan en tres columnas sin icono, para que la
+   lista de debajo se vea sin desplazarse una pantalla entera. */
+@media (max-width: 767px) {
+  .dash-grid--stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dash-grid--stats .dash-stat {
+    padding: 10px 12px;
+  }
+  .dash-grid--stats .dash-stat__icon {
+    display: none;
+  }
+  .dash-grid--stats .dash-stat__label {
+    overflow: hidden;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dash-grid--stats .dash-stat__value {
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    font-size: 20px;
+  }
+  .dash-grid--stats .dash-stat__suffix {
+    font-size: 10.5px;
+  }
+}
 .dash-grid--wide {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
 }

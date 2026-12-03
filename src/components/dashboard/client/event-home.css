@@ -1,0 +1,283 @@
+/* ── Resumen del evento (`ClientEventDetailScreen.tsx`) ──────────────────────
+   Una columna de tarjetas: la principal a todo lo ancho y, debajo, dos que se reparten la fila
+   en pantallas anchas y se apilan en el teléfono. */
+
+.event-home {
+  display: grid;
+  gap: var(--dash-gap);
+}
+.event-home__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--dash-gap);
+  align-items: start;
+}
+
+.event-card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-surface);
+  box-shadow: var(--dash-shadow);
+}
+.event-card__eyebrow {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--dash-muted);
+}
+.event-card__title {
+  margin: 0 0 4px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dash-ink);
+}
+.event-card__text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--dash-ink-soft);
+}
+.event-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dash-accent);
+  text-decoration: none;
+}
+.event-card__link:hover {
+  text-decoration: underline;
+}
+.event-card__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.event-card--note {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+/* ── Confirmaciones: la tarjeta que manda ───────────────────────────────── */
+.rsvp-hero {
+  gap: 18px;
+  border-color: #d9e7dd;
+  background: linear-gradient(180deg, #f4f9f5 0%, var(--dash-surface) 70%);
+}
+.rsvp-hero__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rsvp-hero__main {
+  display: grid;
+  gap: 12px;
+}
+.rsvp-hero__count {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 0;
+}
+.rsvp-hero__number {
+  font: 400 64px/0.9 var(--font-display);
+  letter-spacing: -0.02em;
+  color: var(--dash-ink);
+  font-variant-numeric: tabular-nums;
+}
+.rsvp-hero__of {
+  padding-bottom: 6px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: var(--dash-ink-soft);
+}
+.rsvp-hero__bar {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e4ece6;
+}
+.rsvp-hero__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #4f7d5e;
+  transition: width 400ms ease;
+}
+
+.rsvp-hero__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rsvp-hero__stat {
+  display: grid;
+  grid-template-areas:
+    'icon value'
+    'icon label';
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-sm);
+  background: var(--dash-surface);
+}
+.rsvp-hero__stat-icon {
+  display: grid;
+  grid-area: icon;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.rsvp-hero__stat-value {
+  grid-area: value;
+  font: 400 22px/1 var(--font-display);
+  color: var(--dash-ink);
+  font-variant-numeric: tabular-nums;
+}
+.rsvp-hero__stat-label {
+  grid-area: label;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--dash-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rsvp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Datos del evento ───────────────────────────────────────────────────── */
+.event-facts__countdown {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.event-facts__days {
+  font: 400 44px/1 var(--font-display);
+  color: var(--dash-accent);
+  font-variant-numeric: tabular-nums;
+}
+.event-facts__days-label {
+  font-size: 13.5px;
+  color: var(--dash-ink-soft);
+}
+.event-facts__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+.event-facts__list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--dash-border);
+}
+.event-facts__list dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--dash-muted);
+}
+.event-facts__list dd {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--dash-ink);
+  text-align: right;
+}
+.event-facts__plan {
+  text-transform: capitalize;
+}
+
+/* ── Compartir ──────────────────────────────────────────────────────────── */
+/* «Enviar por WhatsApp» en el verde de WhatsApp: lo primero que se ve y se reconoce sin leerlo. */
+.share-card__whatsapp.ant-btn-primary {
+  height: 50px;
+  border-color: #1f9d55;
+  background: #1f9d55;
+  font-size: 15px;
+  font-weight: 600;
+}
+.share-card__whatsapp.ant-btn-primary:not(:disabled):hover {
+  border-color: #188548;
+  background: #188548;
+}
+.share-card--compact .share-card__whatsapp.ant-btn-primary {
+  height: 44px;
+  font-size: 14px;
+}
+
+.share-card__link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.share-card__url {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius-sm);
+  background: #fbfafc;
+  color: var(--dash-ink);
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 900px) {
+  .event-home__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .event-card {
+    padding: 16px;
+  }
+  .rsvp-hero__number {
+    font-size: 52px;
+  }
+  .rsvp-hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rsvp-hero__actions > a {
+    flex: 1 1 100%;
+  }
+  .rsvp-hero__actions .ant-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-hero__bar span {
+    transition: none;
+  }
+}

@@ -32,6 +32,7 @@ export function EventShell({
   identity,
   planFeatures,
   canReachClient,
+  onlyEvent = false,
   children,
 }: {
   readonly eventId: string;
@@ -47,6 +48,8 @@ export function EventShell({
    */
   readonly planFeatures: readonly string[];
   readonly canReachClient: boolean;
+  /** El cliente tiene solo este evento: su panel es este. Ver `buildEventNavigation`. */
+  readonly onlyEvent?: boolean;
   readonly children: ReactNode;
 }) {
   return (
@@ -57,12 +60,13 @@ export function EventShell({
         role,
         planFeatures: new Set(planFeatures),
         canReachClient,
+        onlyEvent,
       })}
       rootCrumb={EVENT_ROOT_CRUMB}
       identityTitle={eventTitle}
       /* Quien alcanza el cliente entero ya sabe de quién es el evento: lo que le informa es su
          rol. Al visor le informa lo contrario — de quién es esto y con qué papel entra. */
-      identityCaption={canReachClient ? ROLE_LABEL[role] : (label ?? clientName)}
+      identityCaption={canReachClient || onlyEvent ? ROLE_LABEL[role] : (label ?? clientName)}
       userName={displayNameOf(identity)}
     >
       {children}

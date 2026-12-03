@@ -1,5 +1,6 @@
 import {
   Bell,
+  Settings,
   CalendarDays,
   KeyRound,
   LayoutDashboard,
@@ -112,6 +113,7 @@ export function buildEventNavigation({
   role,
   planFeatures,
   canReachClient,
+  onlyEvent = false,
 }: {
   readonly eventId: string;
   readonly role: MembershipRole;
@@ -119,6 +121,11 @@ export function buildEventNavigation({
   readonly planFeatures: ReadonlySet<string>;
   /** Si la membresía alcanza el cliente entero y no solo este evento. */
   readonly canReachClient: boolean;
+  /**
+   * El cliente tiene **un solo evento** y este es su panel: no hay «Todos tus eventos» al que
+   * volver, pero los ajustes de la cuenta (y el equipo, para el dueño) siguen a mano aquí.
+   */
+  readonly onlyEvent?: boolean;
 }): Navigation {
   const items = SECTIONS.filter(
     (section) =>
@@ -139,7 +146,15 @@ export function buildEventNavigation({
    * ninguna parte — y el rebote se leería como un fallo del panel en vez de como el límite de su
    * acceso, que es lo que realmente es.
    */
-  if (canReachClient) {
+  if (onlyEvent) {
+    groups.push({
+      label: 'Cuenta',
+      items: [
+        ...(role === 'owner' ? [{ href: '/panel/equipo', label: 'Equipo', icon: Users }] : []),
+        { href: '/panel/ajustes', label: 'Ajustes', icon: Settings },
+      ],
+    });
+  } else if (canReachClient) {
     groups.push({
       label: 'Cliente',
       items: [{ href: '/panel/inicio', label: 'Todos tus eventos', icon: LayoutDashboard }],
