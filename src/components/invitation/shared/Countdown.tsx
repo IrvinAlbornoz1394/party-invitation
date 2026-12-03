@@ -3,7 +3,7 @@
 import { Fragment } from 'react';
 import clsx from 'clsx';
 import type { Tone } from './tone';
-import { useCountdown } from './useCountdown';
+import { useCountdown, useEventDayPhase } from './useCountdown';
 
 /**
  * La cuenta regresiva del evento.
@@ -104,6 +104,12 @@ export function Countdown({
   readonly className?: string;
 }) {
   const parts = useCountdown(startsAt);
+  const phase = useEventDayPhase(startsAt);
+
+  /* Llegado el día, una cuenta en ceros no dice nada: se cambia por el aviso. */
+  if (phase === 'today' || phase === 'after') {
+    return <CountdownDone phase={phase} tone={tone} align={align} className={className} />;
+  }
   /*
    * El respaldo se tipa junto al resultado real —y no como un array aparte— para que las dos
    * formas sean la misma: `value: number | null` obliga a que quien pinta cubra el hueco.
@@ -860,4 +866,50 @@ interface CountdownCell {
   readonly unit: string;
   readonly value: number | null;
   readonly label: string;
+}
+
+/**
+ * Lo que va en lugar de la cuenta el día del evento y después. En el serif de la invitación y en
+ * el tono de quien la aloja, para que se lea como parte de la portada y no como un aviso pegado.
+ */
+function CountdownDone({
+  phase,
+  tone,
+  align,
+  className,
+}: {
+  readonly phase: 'today' | 'after';
+  readonly tone: Tone;
+  readonly align: CountdownAlign;
+  readonly className?: string;
+}) {
+  const onImage = tone === 'onImage';
+
+  return (
+    <div
+      role="status"
+      className={clsx(
+        'flex flex-col gap-1',
+        align === 'start' ? 'items-start text-left' : 'items-center text-center',
+        className,
+      )}
+    >
+      <p
+        className={clsx(
+          'm-0 text-[11px] tracking-[0.28em] uppercase',
+          onImage ? 'text-inv-on-primary opacity-80' : 'text-inv-ink-soft',
+        )}
+      >
+        {phase === 'today' ? 'Llegó el día' : 'Ya lo celebramos'}
+      </p>
+      <p
+        className={clsx(
+          'm-0 font-inv-display text-[clamp(1.6rem,5vw,2.4rem)] leading-tight',
+          onImage ? 'text-inv-on-primary' : 'text-inv-primary',
+        )}
+      >
+        {phase === 'today' ? '¡Hoy es el gran día!' : 'Gracias por celebrar con nosotros'}
+      </p>
+    </div>
+  );
 }

@@ -280,6 +280,16 @@ export class DrizzleGuestRepository implements GuestRepository {
 
       if (!(await eventPlanIncludes(tx, eventId, 'rsvp'))) return { outcome: 'closed' };
 
+      /* Desde el día del evento, en su hora local, ya no se confirma (ver
+         `domain/invitation/event-day.ts`). La invitación ya lo enseña cerrado; esto cubre la
+         pestaña que se quedó abierta desde la noche anterior. Sin fecha, sigue abierta. */
+      const day = await tx.execute<Row>(
+        sql`select (now() at time zone e.time_zone)::date >= (e.starts_at at time zone e.time_zone)::date as reached
+              from public.events e
+             where e.id = ${eventId}::uuid`,
+      );
+      if (day.rows.at(0)?.reached === true) return { outcome: 'closed' };
+
       /* `for update` sobre la familia: dos respuestas simultáneas desde dos teléfonos de la misma
          casa se ordenan aquí, y el tope por hora se cuenta sin carreras. */
       const group = await tx.execute<Row>(

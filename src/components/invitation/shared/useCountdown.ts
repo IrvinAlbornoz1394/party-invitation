@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { countdownTo, type CountdownPart } from '@/domain/invitation/countdown';
+import { eventDayPhase, type EventDayPhase } from '@/domain/invitation/event-day';
 
 /**
  * La cuenta regresiva viva: el cálculo del dominio más el latido de un segundo.
@@ -39,4 +40,25 @@ export function useCountdown(startsAt: string): readonly CountdownPart[] | null 
   }, [startsAt]);
 
   return parts;
+}
+
+/**
+ * Si hoy es el día del evento, o ya pasó, visto desde el teléfono de quien mira.
+ *
+ * Empieza en `null` por lo mismo que {@link useCountdown}, y se revisa cada minuto: una
+ * invitación que se deja abierta la noche anterior pasa sola a «hoy» a la medianoche del evento.
+ */
+export function useEventDayPhase(startsAt: string): EventDayPhase | null {
+  const [phase, setPhase] = useState<EventDayPhase | null>(null);
+
+  useEffect(() => {
+    const check = () => setPhase(eventDayPhase(startsAt, new Date()));
+
+    check();
+    const timer = setInterval(check, 60_000);
+
+    return () => clearInterval(timer);
+  }, [startsAt]);
+
+  return phase;
 }

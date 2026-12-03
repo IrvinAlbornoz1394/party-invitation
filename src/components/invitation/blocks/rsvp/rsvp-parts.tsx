@@ -49,7 +49,9 @@ export function RsvpAction({
     <div
       className={clsx('flex flex-col gap-4', centered ? 'items-center' : 'items-start', className)}
     >
-      {content.destination.kind === 'whatsapp' ? (
+      {content.destination.kind === 'closed' ? (
+        <RsvpDeadline deadlineLabel={content.confirmLabel} tone={tone} />
+      ) : content.destination.kind === 'whatsapp' ? (
         <>
           <ActionLink
             label={content.confirmLabel}

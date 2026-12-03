@@ -39,7 +39,7 @@ export async function submitRsvpAction(
       return {
         status: 'error',
         message:
-          'Esta invitación ya no recibe respuestas en línea. Escríbenos y con gusto lo anotamos.',
+          'Las confirmaciones ya cerraron. Si necesitas algo, escríbenos directamente.',
       };
     case 'rate-limited':
       return {
