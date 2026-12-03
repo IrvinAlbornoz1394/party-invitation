@@ -281,3 +281,59 @@
     transition: none;
   }
 }
+
+/* ── Confirmaciones: los mosaicos que filtran (`RsvpScreen.tsx`) ────────── */
+.rsvp-filter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.rsvp-filter__tile {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.rsvp-filter__tile:hover {
+  border-color: color-mix(in srgb, var(--dash-accent) 40%, var(--dash-border));
+}
+.rsvp-filter__tile[aria-pressed='true'] {
+  border-color: var(--dash-accent);
+  background: color-mix(in srgb, var(--dash-accent) 6%, var(--dash-surface));
+  box-shadow: 0 0 0 1px var(--dash-accent);
+}
+.rsvp-filter__tile:focus-visible {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: 2px;
+}
+
+.rsvp-card__message {
+  margin: 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--dash-border);
+  border-radius: 0 8px 8px 0;
+  background: #fbfafc;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dash-ink-soft);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.guest-card__head .dash-status,
+.guest-card__head > :last-child {
+  flex: none;
+}
+
+@media (max-width: 767px) {
+  .rsvp-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-filter__tile {
+    transition: none;
+  }
+}
