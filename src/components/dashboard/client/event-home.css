@@ -311,8 +311,8 @@
 .rsvp-card__message {
   margin: 0;
   padding: 8px 12px;
-  border-left: 3px solid var(--dash-border);
-  border-radius: 0 8px 8px 0;
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
   background: #fbfafc;
   font-size: 13px;
   line-height: 1.45;
