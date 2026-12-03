@@ -159,6 +159,11 @@ export const events = pgTable(
      * Distinto del de la invitación a propósito. Incremento `2026-12-04_fotos_de_invitados`.
      */
     photoCode: text('photo_code'),
+    /**
+     * El código del álbum compartido (`/<slug>/album/<código>`). `null`: no se comparte. Incremento
+     * `2026-12-05_album_compartido`.
+     */
+    galleryCode: text('gallery_code'),
 
     heroImageUrl: text('hero_image_url'),
     storyImageUrl: text('story_image_url'),

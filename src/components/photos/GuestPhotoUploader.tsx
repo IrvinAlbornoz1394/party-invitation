@@ -247,7 +247,7 @@ export function GuestPhotoUploader({
                 ? 'Este álbum ya no recibe más fotos.'
                 : remaining === 0
                   ? `Ya subiste tus ${perDevice} fotos desde este teléfono. ¡Gracias por compartirlas!`
-                  : `Elige hasta ${remaining} ${remaining === 1 ? 'foto' : 'fotos'} de la celebración, revísalas y súbelas. Solo las verán los anfitriones.`}
+                  : `Elige hasta ${remaining} ${remaining === 1 ? 'foto' : 'fotos'} de la celebración, revísalas y súbelas. Les llegan a los anfitriones, que podrán compartirlas en el álbum del evento.`}
             </p>
 
             {!closed && remaining > 0 && (
@@ -429,15 +429,19 @@ function buttonClass(kind: 'primary' | 'secondary'): string {
  * El código es bueno pero la página ya no recibe fotos: pasó la semana después del evento, o la
  * invitación venció o no está publicada.
  */
-export function GuestPhotoClosed() {
+export function GuestPhotoClosed({
+  title = 'Este álbum ya no recibe fotos',
+  text = 'Gracias por querer compartirlas. Si tienes alguna que quieras mandar, pásasela directamente a los anfitriones.',
+}: {
+  readonly title?: string;
+  readonly text?: string;
+}) {
   return (
     <main className="flex min-h-svh items-center justify-center bg-stone-50 px-5">
       <div className="w-full max-w-sm rounded-3xl bg-white px-6 py-12 text-center shadow-sm ring-1 ring-stone-200">
         <Camera size={28} strokeWidth={1.5} className="mx-auto text-stone-500" aria-hidden="true" />
-        <h1 className="mt-4 mb-2 text-2xl font-semibold text-stone-800">Este álbum ya no recibe fotos</h1>
-        <p className="m-0 text-[15px] text-stone-600">
-          Gracias por querer compartirlas. Si tienes alguna que quieras mandar, pásasela directamente a los anfitriones.
-        </p>
+        <h1 className="mt-4 mb-2 text-2xl font-semibold text-stone-800">{title}</h1>
+        <p className="m-0 text-[15px] text-stone-600">{text}</p>
       </div>
     </main>
   );

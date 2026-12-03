@@ -10,6 +10,7 @@ import {
   isGuestPhotoKey,
   normalizePhotoCode,
   uploaderNameSchema,
+  type GuestGalleryResult,
   type GuestPhotoAlbum,
   type GuestPhotoPageResult,
   type GuestPhotoUploadResult,
@@ -201,5 +202,64 @@ export class DeleteGuestPhoto {
     await Promise.all([this.storage.remove?.(keys.full), this.storage.remove?.(keys.thumb)]);
 
     return true;
+  }
+}
+
+export class OpenGuestGallery {
+  constructor(private readonly photos: GuestPhotoRepository) {}
+
+  async execute(input: {
+    readonly slug: string;
+    readonly code: string;
+    readonly clientIp: string | null;
+  }): Promise<GuestGalleryResult> {
+    const access = publicAccess(input);
+
+    if (access === null) return { outcome: 'denied' };
+
+    return this.photos.openGallery({ ...access, clientIp: input.clientIp });
+  }
+}
+
+export class ReadGalleryPhoto {
+  constructor(
+    private readonly photos: GuestPhotoRepository,
+    private readonly storage: ImageStorage,
+  ) {}
+
+  /** Una foto del álbum compartido, si el código del álbum sigue abriendo. */
+  async execute(input: {
+    readonly slug: string;
+    readonly code: string;
+    readonly clientIp: string | null;
+    readonly photoId: string;
+    readonly size: 'full' | 'thumb';
+  }): Promise<StoredImage | null> {
+    const access = publicAccess(input);
+
+    if (access === null || !isUuid(input.photoId)) return null;
+
+    const keys = await this.photos.findGalleryPhotoKeys({ ...access, clientIp: input.clientIp }, input.photoId);
+    const key = keys?.[input.size] ?? null;
+
+    if (key === null || !isGuestPhotoKey(key)) return null;
+
+    return this.storage.read(key);
+  }
+}
+
+export class SetGuestGalleryCode {
+  constructor(
+    private readonly photos: GuestPhotoRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  /** `share` crea (o cambia) el enlace del álbum; `stop` deja de compartirlo. */
+  async execute(actor: ClientActor, eventId: string, action: 'share' | 'stop'): Promise<string | null | false> {
+    if (!(await planIncludes(this.events, actor, eventId))) return false;
+
+    const code = action === 'share' ? generatePhotoCode() : null;
+
+    return (await this.photos.setGalleryCode(actor, eventId, code)) ? code : false;
   }
 }

@@ -1,5 +1,6 @@
 import type { TenantScope } from '@/domain/auth/actor';
 import type {
+  GuestGalleryResult,
   GuestPhotoAlbum,
   GuestPhotoPageResult,
   GuestPhotoUploadResult,
@@ -26,6 +27,15 @@ export interface GuestPhotoRepository {
     photo: { readonly uploaderName: string | null; readonly byteSize: number },
     store: (keys: { readonly full: string; readonly thumb: string }) => Promise<void>,
   ): Promise<GuestPhotoUploadResult>;
+
+  /** El álbum compartido: si el código abre, sus fotos. */
+  openGallery(access: Omit<GuestPhotoAccess, 'deviceId'>): Promise<GuestGalleryResult>;
+  /** Las claves de una foto del álbum compartido, comprobando el código de nuevo. */
+  findGalleryPhotoKeys(
+    access: Omit<GuestPhotoAccess, 'deviceId'>,
+    photoId: string,
+  ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+  setGalleryCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
 
   loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null>;
   setPhotoCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;

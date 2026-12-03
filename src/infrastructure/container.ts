@@ -112,8 +112,11 @@ import { DrizzleGuestPhotoRepository } from './repositories/drizzle-guest-photo-
 import {
   DeleteGuestPhoto,
   LoadGuestPhotoAlbum,
+  OpenGuestGallery,
   OpenGuestPhotoPage,
+  ReadGalleryPhoto,
   ReadGuestPhoto,
+  SetGuestGalleryCode,
   SetGuestPhotoCode,
   UploadGuestPhoto,
 } from '@/application/photos/guest-photos';
@@ -465,3 +468,6 @@ export const loadGuestPhotoAlbum = new LoadGuestPhotoAlbum(guestPhotoRepository,
 export const setGuestPhotoCode = new SetGuestPhotoCode(guestPhotoRepository, eventRepository);
 export const readGuestPhoto = new ReadGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
 export const deleteGuestPhoto = new DeleteGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
+export const openGuestGallery = new OpenGuestGallery(guestPhotoRepository);
+export const readGalleryPhoto = new ReadGalleryPhoto(guestPhotoRepository, imageStorage);
+export const setGuestGalleryCode = new SetGuestGalleryCode(guestPhotoRepository, eventRepository);

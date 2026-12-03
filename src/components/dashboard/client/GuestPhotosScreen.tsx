@@ -3,10 +3,25 @@
 import { useEffect, useState, useTransition } from 'react';
 import { Alert, Button, Dropdown, Modal } from 'antd';
 import QRCode from 'qrcode';
-import { Camera, Download, EllipsisVertical, ImageDown, Power, QrCode, RefreshCw, Trash2 } from 'lucide-react';
+import {
+  Camera,
+  Download,
+  EllipsisVertical,
+  Film,
+  ImageDown,
+  MessageCircle,
+  Power,
+  QrCode,
+  RefreshCw,
+  Trash2,
+} from 'lucide-react';
 import type { ActionState } from '@/app/action-state';
 import { IDLE_ACTION_STATE } from '@/app/action-state';
-import { deleteGuestPhotoAction, setGuestPhotoCodeAction } from '@/app/panel/(event)/eventos/[id]/fotos/actions';
+import {
+  deleteGuestPhotoAction,
+  setGuestGalleryCodeAction,
+  setGuestPhotoCodeAction,
+} from '@/app/panel/(event)/eventos/[id]/fotos/actions';
 import type { GuestPhoto, GuestPhotoAlbum } from '@/domain/photos/guest-photo';
 import { formatDate, formatLongDate, pluralize } from '../format';
 import { CopyButton } from '../primitives/CopyButton';
@@ -30,12 +45,15 @@ import './guest-photos.css';
 export function GuestPhotosScreen({
   album,
   url,
+  galleryUrl,
   perDevice,
   canEdit,
 }: {
   readonly album: GuestPhotoAlbum;
   /** La dirección que lleva el QR, o `null` si está apagado. */
   readonly url: string | null;
+  /** La dirección del álbum animado, o `null` si no se comparte. */
+  readonly galleryUrl: string | null;
   readonly perDevice: number;
   readonly canEdit: boolean;
 }) {
@@ -68,6 +86,23 @@ export function GuestPhotosScreen({
       cancelText: 'Cancelar',
       getContainer: container,
       onOk: () => setCode('disable'),
+    });
+
+  const setGallery = (action: 'share' | 'stop') =>
+    startTransition(async () => setFeedback(await setGuestGalleryCodeAction(album.eventId, action)));
+
+  const confirmGallery = (action: 'renew' | 'stop') =>
+    void modal.confirm({
+      title: action === 'renew' ? '¿Cambiar el enlace del álbum?' : '¿Dejar de compartir el álbum?',
+      content:
+        action === 'renew'
+          ? 'El enlace actual dejará de abrir. Tendrás que mandar el nuevo a quien quieras que lo vea.'
+          : 'El enlace dejará de abrir. Las fotos se quedan en tu álbum y puedes volver a compartirlo cuando quieras.',
+      okText: action === 'renew' ? 'Cambiar enlace' : 'Dejar de compartir',
+      okButtonProps: action === 'stop' ? { danger: true } : undefined,
+      cancelText: 'Cancelar',
+      getContainer: container,
+      onOk: () => setGallery(action === 'renew' ? 'share' : 'stop'),
     });
 
   const confirmDelete = (photo: GuestPhoto) =>
@@ -148,6 +183,80 @@ export function GuestPhotosScreen({
               </div>
             </div>
           )}
+        </section>
+
+        <section className="dash-card guest-photos__qr" aria-labelledby="guest-photos-share-title">
+          <div className="guest-photos__qr-empty">
+            <span className="guest-photos__qr-icon dash-tone-rose" aria-hidden="true">
+              <Film size={24} strokeWidth={1.5} />
+            </span>
+            <div className="guest-photos__qr-body">
+              <div className="guest-photos__qr-head">
+                <h2 className="guest-photos__title" id="guest-photos-share-title">
+                  Álbum animado para compartir
+                </h2>
+                {galleryUrl && canEdit && (
+                  <Dropdown
+                    trigger={['click']}
+                    placement="bottomRight"
+                    menu={{
+                      items: [
+                        { key: 'renew', label: 'Cambiar el enlace', icon: <RefreshCw size={15} />, onClick: () => confirmGallery('renew') },
+                        { key: 'stop', label: 'Dejar de compartir', icon: <Power size={15} />, danger: true, onClick: () => confirmGallery('stop') },
+                      ],
+                    }}
+                  >
+                    <Button type="text" aria-label="Más opciones del álbum" icon={<EllipsisVertical size={18} />} loading={isPending} />
+                  </Dropdown>
+                )}
+              </div>
+              <p className="guest-photos__text">
+                Todas las fotos en una página animada, como un video: van entrando, se desenrollan y forman un collage.
+                Nadie la ve hasta que tú la compartes, así que primero revisa el álbum y quita lo que no deba ir.
+              </p>
+              {galleryUrl ? (
+                <>
+                  <div className="guest-photos__downloads">
+                    <Button
+                      type="primary"
+                      size="large"
+                      className="share-card__whatsapp"
+                      href={`https://wa.me/?text=${encodeURIComponent(`Ya están todas las fotos de la celebración. Míralas aquí: ${galleryUrl}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      icon={<MessageCircle size={17} aria-hidden="true" />}
+                    >
+                      Compartir por WhatsApp
+                    </Button>
+                  </div>
+                  <div className="share-card__link guest-photos__link">
+                    <input
+                      className="share-card__url"
+                      value={galleryUrl}
+                      readOnly
+                      dir="ltr"
+                      aria-label="Dirección del álbum"
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                    <CopyButton value={galleryUrl} iconOnly describedAs="Copiar la dirección del álbum" />
+                    <OpenButton url={galleryUrl} iconOnly describedAs="Abrir el álbum" />
+                  </div>
+                </>
+              ) : canEdit ? (
+                <Button
+                  size="large"
+                  loading={isPending}
+                  icon={<Film size={17} aria-hidden="true" />}
+                  onClick={() => setGallery('share')}
+                  disabled={album.photos.length === 0}
+                >
+                  {album.photos.length === 0 ? 'Disponible cuando lleguen fotos' : 'Crear enlace del álbum'}
+                </Button>
+              ) : (
+                <p className="guest-photos__text">Todavía no se comparte.</p>
+              )}
+            </div>
+          </div>
         </section>
 
         <SectionCard

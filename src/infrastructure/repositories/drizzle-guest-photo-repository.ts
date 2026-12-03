@@ -7,6 +7,7 @@ import {
   PHOTOS_PER_DEVICE,
   PHOTO_UPLOAD_DAYS_AFTER,
   guestPhotoKeys,
+  type GuestGalleryResult,
   type GuestPhotoAlbum,
   type GuestPhotoPageResult,
   type GuestPhotoUploadResult,
@@ -59,6 +60,35 @@ async function resolve(tx: TenantTransaction, access: GuestPhotoAccess): Promise
     sql`select ${CLOSED_SQL} as closed from public.events e where e.id = ${eventId}::uuid`,
   );
   if (window.rows.at(0)?.closed === true) return { kind: 'closed' };
+
+  return { kind: 'ok', eventId, clientId };
+}
+
+/**
+ * La puerta del álbum compartido: su código (con el límite por IP), el contexto y el plan. Sin
+ * ventana de fechas: el álbum se ve mientras la invitación esté vigente y el anfitrión lo comparta.
+ */
+async function resolveGallery(
+  tx: TenantTransaction,
+  access: Omit<GuestPhotoAccess, 'deviceId'>,
+): Promise<Resolved> {
+  const result = await tx.execute<Row>(
+    sql`select event_id, client_id, rate_limited, code_matched
+          from app.resolve_gallery_access(${access.slug}, ${access.code}, ${access.clientIp}::inet)`,
+  );
+  const row = result.rows.at(0);
+
+  if (!row) return { kind: 'denied' };
+  if (row.rate_limited === true) return { kind: 'rate-limited' };
+
+  const eventId = row.event_id as string | null;
+  const clientId = row.client_id as string | null;
+
+  if (!eventId || !clientId) return { kind: row.code_matched === true ? 'closed' : 'denied' };
+
+  await tx.execute(sql`select set_config('app.current_client_id', ${clientId}, true)`);
+
+  if (!(await eventPlanIncludes(tx, eventId, ALBUM_FEATURE))) return { kind: 'closed' };
 
   return { kind: 'ok', eventId, clientId };
 }
@@ -177,10 +207,79 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
     });
   }
 
+  async openGallery(access: Omit<GuestPhotoAccess, 'deviceId'>): Promise<GuestGalleryResult> {
+    return db.transaction(async (tx) => {
+      const resolved = await resolveGallery(tx, access);
+
+      if (resolved.kind !== 'ok') return { outcome: resolved.kind };
+
+      const event = await tx.execute<Row>(
+        sql`select e.title, e.celebrant_name, e.event_type_label, e.music_url, e.music_volume,
+                   e.palette_key, e.custom_colors, t.tokens as theme_tokens
+              from public.events e
+              join public.themes t on t.id = e.theme_id
+             where e.id = ${resolved.eventId}::uuid`,
+      );
+      const row = event.rows.at(0);
+
+      if (!row) return { outcome: 'closed' };
+
+      const photos = await tx.execute<Row>(
+        sql`select id, uploader_name from public.guest_photos
+             where event_id = ${resolved.eventId}::uuid
+             order by created_at`,
+      );
+
+      return {
+        outcome: 'open',
+        gallery: {
+          title: row.title as string,
+          celebrantName: row.celebrant_name as string,
+          eventTypeLabel: (row.event_type_label as string | null) ?? null,
+          musicUrl: (row.music_url as string | null) ?? null,
+          musicVolume: row.music_volume === null || row.music_volume === undefined ? null : Number(row.music_volume),
+          themeTokens: row.theme_tokens,
+          paletteKey: (row.palette_key as string | null) ?? null,
+          customColors: row.custom_colors ?? null,
+          photos: photos.rows.map((photo) => ({
+            id: photo.id as string,
+            uploaderName: (photo.uploader_name as string | null) ?? null,
+          })),
+        },
+      };
+    });
+  }
+
+  async findGalleryPhotoKeys(access: Omit<GuestPhotoAccess, 'deviceId'>, photoId: string) {
+    return db.transaction(async (tx) => {
+      const resolved = await resolveGallery(tx, access);
+
+      if (resolved.kind !== 'ok') return null;
+
+      const result = await tx.execute<Row>(
+        sql`select storage_key, thumb_key from public.guest_photos
+             where id = ${photoId}::uuid and event_id = ${resolved.eventId}::uuid`,
+      );
+      const row = result.rows.at(0);
+
+      return row ? { full: row.storage_key as string, thumb: row.thumb_key as string } : null;
+    });
+  }
+
+  async setGalleryCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean> {
+    return withTenant(scope, async (tx) => {
+      const result = await tx.execute<Row>(
+        sql`update public.events set gallery_code = ${code} where id = ${eventId}::uuid returning id`,
+      );
+
+      return result.rows.length > 0;
+    });
+  }
+
   async loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null> {
     return withTenant(scope, async (tx) => {
       const event = await tx.execute<Row>(
-        sql`select e.id, e.slug, e.title, e.celebrant_name, e.photo_code, e.status::text as status,
+        sql`select e.id, e.slug, e.title, e.celebrant_name, e.photo_code, e.gallery_code, e.status::text as status,
                    to_char(${CLOSES_ON_SQL}, 'YYYY-MM-DD') as closes_on, ${CLOSED_SQL} as uploads_closed
               from public.events e where e.id = ${eventId}::uuid`,
       );
@@ -201,6 +300,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
         title: row.title as string,
         celebrantName: row.celebrant_name as string,
         photoCode: (row.photo_code as string | null) ?? null,
+        galleryCode: (row.gallery_code as string | null) ?? null,
         published: row.status === 'published',
         closesOn: (row.closes_on as string | null) ?? null,
         uploadsClosed: row.uploads_closed === true,

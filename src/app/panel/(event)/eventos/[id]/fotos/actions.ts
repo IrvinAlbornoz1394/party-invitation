@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import type { ActionState } from '@/app/action-state';
-import { deleteGuestPhoto, setGuestPhotoCode } from '@/infrastructure/container';
+import { deleteGuestPhoto, setGuestGalleryCode, setGuestPhotoCode } from '@/infrastructure/container';
 import { requireEventAccess } from '@/lib/auth/current-session';
 
 /**
@@ -42,4 +42,28 @@ export async function deleteGuestPhotoAction(eventId: string, photoId: string): 
   revalidatePath(`/panel/eventos/${eventId}/fotos`);
 
   return { status: 'success', message: 'Quitamos la foto del álbum.' };
+}
+
+/**
+ * Compartir el álbum animado (crear o cambiar su enlace) o dejar de compartirlo. Cambiar el enlace
+ * deja sin efecto el anterior, por si se mandó a quien no tocaba.
+ */
+export async function setGuestGalleryCodeAction(
+  eventId: string,
+  action: 'share' | 'stop',
+): Promise<ActionState> {
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  const result = await setGuestGalleryCode.execute(scope, eventId, action);
+
+  if (result === false) notFound();
+
+  revalidatePath(`/panel/eventos/${eventId}/fotos`);
+
+  return {
+    status: 'success',
+    message: action === 'share' ? 'Listo: ya puedes compartir el álbum.' : 'Dejamos de compartir el álbum.',
+  };
 }

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { tenantScopeOf } from '@/domain/auth/actor';
 import { GuestPhotosScreen } from '@/components/dashboard/client/GuestPhotosScreen';
 import { siteUrl } from '@/components/dashboard/site-url';
-import { PHOTOS_PER_DEVICE, guestPhotosUrl } from '@/domain/photos/guest-photo';
+import { PHOTOS_PER_DEVICE, guestAlbumUrl, guestPhotosUrl } from '@/domain/photos/guest-photo';
 import { loadGuestPhotoAlbum } from '@/infrastructure/container';
 import { requireEventAccess } from '@/lib/auth/current-session';
 
@@ -30,6 +30,7 @@ export default async function GuestPhotosPage({ params }: { readonly params: Pro
     <GuestPhotosScreen
       album={album}
       url={album.photoCode ? guestPhotosUrl(siteUrl(), album.slug, album.photoCode) : null}
+      galleryUrl={album.galleryCode ? guestAlbumUrl(siteUrl(), album.slug, album.galleryCode) : null}
       perDevice={PHOTOS_PER_DEVICE}
       canEdit={scope !== null}
     />

@@ -75,6 +75,15 @@ export function guestPhotosUrl(siteUrl: string, slug: string, code: string): str
   return `${siteUrl.replace(/\/+$/, '')}/${slug}/fotos/${code}`;
 }
 
+/**
+ * La dirección del álbum compartido: la página animada para ver todas las fotos. Su código tiene la
+ * misma forma que el del QR (`generatePhotoCode`, `normalizePhotoCode`) pero es otro, y es `null`
+ * mientras el anfitrión no la comparte. Ver el incremento `2026-12-05_album_compartido`.
+ */
+export function guestAlbumUrl(siteUrl: string, slug: string, code: string): string {
+  return `${siteUrl.replace(/\/+$/, '')}/${slug}/album/${code}`;
+}
+
 /** El nombre opcional de quien sube: para que el organizador sepa de quién es cada foto. */
 export const uploaderNameSchema = z
   .string()
@@ -116,6 +125,8 @@ export interface GuestPhotoAlbum {
   readonly celebrantName: string;
   /** `null`: el QR está apagado (o nunca se generó). */
   readonly photoCode: string | null;
+  /** `null`: el álbum no se comparte. */
+  readonly galleryCode: string | null;
   readonly published: boolean;
   /** El último día en que el QR recibe fotos (AAAA-MM-DD, hora del evento), o `null` sin fecha. */
   readonly closesOn: string | null;
@@ -153,6 +164,32 @@ export type GuestPhotoUploadResult =
   | { readonly outcome: 'limit' }
   | { readonly outcome: 'full' }
   | { readonly outcome: 'invalid'; readonly reason: string }
+  | { readonly outcome: 'closed' }
+  | { readonly outcome: 'rate-limited' }
+  | { readonly outcome: 'denied' };
+
+/** Una foto del álbum compartido: lo que se enseña de ella a quien lo ve. */
+export interface GalleryPhoto {
+  readonly id: string;
+  readonly uploaderName: string | null;
+}
+
+/** El álbum compartido, para la página animada. */
+export interface GuestGallery {
+  readonly title: string;
+  readonly celebrantName: string;
+  readonly eventTypeLabel: string | null;
+  readonly musicUrl: string | null;
+  readonly musicVolume: number | null;
+  readonly themeTokens: unknown;
+  readonly paletteKey: string | null;
+  readonly customColors: unknown;
+  /** En el orden en que llegaron. */
+  readonly photos: readonly GalleryPhoto[];
+}
+
+export type GuestGalleryResult =
+  | { readonly outcome: 'open'; readonly gallery: GuestGallery }
   | { readonly outcome: 'closed' }
   | { readonly outcome: 'rate-limited' }
   | { readonly outcome: 'denied' };
