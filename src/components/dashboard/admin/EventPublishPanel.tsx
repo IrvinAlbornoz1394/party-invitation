@@ -2,9 +2,10 @@
 
 import { useActionState, useState, useTransition } from 'react';
 import { Alert, Button, Modal, Tag } from 'antd';
-import { Copy, LockOpen, MessageSquareWarning, Rocket } from 'lucide-react';
+import { Copy, LockOpen, MessageSquareWarning, QrCode, Rocket } from 'lucide-react';
 import { reopenForClientAction } from '@/app/admin/(authenticated)/eventos/enlace/actions';
 import type { ClientProgress } from '@/domain/events/client-progress';
+import { PhotoQrDialog } from './PhotoQrDialog';
 import { RequestCorrectionsDialog } from './RequestCorrectionsDialog';
 import type { IncompleteBlock } from '@/domain/events/content-completeness';
 import { EVENT_STATUS_LABELS, isEventStatus } from '@/domain/events/event-status';
@@ -79,6 +80,7 @@ export function EventPublishPanel({
   const [publishState, publish, publishing] = useActionState(publishAction, initialState);
   const [confirming, setConfirming] = useState(false);
   const [correctionsOpen, setCorrectionsOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [reopening, startReopen] = useTransition();
   const [reopenResult, setReopenResult] = useState<{ ok: boolean; message: string } | null>(null);
   /* Devolverle la edición tiene sentido cuando ya la envió o pidió cambios; en borrador ya la tiene. */
@@ -114,6 +116,12 @@ export function EventPublishPanel({
         </div>
 
         <div className="dash-publish__actions">
+          {status === 'published' && (
+            <Button icon={<QrCode size={15} strokeWidth={1.9} aria-hidden="true" />} onClick={() => setQrOpen(true)}>
+              QR para fotos
+            </Button>
+          )}
+
           {canReopen && (
             <Button
               icon={<MessageSquareWarning size={15} strokeWidth={1.9} aria-hidden="true" />}
@@ -201,6 +209,8 @@ export function EventPublishPanel({
           <InvitationLink url={invitationUrl} label="Enlace de la invitación publicada" />
         </div>
       )}
+
+      <PhotoQrDialog event={qrOpen ? { id: eventId, title: eventTitle } : null} onClose={() => setQrOpen(false)} />
 
       <RequestCorrectionsDialog
         open={correctionsOpen}

@@ -29,6 +29,8 @@ import { editEventColumn } from './edit-event-column';
 import { ContentLinkDialog } from './ContentLinkDialog';
 import { contentLinkColumn } from './content-link-column';
 import { NewEventDialog, NewEventNotice } from './NewEventDialog';
+import { PhotoQrDialog } from './PhotoQrDialog';
+import { photoQrColumn } from './photo-qr-column';
 
 /**
  * Todos los eventos de todos los clientes.
@@ -87,6 +89,7 @@ export function EventsScreen({
   const [deleting, setDeleting] = useState<EventSummary | null>(null);
   const [deleteFeedback, setDeleteFeedback] = useState<ActionState>(IDLE_ACTION_STATE);
   const [linkEvent, setLinkEvent] = useState<EventSummary | null>(null);
+  const [qrEvent, setQrEvent] = useState<EventSummary | null>(null);
 
   /** El teléfono del cliente, para que «Abrir en WhatsApp» caiga directo en su chat. */
   const phoneOf = (clientId: string | null | undefined) =>
@@ -95,6 +98,7 @@ export function EventsScreen({
   const tableColumns = useMemo(
     () => [
       ...columns,
+      photoQrColumn(setQrEvent),
       contentLinkColumn(setLinkEvent),
       editEventColumn(
         (event) => {
@@ -319,6 +323,8 @@ export function EventsScreen({
         clientPhone={phoneOf(linkEvent?.clientId)}
         onClose={() => setLinkEvent(null)}
       />
+
+      <PhotoQrDialog event={qrEvent} onClose={() => setQrEvent(null)} />
 
       <DeleteEventDialog
         event={deleting}
