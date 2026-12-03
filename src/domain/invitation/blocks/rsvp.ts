@@ -78,6 +78,13 @@ export const rsvpDestinationSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('managed'),
   }),
+  /*
+   * Las confirmaciones ya cerraron: es el día del evento o ya pasó. Como `managed`, no se guarda
+   * en el evento; lo pone la página pública con {@link asClosedRsvp}, según la fecha.
+   */
+  z.object({
+    kind: z.literal('closed'),
+  }),
 ]);
 
 export type RsvpDestination = z.output<typeof rsvpDestinationSchema>;
@@ -142,5 +149,33 @@ export function asManagedRsvp(content: RsvpContent): RsvpContent {
     confirmLabel: /whatsapp/i.test(content.confirmLabel)
       ? 'Confirmar asistencia'
       : content.confirmLabel,
+  };
+}
+
+/**
+ * La confirmación cuando ya no se puede confirmar: el día del evento o después (ver
+ * `domain/invitation/event-day.ts`).
+ *
+ * El bloque no desaparece —dejaría un hueco en una maqueta pensada con él—: cambia lo que dice.
+ * Fuera la petición, la fecha límite y la nota («si no confirmas antes del viernes…»), que ese día
+ * ya no significan nada; en su lugar, que hoy se celebra o un agradecimiento. Las variantes no se
+ * enteran: pintan el título que les toca y, donde iba el botón, `RsvpAction` pone el aviso de
+ * cerradas.
+ */
+export function asClosedRsvp(content: RsvpContent, phase: 'today' | 'after'): RsvpContent {
+  const today = phase === 'today';
+
+  return {
+    ...content,
+    eyebrow: today ? 'Hoy es el gran día' : 'Gracias',
+    title: today ? '¡Te esperamos!' : 'Gracias por acompañarnos',
+    subtitle: today
+      ? 'Las confirmaciones ya cerraron. Gracias a todos los que nos avisaron a tiempo.'
+      : 'Fue un día inolvidable, y fue mejor por compartirlo contigo.',
+    deadlineLabel: null,
+    note: null,
+    declineAction: null,
+    destination: { kind: 'closed' },
+    confirmLabel: 'Confirmaciones cerradas',
   };
 }

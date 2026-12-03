@@ -1,6 +1,8 @@
 import type { AssembledBlock } from '@/domain/invitation/event-content';
+import type { EventDayPhase } from '@/domain/invitation/event-day';
 import type { InvitationTheme } from '@/domain/invitation/theme';
 import { InvitationBlock } from './InvitationBlock';
+import { EventDayRibbon } from './EventDayRibbon';
 import { InvitationChrome } from './InvitationChrome';
 import { ThemeScope } from './theme/ThemeScope';
 
@@ -39,6 +41,7 @@ export function InvitationRenderer({
   musicUrl = null,
   musicTitle = null,
   musicVolume = null,
+  eventDay = 'before',
 }: {
   /** El tema del evento, ya leído con `parseInvitationTheme`: sin huecos y con contraste válido. */
   readonly theme: InvitationTheme;
@@ -48,6 +51,8 @@ export function InvitationRenderer({
   readonly musicTitle?: string | null;
   /** De 0 a 100; `null` es el de siempre. */
   readonly musicVolume?: number | null;
+  /** En qué punto está el evento respecto a su día. Las vistas previas lo dejan en `before`. */
+  readonly eventDay?: EventDayPhase;
 }) {
   const gate = blocks.find((block) => block.blockKey === 'welcome');
   const sections = blocks.filter((block) => block.blockKey !== 'welcome');
@@ -59,6 +64,7 @@ export function InvitationRenderer({
       {/* El ancla del «volver arriba». Va aquí y no en la portada porque la portada es una
           variante intercambiable, y el ancla tiene que existir con cualquiera de las cinco. */}
       <main id="inv-top">
+        <EventDayRibbon phase={eventDay} />
         {sections.map((block) => (
           <InvitationBlock key={block.blockKey} block={block} registryId={block.registryId} />
         ))}

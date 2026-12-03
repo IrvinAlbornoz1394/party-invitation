@@ -6,7 +6,8 @@ import { InvitationRenderer } from '@/components/invitation/InvitationRenderer';
 import { InvitationVisitor } from '@/components/invitation/InvitationVisitor';
 import { InvitationUnavailable } from '@/components/marketing/InvitationUnavailable';
 import type { InvitationAccessResult } from '@/domain/events/invitation';
-import { asManagedRsvp } from '@/domain/invitation/blocks/rsvp';
+import { asClosedRsvp, asManagedRsvp } from '@/domain/invitation/blocks/rsvp';
+import { acceptsReplies, eventDayPhase } from '@/domain/invitation/event-day';
 import { assembleInvitation } from '@/domain/invitation/event-content';
 import { resolveInvitationTheme } from '@/domain/invitation/palettes';
 import { resolveInvitation } from '@/infrastructure/container';
@@ -117,21 +118,31 @@ export default async function InvitationPage({ params }: PageProps) {
    * confirmación en línea, responde en la plataforma. Cualquier otro —el enlace general, o una
    * familia de un plan que ya no la incluye— confirma por WhatsApp. Ver `asManagedRsvp`.
    */
+  /*
+   * Y una sobre cuándo: desde el día del evento ya no se confirma —ni por la plataforma ni por
+   * WhatsApp— y la invitación avisa que hoy se celebra o que ya se celebró. Ver `event-day.ts`.
+   * El servidor lo vuelve a comprobar al guardar, así que esto es lo que se ve, no la única puerta.
+   */
+  const phase = eventDayPhase(content.source.startsAt, new Date());
+  const open = acceptsReplies(phase);
+  const managed = open && guest?.canReply === true;
+
   const assembled = assembleInvitation(content.source, content.blocks);
-  const blocks = guest?.canReply
-    ? assembled.map((block) =>
-        block.blockKey === 'rsvp' ? { ...block, content: asManagedRsvp(block.content) } : block,
-      )
-    : assembled;
+  const blocks = assembled.map((block) => {
+    if (block.blockKey !== 'rsvp') return block;
+    if (phase !== 'before') return { ...block, content: asClosedRsvp(block.content, phase) };
+    return managed ? { ...block, content: asManagedRsvp(block.content) } : block;
+  });
 
   return (
-    <InvitationVisitor slug={slug} code={code} guest={guest?.canReply ? guest : null}>
+    <InvitationVisitor slug={slug} code={code} guest={managed ? guest : null}>
       <InvitationRenderer
         theme={resolveInvitationTheme(content.themeTokens, content.paletteKey, content.customColors)}
         blocks={blocks}
         musicUrl={content.musicUrl}
         musicTitle={content.musicTitle}
         musicVolume={content.musicVolume}
+        eventDay={phase}
       />
     </InvitationVisitor>
   );

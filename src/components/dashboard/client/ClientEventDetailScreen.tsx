@@ -69,7 +69,7 @@ export function ClientEventDetailScreen({
 
       {rsvp ? (
         <div className="event-home">
-          <RsvpHero summary={rsvp} base={base} />
+          <RsvpHero summary={rsvp} base={base} closed={isEventDayReached(event)} />
           <div className="event-home__pair">
             <EventFacts event={event} />
             <ShareCard event={event} url={url} compact />
@@ -100,7 +100,16 @@ export function ClientEventDetailScreen({
 }
 
 /** Quién viene: la cifra grande, la barra de lugares y el desglose por familia. */
-function RsvpHero({ summary, base }: { readonly summary: RsvpSummary; readonly base: string }) {
+function RsvpHero({
+  summary,
+  base,
+  closed,
+}: {
+  readonly summary: RsvpSummary;
+  readonly base: string;
+  /** Llegó el día del evento: la invitación ya no recibe confirmaciones. */
+  readonly closed: boolean;
+}) {
   const filled = toPercentage(summary.attendees, summary.seats);
 
   return (
@@ -123,6 +132,12 @@ function RsvpHero({ summary, base }: { readonly summary: RsvpSummary; readonly b
             de {pluralize(summary.seats, 'lugar apartado', 'lugares apartados')}
           </span>
         </p>
+
+        {closed && (
+          <p className="event-card__text">
+            Las confirmaciones cerraron al llegar el día del evento: esta es la cuenta final.
+          </p>
+        )}
 
         <div
           className="rsvp-hero__bar"
@@ -180,6 +195,13 @@ function HeroStat({
       </span>
     </li>
   );
+}
+
+/** Si ya es el día del evento (o pasó): desde entonces la invitación no recibe confirmaciones. */
+function isEventDayReached(event: EventSummary): boolean {
+  const days = daysUntil(event.startsAt);
+
+  return days !== null && days <= 0;
 }
 
 /** La fecha con su cuenta regresiva, y el estado de la invitación. */
