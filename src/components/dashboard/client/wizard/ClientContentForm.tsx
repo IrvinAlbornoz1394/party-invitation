@@ -22,7 +22,7 @@ import {
 } from '@/domain/events/content-hints';
 import type { ContentStep, EventFieldKey, StepField } from '@/domain/events/content-steps';
 import type { EventCollections } from '@/domain/events/event-collections';
-import { fieldAppliesTo, type EditableBlockTexts } from '@/domain/events/event-block-texts';
+import { fieldAppliesTo, fieldFor, type EditableBlockTexts } from '@/domain/events/event-block-texts';
 import type { EventContentDraft } from '@/domain/events/event-content-draft';
 import type { ImageUploadResult } from '@/domain/media/uploaded-image';
 import { BlockTextFields } from '../BlockTextFields';
@@ -501,15 +501,20 @@ export function ClientContentForm({
   const textBlocks = blockTexts
     /* Los textos de una sección oculta no se ofrecen: no se van a ver ni a guardar. */
     .filter((block) => !hiddenSections.has(block.blockKey))
-    .map((block) => ({
-      ...block,
-      fields: block.fields.filter(
-        (field) =>
-          !(CLIENT_TEXTS[block.blockKey] ?? []).includes(field.name) &&
-          /* Con la variante elegida ahora en el selector, aunque no se haya guardado. */
-          fieldAppliesTo(field, currentRegistryId(block.blockKey, variantChoice, block.registryId) ?? block.registryId),
-      ),
-    }))
+    .map((block) => {
+      /* Con la variante elegida ahora en el selector, aunque no se haya guardado. */
+      const registryId = currentRegistryId(block.blockKey, variantChoice, block.registryId) ?? block.registryId;
+
+      return {
+        ...block,
+        fields: block.fields
+          .filter(
+            (field) =>
+              !(CLIENT_TEXTS[block.blockKey] ?? []).includes(field.name) && fieldAppliesTo(field, registryId),
+          )
+          .map((field) => fieldFor(field, registryId)),
+      };
+    })
     .filter((block) => block.fields.length > 0);
 
   return (

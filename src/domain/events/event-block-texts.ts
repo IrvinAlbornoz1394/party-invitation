@@ -8,7 +8,11 @@ import {
   type EventContentSource,
 } from '@/domain/invitation/event-content';
 import { HERO_PHOTO_EFFECT_VARIANTS } from '@/domain/invitation/blocks/hero';
-import { WELCOME_PHOTO_VEIL_VARIANTS } from '@/domain/invitation/blocks/welcome';
+import {
+  WELCOME_PHOTO_VEIL_VARIANTS,
+  WELCOME_SCRIM_VARIANTS,
+  WELCOME_VEIL_DEFAULTS,
+} from '@/domain/invitation/blocks/welcome';
 
 /**
  * Los textos que cada sección guarda por su cuenta: el rótulo, el título, la bajada, la nota.
@@ -82,6 +86,13 @@ export interface BlockTextField {
   /** Para `color`: qué se usa mientras está vacío («El del tema», «Automático»). */
   readonly emptyLabel?: string;
   /**
+   * Para `percent`: lo que pone el diseño, por variante, para enseñarlo en la barra mientras está
+   * vacío. Sin la variante en la tabla, `DEFAULT_VEIL_STRENGTH`. Lo resuelve `fieldFor`.
+   */
+  readonly percentDefaults?: Readonly<Record<string, number>>;
+  /** El de `percentDefaults` para la variante elegida ahora; lo pone `fieldFor`. */
+  readonly percentDefault?: number;
+  /**
    * Las variantes (`registry_id`) en que el campo tiene sentido. Sin esto, en todas. Es lo que
    * esconde «Efectos sobre la foto» en las portadas que no ponen nada encima de la foto.
    */
@@ -98,6 +109,13 @@ export interface BlockTextField {
  */
 export function fieldAppliesTo(field: BlockTextField, registryId: string): boolean {
   return !field.onlyFor || field.onlyFor.includes(registryId);
+}
+
+/** El campo tal como se enseña con esa variante: con la intensidad que le pone su diseño. */
+export function fieldFor<F extends BlockTextField>(field: F, registryId: string): F {
+  const percentDefault = field.percentDefaults?.[registryId];
+
+  return percentDefault === undefined ? field : { ...field, percentDefault };
 }
 
 type TextFieldTable = {
@@ -135,15 +153,16 @@ const TEXT_FIELDS: TextFieldTable = {
       kind: 'color',
       label: 'Color del velo',
       emptyLabel: 'El del tema',
-      help: 'La capa que el diseño pone sobre la foto para que el texto se lea. Un velo del tono de la foto se nota menos que uno negro.',
+      help: 'La capa de color que el diseño pone sobre la foto. Sin color propio usa el del tema.',
       onlyFor: WELCOME_PHOTO_VEIL_VARIANTS,
     },
     {
       name: 'photoVeilStrength',
       kind: 'percent',
       label: 'Intensidad del velo',
-      help: 'Qué tan sólido es en su punto más denso, donde va el texto. Súbela si el texto no se lee; bájala si tapa la foto.',
+      help: 'Qué tan sólida es la capa sobre la foto. Súbela si el texto no se lee; bájala si quieres que se vea más la foto.',
       onlyFor: WELCOME_PHOTO_VEIL_VARIANTS,
+      percentDefaults: WELCOME_VEIL_DEFAULTS,
     },
     {
       name: 'photoTextColor',
@@ -151,7 +170,7 @@ const TEXT_FIELDS: TextFieldTable = {
       label: 'Color del texto sobre la foto',
       emptyLabel: 'Automático',
       help: 'Automático usa el del tema, o blanco o negro según el color del velo. Solo lo ves tú: el cliente no.',
-      onlyFor: WELCOME_PHOTO_VEIL_VARIANTS,
+      onlyFor: WELCOME_SCRIM_VARIANTS,
       platformOnly: true,
     },
   ],

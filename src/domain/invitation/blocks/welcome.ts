@@ -85,21 +85,44 @@ export const welcomeContentSchema = z.object({
 });
 
 /**
- * Las variantes que pintan un velo con el color `overlay` del tema encima de la foto (o del fondo
- * de color cuando no hay foto): las del `inv-scrim` y `spotlight`, con su degradado y su foco.
- * Las demás —sobres, cartas, arcos, papelería— enmarcan la foto sin nada encima.
+ * Las variantes con una capa de color encima de la foto, y la intensidad que le pone el diseño
+ * (en %, la que enseña la barra mientras no se ajusta). Hay dos familias:
+ *
+ * - **Velo** (`inv-scrim`, el degradado y el foco de `spotlight`): sale del color `overlay` del
+ *   tema y se ajusta con las variables de `photoVeilStyle`. 62 es su punto más denso.
+ * - **Capa lisa** (`letter`, `envelope`, `botanical`, `arbor`, `reel`): el forro, el papel o la
+ *   película del diseño, encima de la foto con alfa. Se pinta con `photoWash`; cada una con su
+ *   color del tema y su intensidad, que reproduce lo que se veía antes.
+ *
+ * Las demás —el arco de `veil`, la máscara de `dear`, la papelería sin foto— no tapan la foto.
  */
-export const WELCOME_PHOTO_VEIL_VARIANTS: readonly string[] = [
-  'welcome.band',
-  'welcome.countdown',
-  'welcome.crown',
-  'welcome.filigree',
-  'welcome.gilded',
-  'welcome.luminous',
-  'welcome.monogram',
-  'welcome.spotlight',
-  'welcome.torn',
-];
+export const WELCOME_VEIL_DEFAULTS: Readonly<Record<string, number>> = {
+  'welcome.band': 62,
+  'welcome.countdown': 62,
+  'welcome.crown': 62,
+  'welcome.filigree': 62,
+  'welcome.gilded': 62,
+  'welcome.luminous': 62,
+  'welcome.monogram': 62,
+  'welcome.spotlight': 62,
+  'welcome.torn': 62,
+  'welcome.letter': 80,
+  'welcome.envelope': 75,
+  'welcome.botanical': 92,
+  'welcome.arbor': 92,
+  'welcome.reel': 70,
+};
+
+/** Las que tienen capa sobre la foto: donde salen el color y la intensidad. */
+export const WELCOME_PHOTO_VEIL_VARIANTS: readonly string[] = Object.keys(WELCOME_VEIL_DEFAULTS);
+
+/**
+ * Las del velo con degradado, que es donde la letra va directamente sobre la foto: solo en estas
+ * sale el color del texto. En las de capa lisa el texto va sobre el sobre o la tarjeta.
+ */
+export const WELCOME_SCRIM_VARIANTS: readonly string[] = WELCOME_PHOTO_VEIL_VARIANTS.filter(
+  (variant) => WELCOME_VEIL_DEFAULTS[variant] === 62,
+);
 
 /** El contenido de una bienvenida, ya validado y con los valores por defecto puestos. */
 export type WelcomeContent = z.output<typeof welcomeContentSchema>;

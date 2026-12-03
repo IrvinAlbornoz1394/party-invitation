@@ -95,7 +95,7 @@ export function BlockTextFields({
 
         /* Un porcentaje: vacío es lo del diseño, que se enseña en la barra sin guardarlo. */
         if (field.kind === 'percent') {
-          const shown = value === '' ? DEFAULT_VEIL_STRENGTH : Number(value);
+          const shown = value === '' ? (field.percentDefault ?? DEFAULT_VEIL_STRENGTH) : Number(value);
 
           return (
             <div className="dash-form__field" key={field.name}>

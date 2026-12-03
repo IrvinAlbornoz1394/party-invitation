@@ -48,6 +48,24 @@ export interface PhotoVeilSettings {
   readonly photoTextColor: string | null;
 }
 
+/**
+ * La capa de color **lisa** que algunas variantes ponen sobre la foto —el forro del sobre, el
+ * papel de `botanical`—, como `background` para esa capa.
+ *
+ * Antes eran la foto con `opacity` sobre un fondo de color; ahora son la foto entera y encima el
+ * color con alfa, que es lo mismo a la vista (foto × 0.2 + color × 0.8) y deja cambiar el color y
+ * la intensidad sin tocar la foto. `theme` es lo que pone el diseño: su color y su intensidad.
+ */
+export function photoWash(
+  content: PhotoVeilSettings,
+  theme: { readonly color: string; readonly strength: number },
+): string {
+  const base = content.photoVeilColor ?? theme.color;
+  const alpha = (content.photoVeilStrength ?? theme.strength) / 100;
+
+  return `rgb(from ${base} r g b / ${alpha})`;
+}
+
 export function photoVeilStyle(content: PhotoVeilSettings): CSSProperties | undefined {
   const variables: Record<string, string> = {};
   const { photoVeilColor: veil, photoVeilStrength: strength, photoTextColor: text } = content;

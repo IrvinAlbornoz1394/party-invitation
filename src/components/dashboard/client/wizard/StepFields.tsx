@@ -11,7 +11,7 @@ import type { DetailItem } from '@/domain/invitation/blocks/details';
 import type { DresscodeSwatch } from '@/domain/invitation/blocks/dresscode';
 import type { GiftRegistry } from '@/domain/invitation/blocks/gifts';
 import type { Protagonist } from '@/domain/invitation/blocks/protagonists';
-import { fieldAppliesTo, type EditableBlockTexts } from '@/domain/events/event-block-texts';
+import { fieldAppliesTo, fieldFor, type EditableBlockTexts } from '@/domain/events/event-block-texts';
 import type { EventContentDraft } from '@/domain/events/event-content-draft';
 import { BlockTextFields } from '../BlockTextFields';
 import { CollectionEditor } from '../CollectionEditor';
@@ -223,7 +223,7 @@ export function StepFields({
     ...found,
     fields: found.fields
       .filter((field) => shown(field.name) && fieldAppliesTo(field, registryId ?? found.registryId))
-      .map((field) => ({ ...field, ...textOverrides?.[field.name] })),
+      .map((field) => ({ ...fieldFor(field, registryId ?? found.registryId), ...textOverrides?.[field.name] })),
   };
 
   /*

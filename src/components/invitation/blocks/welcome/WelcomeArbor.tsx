@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { requireDesignAsset } from '@/lib/design-assets';
 import { BlockImage } from '../../shared/BlockImage';
+import { photoWash } from '../../shared/photo-veil-style';
 import { DesignAsset } from '../../shared/DesignAsset';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { hasText } from '../../shared/has-text';
@@ -40,9 +41,14 @@ export function WelcomeArbor({ content }: WelcomeVariantProps) {
             <BlockImage
               image={content.image}
               priority
-              className="-z-20 scale-105 opacity-25 blur-[5px]"
+              className="-z-20 scale-105 blur-[5px]"
             />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-inv-bg/70" />
+            {/* El fondo encima de la foto: lo que antes eran la foto al 25% y el fondo al 70%. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10"
+              style={{ background: photoWash(content, { color: 'var(--inv-color-background)', strength: 92 }) }}
+            />
           </>
         ) : null
       }

@@ -1,4 +1,5 @@
 import { BlockImage } from '../../shared/BlockImage';
+import { photoWash } from '../../shared/photo-veil-style';
 import { hasText } from '../../shared/has-text';
 import { WaxSeal } from './envelope-parts';
 import { PAPER_SHEEN, sealMarkOf, sealMonogram } from './envelope-paper';
@@ -39,7 +40,16 @@ export function WelcomeLetter({ content }: WelcomeVariantProps) {
       backdrop={
         <div aria-hidden="true" className="inv-letter-backdrop absolute inset-0 -z-10">
           <div className="absolute inset-0 bg-inv-primary" />
-          {content.image && <BlockImage image={content.image} priority className="opacity-20" />}
+          {/* El forro del sobre, encima de la foto: su color y su intensidad se ajustan. */}
+          {content.image && (
+            <>
+              <BlockImage image={content.image} priority />
+              <div
+                className="absolute inset-0"
+                style={{ background: photoWash(content, { color: 'var(--inv-color-primary)', strength: 80 }) }}
+              />
+            </>
+          )}
           {/* Un viñeteado: el sobre queda en la luz y los bordes en penumbra. */}
           <div className="absolute inset-0 [background:radial-gradient(70%_60%_at_50%_50%,transparent,rgb(0_0_0/0.35))]" />
         </div>

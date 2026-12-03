@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { BlockImage } from '../../shared/BlockImage';
+import { photoWash } from '../../shared/photo-veil-style';
 import { WelcomeOpenButton, WelcomeShell, type WelcomeVariantProps } from './welcome-parts';
 import { initials } from './welcome-name';
 import { hasText } from '../../shared/has-text';
@@ -36,7 +37,14 @@ export function WelcomeEnvelope({ content }: WelcomeVariantProps) {
           {/* El color del tema es el forro del sobre; la foto, si la hay, solo lo matiza. */}
           <div aria-hidden="true" className="absolute inset-0 -z-20 bg-inv-primary" />
           {content.image && (
-            <BlockImage image={content.image} priority className="-z-10 opacity-25" />
+            <>
+              <BlockImage image={content.image} priority className="-z-10" />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10"
+                style={{ background: photoWash(content, { color: 'var(--inv-color-primary)', strength: 75 }) }}
+              />
+            </>
           )}
         </>
       }
