@@ -466,9 +466,11 @@ export function ClientContentForm({
   const previewKey = `${state.status}-${state.message}-${autosaved}-${previewBlock ?? 'todo'}`;
   const previewBase = `/panel/eventos/${eventId}/vista`;
   const previewSrc = previewBlock ? `${previewBase}?bloque=${previewBlock}` : previewBase;
-  const currentVariants = variants?.find(
-    (choice) => choice.blockKey === previewBlock && choice.options.length > 1,
-  );
+  /* El diseño de una sección solo se cambia en «Contenido», donde se configura cada sección. */
+  const currentVariants =
+    view.stage === 2
+      ? variants?.find((choice) => choice.blockKey === previewBlock && choice.options.length > 1)
+      : undefined;
 
   const lastStageTwo = stageTwoSteps.length - 1;
   const firstStageTwo: View = stageTwoSteps.length > 0 ? { stage: 2, index: 0 } : { stage: 3 };
@@ -749,11 +751,12 @@ export function ClientContentForm({
             </div>
 
             {/*
-              Solo en el teléfono (ver `.section-tools` en `content-editor.css`): el diseño de la
-              sección y la vista previa, al final de lo que se llena. En pantallas anchas siguen en
-              la columna de la derecha, junto al teléfono.
+              Solo en el teléfono (ver `.section-tools` en `content-editor.css`) y solo en
+              «Contenido»: el diseño de la sección y la vista previa, al final de lo que se llena.
+              En las demás etapas no hay sección que diseñar ni que mirar. En pantallas anchas
+              siguen en la columna de la derecha, junto al teléfono.
             */}
-            {view.stage !== 4 && (
+            {view.stage === 2 && (
               <div className="section-tools">
                 {currentVariants && (
                   <VariantPicker
