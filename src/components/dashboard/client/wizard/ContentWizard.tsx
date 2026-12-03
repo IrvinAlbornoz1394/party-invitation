@@ -3,6 +3,7 @@
 import {
   useActionState,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -235,6 +236,18 @@ export function ContentWizard({
      contador de pulsaciones, el `<iframe>` se habría remontado en cada tecla. */
   const [autosaved, setAutosaved] = useState(0);
   const [autosave, setAutosave] = useState<'idle' | 'saving'>('idle');
+  /* La fecha y la hora, compartidas entre la portada y el paso «Fecha». Ver `StepField.mirror`. */
+  const [when, setWhen] = useState<Record<'date' | 'time', string>>(() => ({
+    date: draft.date ?? '',
+    time: draft.time ?? '',
+  }));
+  const dateTime = useMemo(
+    () => ({
+      values: when,
+      onChange: (field: 'date' | 'time', value: string) => setWhen((current) => ({ ...current, [field]: value })),
+    }),
+    [when],
+  );
   const formRef = useRef<HTMLFormElement>(null);
   /* Hasta qué edición se guardó ya. Sin esto, al terminar un guardado explícito el efecto se
      vuelve a montar y escribe otra vez exactamente lo mismo. */
@@ -514,6 +527,7 @@ export function ContentWizard({
                         uploadImage={uploadImage}
                         uploadMusic={uploadMusic}
                         onEdit={markEdited}
+                        dateTime={dateTime}
                         onQuietEdit={markQuietEdit}
                       />
                     </SectionCard>
@@ -562,6 +576,7 @@ export function ContentWizard({
                       setLists={changeLists}
                       uploadImage={uploadImage}
                       onEdit={markEdited}
+                      dateTime={dateTime}
                       pendingExamples={pendingExamples}
                       dismissExample={dismissExample}
                       registryId={
