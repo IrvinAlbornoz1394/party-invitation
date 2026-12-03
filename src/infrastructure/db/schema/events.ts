@@ -149,6 +149,11 @@ export const events = pgTable(
     musicTitle: text('music_title'),
     /** De 0 a 100. `null` es el volumen de siempre. Ver el incremento `2026-12-02_volumen_musica`. */
     musicVolume: smallint('music_volume'),
+    /**
+     * El mensaje para mandar cada invitación por WhatsApp desde la lista de invitados. `null`: el
+     * sugerido del código (`DEFAULT_GUEST_INVITE_MESSAGE`). Incremento `2026-12-03_invitacion_enviada`.
+     */
+    guestInviteMessage: text('guest_invite_message'),
 
     heroImageUrl: text('hero_image_url'),
     storyImageUrl: text('story_image_url'),

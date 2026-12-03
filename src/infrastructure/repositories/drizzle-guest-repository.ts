@@ -111,7 +111,7 @@ export class DrizzleGuestRepository implements GuestRepository {
   async loadGuestList(scope: TenantScope, eventId: string): Promise<GuestList | null> {
     return withTenant(scope, async (tx) => {
       const event = await tx.execute<Row>(
-        sql`select id, title, slug, status::text as status,
+        sql`select id, title, slug, status::text as status, guest_invite_message,
                    coalesce(
                      nullif(celebrant_full_name, ''),
                      concat_ws(' ', celebrant_name, nullif(celebrant_last_name, ''))
@@ -125,7 +125,7 @@ export class DrizzleGuestRepository implements GuestRepository {
 
       const groups = await tx.execute<Row>(
         sql`select g.id, g.name, g.invite_code, g.max_adults + g.max_children as seats,
-                   g.phone, g.notes,
+                   g.phone, g.notes, g.invitation_sent_at,
                    latest.status, latest.adults_count, latest.message, latest.created_at
               from public.guest_groups g
               left join (${LATEST_REPLIES(eventId)}) latest on latest.guest_group_id = g.id
@@ -139,6 +139,7 @@ export class DrizzleGuestRepository implements GuestRepository {
         celebrant: row.celebrant as string,
         eventSlug: row.slug as string,
         eventStatus: row.status as string,
+        inviteMessage: (row.guest_invite_message as string | null) ?? null,
         groups: groups.rows.map(toGuestGroup),
       };
     });
@@ -206,6 +207,32 @@ export class DrizzleGuestRepository implements GuestRepository {
                    phone = ${draft.phone},
                    notes = ${draft.notes}
              where id = ${groupId}::uuid and event_id = ${eventId}::uuid
+         returning id`,
+      );
+
+      return result.rows.length > 0;
+    });
+  }
+
+  async markSent(scope: TenantScope, eventId: string, groupId: string, sent: boolean): Promise<boolean> {
+    return withTenant(scope, async (tx) => {
+      /* `coalesce` al marcar: volver a enviar no mueve la fecha del primer envío. */
+      const result = await tx.execute<Row>(
+        sql`update public.guest_groups
+               set invitation_sent_at = case when ${sent} then coalesce(invitation_sent_at, now()) else null end
+             where id = ${groupId}::uuid and event_id = ${eventId}::uuid
+         returning id`,
+      );
+
+      return result.rows.length > 0;
+    });
+  }
+
+  async saveInviteMessage(scope: TenantScope, eventId: string, message: string | null): Promise<boolean> {
+    return withTenant(scope, async (tx) => {
+      const result = await tx.execute<Row>(
+        sql`update public.events set guest_invite_message = ${message}
+             where id = ${eventId}::uuid
          returning id`,
       );
 
@@ -322,6 +349,7 @@ function toGuestGroup(row: Row): GuestGroup {
     seats: Number(row.seats),
     phone: (row.phone as string | null) ?? null,
     notes: (row.notes as string | null) ?? null,
+    sentAt: row.invitation_sent_at ? new Date(row.invitation_sent_at as string) : null,
     reply:
       status === 'confirmed' || status === 'declined'
         ? {

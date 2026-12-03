@@ -3,7 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import type { ActionState } from '@/app/action-state';
-import { deleteGuestGroup, saveGuestGroup } from '@/infrastructure/container';
+import {
+  deleteGuestGroup,
+  markInvitationSent,
+  saveGuestGroup,
+  saveGuestInviteMessage,
+} from '@/infrastructure/container';
 import { requireEventAccess } from '@/lib/auth/current-session';
 
 /**
@@ -59,6 +64,49 @@ export async function deleteGuestGroupAction(
   revalidateGuests(eventId);
 
   return { status: 'success', message: 'Quitamos la invitación de la lista.' };
+}
+
+/**
+ * Marcar que a una familia ya se le envió su invitación (o quitar la marca).
+ *
+ * El botón «Enviar por WhatsApp» la llama al abrir WhatsApp: no hay forma de saber desde la web
+ * si el mensaje salió, así que el menú de la fila deja corregirlo a mano.
+ */
+export async function markInvitationSentAction(
+  eventId: string,
+  groupId: string,
+  sent: boolean,
+): Promise<ActionState> {
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  const marked = await markInvitationSent.execute(scope, eventId, groupId, sent);
+
+  if (!marked) notFound();
+
+  revalidatePath(`/panel/eventos/${eventId}/invitados`);
+
+  return {
+    status: 'success',
+    message: sent ? 'Marcada como enviada.' : 'Marcada como pendiente de enviar.',
+  };
+}
+
+/** Guardar el mensaje de WhatsApp de las invitaciones. Vacío vuelve al sugerido. */
+export async function saveGuestInviteMessageAction(eventId: string, message: string): Promise<ActionState> {
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  const result = await saveGuestInviteMessage.execute(scope, eventId, message);
+
+  if (result.outcome === 'not-found') notFound();
+  if (result.outcome === 'invalid') return { status: 'error', message: result.reason };
+
+  revalidatePath(`/panel/eventos/${eventId}/invitados`);
+
+  return { status: 'success', message: 'Guardamos tu mensaje.' };
 }
 
 /** La lista y todo lo que cuenta con ella: el resumen de confirmaciones y la ficha del evento. */

@@ -1,0 +1,329 @@
+/* ── Lista de invitados (`GuestsScreen.tsx`) ─────────────────────────────────
+   Tabla en pantallas anchas y una tarjeta por familia en el teléfono. Las cifras de arriba se
+   compactan en el teléfono para que la lista empiece a la vista y no tres pantallas más abajo. */
+
+/* ── Cifras ─────────────────────────────────────────────────────────────── */
+.guests-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--dash-gap);
+  margin-bottom: var(--dash-gap);
+}
+
+.guests-stat {
+  display: grid;
+  grid-template-areas:
+    'icon label'
+    'icon value';
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  min-width: 0;
+  padding: 14px var(--dash-gap);
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-surface);
+  box-shadow: var(--dash-shadow);
+}
+
+/* Las dos que se vienen a mirar: fondo del tono y borde del mismo color, sin gritar. */
+.guests-stat[data-highlight].guests-stat--sage {
+  border-color: #c9ddcf;
+  background: #f3f8f4;
+}
+.guests-stat[data-highlight].guests-stat--gold {
+  border-color: #ead9b3;
+  background: #fcf7ec;
+}
+
+.guests-stat__icon {
+  display: grid;
+  grid-area: icon;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.guests-stat__label {
+  grid-area: label;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--dash-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guests-stat__value {
+  display: flex;
+  grid-area: value;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  font: 400 28px/1.05 var(--font-display);
+  color: var(--dash-ink);
+  font-variant-numeric: tabular-nums;
+}
+.guests-stat__suffix {
+  overflow: hidden;
+  font: 400 12px/1 var(--font-body);
+  color: var(--dash-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .guests-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Filtro y mensaje ───────────────────────────────────────────────────── */
+.guests-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--dash-gap-sm);
+  margin-bottom: var(--dash-gap-sm);
+}
+.guests-filter .ant-segmented {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.guests-filter__message {
+  margin-left: auto;
+}
+
+/* ── Escritorio: tabla ──────────────────────────────────────────────────── */
+.guests-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+/* «Enviar por WhatsApp» en el verde de WhatsApp: se reconoce sin leerlo. Ya enviada, pasa a
+   contorno («Reenviar»): sigue a mano, pero deja de ser lo primero que pide la fila. */
+.guests-send.ant-btn-primary {
+  border-color: #1f9d55;
+  background: #1f9d55;
+}
+.guests-send.ant-btn-primary:not(:disabled):hover {
+  border-color: #188548;
+  background: #188548;
+}
+.guests-send[data-sent] {
+  color: #1f7a45;
+}
+
+/* ── Teléfono: tarjetas ─────────────────────────────────────────────────── */
+.guests-cards {
+  display: none;
+}
+
+.guests-cards__list {
+  display: grid;
+  gap: var(--dash-gap-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.guests-cards__empty-title {
+  margin: 0 0 4px;
+  font-weight: 600;
+  color: var(--dash-ink);
+}
+.guests-cards__empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--dash-muted);
+}
+
+.guest-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 14px 14px 16px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-surface);
+  box-shadow: var(--dash-shadow);
+}
+.guest-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.guest-card__who {
+  min-width: 0;
+}
+.guest-card__name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--dash-ink);
+}
+.guest-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--dash-muted);
+}
+.guest-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.guest-card__status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.guest-card__notes {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 12.5px;
+  color: var(--dash-ink-soft);
+}
+.guest-card__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.guest-card__actions .ant-btn {
+  height: 42px;
+}
+
+@media (max-width: 767px) {
+  .guests-table {
+    display: none;
+  }
+  .guests-cards {
+    display: block;
+  }
+
+  .guests-stats {
+    gap: 8px;
+  }
+  .guests-stat {
+    column-gap: 10px;
+    padding: 10px 12px;
+  }
+  .guests-stat__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .guests-stat__icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .guests-stat__value {
+    font-size: 22px;
+  }
+  /* «de 40 lugares» no cabe junto al número en media pantalla: se queda en la etiqueta de arriba. */
+  .guests-stat__suffix {
+    font-size: 11px;
+  }
+
+  .guests-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .guests-filter__message {
+    margin-left: 0;
+  }
+  .guests-filter .ant-segmented {
+    display: flex;
+  }
+  .guests-filter .ant-segmented-group {
+    flex: 1;
+  }
+  .guests-filter .ant-segmented-item {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ── Modal del mensaje (`GuestMessageDialog.tsx`) ───────────────────────── */
+.guest-message__tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.guest-message__token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--dash-border);
+  border-radius: 999px;
+  background: var(--dash-surface);
+  color: var(--dash-ink-soft);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.guest-message__token:hover {
+  border-color: var(--dash-accent);
+  color: var(--dash-accent);
+}
+.guest-message__token code {
+  font-size: 12px;
+  color: var(--dash-accent);
+}
+
+.guest-message__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 18px 0 14px;
+}
+.guest-message__tools .ant-btn-link {
+  padding-inline: 0;
+}
+.guest-message__warn {
+  font-size: 12px;
+  color: #9a7738;
+}
+
+.guest-message__preview {
+  display: grid;
+  gap: 6px;
+}
+.guest-message__preview-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dash-muted);
+}
+/* El fondo de un chat y la burbuja de un mensaje enviado: se lee como lo verá la familia. */
+.guest-message__chat {
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: var(--dash-radius-sm);
+  background: #efe7dd;
+}
+.guest-message__bubble {
+  position: relative;
+  max-width: 88%;
+  margin: 0 0 0 auto;
+  padding: 8px 10px;
+  border-radius: 10px 2px 10px 10px;
+  background: #d9fdd3;
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.08);
+  color: #111b21;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

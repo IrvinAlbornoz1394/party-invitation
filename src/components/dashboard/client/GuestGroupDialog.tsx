@@ -9,9 +9,9 @@ import { MAX_GROUP_SEATS, type GuestGroup } from '@/domain/guests/guest-group';
 /**
  * Dar de alta o editar una familia.
  *
- * Lo mínimo que hace falta para repartir su enlace: cómo se llama y cuántos lugares tiene. El
- * WhatsApp es para mandárselo en un toque desde la lista, y las notas son del organizador —la
- * familia nunca las ve—.
+ * Lo mínimo que hace falta para repartir su enlace: cómo se llama, cuántos lugares tiene y su
+ * WhatsApp —obligatorio: es por donde se le manda la invitación—. Las notas son del organizador
+ * —la familia nunca las ve—.
  */
 export function GuestGroupDialog({
   open,
@@ -103,7 +103,7 @@ export function GuestGroupDialog({
         </p>
 
         <label className="dash-form__label" htmlFor="guest-phone">
-          WhatsApp <span className="dash-form__hint">(opcional)</span>
+          WhatsApp
         </label>
         <Input
           id="guest-phone"
@@ -113,10 +113,11 @@ export function GuestGroupDialog({
           placeholder="999 123 4567"
           defaultValue={group?.phone ?? ''}
           autoComplete="off"
+          required
           aria-describedby="guest-phone-help"
         />
         <p className="dash-form__help" id="guest-phone-help">
-          Para mandarle su enlace desde la lista con un toque.
+          Por aquí le mandas su invitación desde la lista, con un toque.
         </p>
 
         <label className="dash-form__label" htmlFor="guest-notes">
