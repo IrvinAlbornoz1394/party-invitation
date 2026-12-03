@@ -1,5 +1,6 @@
 import {
   Bell,
+  Camera,
   Settings,
   CalendarDays,
   KeyRound,
@@ -104,6 +105,8 @@ const SECTIONS: readonly EventSection[] = [
   // Gestión: lo de Premium. El visor las ve todas, en lectura.
   { key: 'invitados', label: 'Invitados', icon: Users, path: '/invitados', feature: 'gestion_invitados', roles: EVERYONE },
   { key: 'confirmaciones', label: 'Confirmaciones', icon: ListChecks, path: '/confirmaciones', feature: 'panel_confirmaciones', roles: EVERYONE },
+  /* El QR de las mesas y el álbum que se llena con él: va con `album_colaborativo` (Premium). */
+  { key: 'fotos', label: 'Fotos de invitados', icon: Camera, path: '/fotos', feature: 'album_colaborativo', roles: EVERYONE },
   { key: 'mesas', label: 'Mesas', icon: Table2, path: '/mesas', feature: 'gestion_mesas', roles: EVERYONE, pending: true },
   { key: 'recordatorios', label: 'Recordatorios', icon: Bell, path: '/recordatorios', feature: 'recordatorios', roles: WRITERS, pending: true },
 ];

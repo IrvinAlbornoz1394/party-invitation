@@ -154,7 +154,10 @@ declare
     'guestbook_entries',
     -- El enlace del cliente (`increments/2026-11-18_enlace_del_cliente.sql`). Lo crea el admin en
     -- el contexto autorizado del cliente; se canjea por `app.redeem_content_link`, sin contexto.
-    'content_links'
+    'content_links',
+    -- Las fotos de los invitados (`increments/2026-12-04_fotos_de_invitados.sql`). Se escriben desde
+    -- la página pública del QR con el contexto que fija `app.resolve_photo_access`.
+    'guest_photos'
   ];
   t text;
 begin
@@ -321,7 +324,8 @@ grant select, insert, update, delete on
   public.table_assignments,
   public.reminder_schedules,
   public.reminder_deliveries,
-  public.guestbook_entries
+  public.guestbook_entries,
+  public.guest_photos
 to mievento_app;
 
 -- Los enlaces del cliente guardan el hash de una credencial, así que van sellados como las
@@ -1622,6 +1626,85 @@ begin
 end;
 $$;
 
+-- ── La página de fotos de los invitados (el QR de las mesas) ─────────────────
+--
+-- Como `resolve_invitation_access`, pero con el código de fotos del evento (`events.photo_code`,
+-- incremento `2026-12-04_fotos_de_invitados`), y con el mismo límite de fallos por IP sobre la
+-- misma tabla de intentos: quien prueba códigos de fotos gasta el mismo presupuesto que quien
+-- prueba códigos de invitación.
+--
+-- Solo responde `event_id` si la invitación está publicada y vigente. Si el código es bueno pero
+-- no está disponible, responde `code_matched = true` sin evento: la página dice «ya no recibe fotos» y
+-- no carga nada más. Un código que no casa responde `code_matched = false`.
+drop function if exists app.resolve_photo_access(text, text, inet);
+
+create or replace function app.resolve_photo_access(
+  p_slug      text,
+  p_code      text,
+  p_client_ip inet default null
+)
+returns table (
+  event_id     uuid,
+  client_id    uuid,
+  rate_limited boolean,
+  code_matched boolean
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  v_window       constant interval := interval '15 minutes';
+  v_max_failures constant integer  := 20;
+  v_failures     integer;
+  v_event_id     uuid;
+  v_org_id       uuid;
+  v_status       text;
+  v_expired      boolean;
+begin
+  if p_client_ip is not null then
+    select count(*) into v_failures
+    from public.invitation_access_attempts a
+    where a.client_ip = p_client_ip
+      and a.succeeded = false
+      and a.created_at > now() - v_window;
+
+    if v_failures >= v_max_failures then
+      insert into public.invitation_access_attempts (slug, client_ip, succeeded)
+      values (p_slug, p_client_ip, false);
+
+      return query select null::uuid, null::uuid, true, false;
+      return;
+    end if;
+  end if;
+
+  select e.id, e.client_id, e.status::text,
+         e.expires_at is not null and e.expires_at <= now()
+    into v_event_id, v_org_id, v_status, v_expired
+  from public.events e
+  where e.slug = p_slug
+    and e.photo_code = p_code
+    and e.deleted_at is null
+  limit 1;
+
+  -- Solo los fallos cuentan para el límite; una subida de diez fotos no debe gastarlo.
+  if v_event_id is null then
+    insert into public.invitation_access_attempts (slug, client_ip, succeeded)
+    values (p_slug, p_client_ip, false);
+
+    return query select null::uuid, null::uuid, false, false;
+    return;
+  end if;
+
+  if v_status <> 'published' or v_expired then
+    return query select null::uuid, null::uuid, false, true;
+    return;
+  end if;
+
+  return query select v_event_id, v_org_id, false, true;
+end;
+$$;
+
 -- ── A quién avisar de lo que pasa en la plataforma ────────────────────────────
 --
 -- Devuelve el correo de cada cuenta de plataforma activa. Hoy la usa un solo aviso: el que
@@ -2705,6 +2788,7 @@ grant execute on function app.create_client(text, text, text, text, text, text, 
 grant execute on function app.update_client(text, uuid, text, text, text, inet) to mievento_app;
 grant execute on function app.revoke_user_sessions(uuid, uuid, uuid) to mievento_app;
 grant execute on function app.resolve_invitation_access(text, text, inet) to mievento_app;
+grant execute on function app.resolve_photo_access(text, text, inet) to mievento_app;
 grant execute on function app.current_client_id() to mievento_app;
 grant execute on function app.current_event_id() to mievento_app;
 grant execute on function app.submit_prospect(text, text, text, text, date, text, text, text, text, inet) to mievento_app;

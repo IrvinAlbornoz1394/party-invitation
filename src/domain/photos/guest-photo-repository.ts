@@ -1,0 +1,43 @@
+import type { TenantScope } from '@/domain/auth/actor';
+import type {
+  GuestPhotoAlbum,
+  GuestPhotoPageResult,
+  GuestPhotoUploadResult,
+} from './guest-photo';
+
+export interface GuestPhotoAccess {
+  readonly slug: string;
+  readonly code: string;
+  readonly clientIp: string | null;
+  /** El teléfono, si ya trae su cookie. */
+  readonly deviceId: string | null;
+}
+
+export interface GuestPhotoRepository {
+  /** La página pública: si el código abre y cuántas le quedan a este teléfono. */
+  openPage(access: GuestPhotoAccess): Promise<GuestPhotoPageResult>;
+
+  /**
+   * Registra una foto y la guarda con `store`, todo o nada: los topes se cuentan con el teléfono
+   * bloqueado y, si `store` falla, el registro no queda.
+   */
+  upload(
+    access: GuestPhotoAccess & { readonly deviceId: string },
+    photo: { readonly uploaderName: string | null; readonly byteSize: number },
+    store: (keys: { readonly full: string; readonly thumb: string }) => Promise<void>,
+  ): Promise<GuestPhotoUploadResult>;
+
+  loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null>;
+  setPhotoCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
+  findPhotoKeys(
+    scope: TenantScope,
+    eventId: string,
+    photoId: string,
+  ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+  /** Borra el registro y devuelve las claves para quitar los archivos. */
+  deletePhoto(
+    scope: TenantScope,
+    eventId: string,
+    photoId: string,
+  ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+}

@@ -154,6 +154,11 @@ export const events = pgTable(
      * sugerido del código (`DEFAULT_GUEST_INVITE_MESSAGE`). Incremento `2026-12-03_invitacion_enviada`.
      */
     guestInviteMessage: text('guest_invite_message'),
+    /**
+     * El código del QR de fotos de las mesas (`/<slug>/fotos/<código>`). `null`: apagado.
+     * Distinto del de la invitación a propósito. Incremento `2026-12-04_fotos_de_invitados`.
+     */
+    photoCode: text('photo_code'),
 
     heroImageUrl: text('hero_image_url'),
     storyImageUrl: text('story_image_url'),

@@ -13,6 +13,7 @@ export * from './seating';
 export * from './security';
 export * from './clients';
 export * from './content-links';
+export * from './photos';
 
 /**
  * Tablas con `client_id` que deben quedar sujetas a Row-Level Security.
@@ -48,6 +49,7 @@ export const TENANT_TABLES = [
   'reminder_deliveries',
   'guestbook_entries',
   'content_links',
+  'guest_photos',
 ] as const;
 
 /**

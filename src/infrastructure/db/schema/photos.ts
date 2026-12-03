@@ -1,0 +1,36 @@
+import { foreignKey, index, inet, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { events } from './events';
+
+/**
+ * Las fotos que suben los invitados desde el QR de las mesas.
+ *
+ * Los archivos viven en el almacenamiento privado (no en `/media`, que es público); aquí queda el
+ * registro para contarlas por teléfono, listarlas en el panel y borrarlas. Incremento
+ * `2026-12-04_fotos_de_invitados`.
+ */
+export const guestPhotos = pgTable(
+  'guest_photos',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    clientId: uuid('client_id').notNull(),
+    eventId: uuid('event_id').notNull(),
+    storageKey: text('storage_key').notNull().unique(),
+    thumbKey: text('thumb_key').notNull().unique(),
+    /** El teléfono que la subió: un uuid aleatorio en una cookie de la página de fotos. */
+    deviceId: uuid('device_id').notNull(),
+    uploaderName: text('uploader_name'),
+    byteSize: integer('byte_size').notNull(),
+    clientIp: inet('client_ip'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.eventId, t.clientId],
+      foreignColumns: [events.id, events.clientId],
+      name: 'guest_photos_event_fk',
+    }).onDelete('cascade'),
+    index('guest_photos_event_created_idx').on(t.eventId, t.createdAt),
+    index('guest_photos_event_device_idx').on(t.eventId, t.deviceId),
+    index('guest_photos_client_id_idx').on(t.clientId),
+  ],
+);

@@ -108,6 +108,15 @@ import { ResendEmailSender } from './notifications/resend-email-sender';
 import type { ImageStorage } from '@/domain/media/image-storage';
 import { LocalImageStorage } from './media/local-image-storage';
 import { SupabaseImageStorage } from './media/supabase-image-storage';
+import { DrizzleGuestPhotoRepository } from './repositories/drizzle-guest-photo-repository';
+import {
+  DeleteGuestPhoto,
+  LoadGuestPhotoAlbum,
+  OpenGuestPhotoPage,
+  ReadGuestPhoto,
+  SetGuestPhotoCode,
+  UploadGuestPhoto,
+} from '@/application/photos/guest-photos';
 import { DrizzleAuthRepository } from './repositories/drizzle-auth-repository';
 import { DrizzleCatalogRepository } from './repositories/drizzle-catalog-repository';
 import { DrizzleClientRepository } from './repositories/drizzle-client-repository';
@@ -445,3 +454,14 @@ const imageStorage: ImageStorage =
 export const uploadEventImage = new UploadEventImage(imageStorage);
 export const readEventImage = new ReadEventImage(imageStorage);
 export const eventMusic = new EventMusic(imageStorage);
+
+/* Las fotos de los invitados (el QR de las mesas). Mismo almacenamiento, otra carpeta, y nunca por
+   `/media`: ver `domain/photos/guest-photo.ts`. */
+const guestPhotoRepository = new DrizzleGuestPhotoRepository();
+
+export const openGuestPhotoPage = new OpenGuestPhotoPage(guestPhotoRepository);
+export const uploadGuestPhoto = new UploadGuestPhoto(guestPhotoRepository, imageStorage);
+export const loadGuestPhotoAlbum = new LoadGuestPhotoAlbum(guestPhotoRepository, eventRepository);
+export const setGuestPhotoCode = new SetGuestPhotoCode(guestPhotoRepository, eventRepository);
+export const readGuestPhoto = new ReadGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
+export const deleteGuestPhoto = new DeleteGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
