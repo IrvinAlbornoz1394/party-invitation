@@ -189,3 +189,12 @@ export function guestInviteMessage(
 
   return text.includes('{enlace}') ? filled : `${filled}\n\n${values.url}`;
 }
+
+/**
+ * El mensaje para compartir el enlace **general** de la invitación (planes sin lista de
+ * invitados): sin nombre de familia, porque no se sabe a quién va. En primera persona, como el
+ * de las familias: lo manda quien celebra desde su WhatsApp.
+ */
+export function generalInviteMessage(url: string): string {
+  return `¡Hola! Con muchísimo cariño te comparto la invitación a mi celebración. Me haría muy feliz que me acompañaras.\n\nAquí la puedes ver y confirmar tu asistencia:\n${url}`;
+}

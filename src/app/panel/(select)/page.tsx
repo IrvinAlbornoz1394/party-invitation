@@ -1,12 +1,13 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import type { ClientAccount, Membership } from '@/domain/auth/actor';
-import { displayNameOf, scopeFromMembership } from '@/domain/auth/actor';
+import { displayNameOf, scopeFromMembership, tenantScopeOf } from '@/domain/auth/actor';
 import {
   DestinationPicker,
   NoDestinations,
   type Destination,
 } from '@/components/dashboard/client/DestinationPicker';
+import { listClientEvents } from '@/infrastructure/container';
 import { requireClientAccount } from '@/lib/auth/current-session';
 
 export const metadata: Metadata = {
@@ -60,6 +61,20 @@ export default async function PanelEntryPage() {
    * de indexar para que activar `noUncheckedIndexedAccess` algún día no rompa este archivo.
    */
   const only = destinations.length === 1 ? destinations.at(0) : undefined;
+
+  /*
+   * El panel de un cliente con **un solo evento** es ese evento: se entra directo a él, sin
+   * pasar por un resumen de una fila. `/panel/inicio` y `/panel/eventos` también redirigen, así
+   * que no hay a dónde «volver» — es lo que se busca.
+   */
+  if (only?.kind === 'client') {
+    const membership = account.memberships.find((candidate) => candidate.eventId === null);
+    const events = membership ? await listClientEvents.execute(tenantScopeOf(membership)) : [];
+    const onlyEvent = events.length === 1 ? events.at(0) : undefined;
+
+    if (onlyEvent) redirect(`/panel/eventos/${onlyEvent.id}`);
+  }
+
   if (only) redirect(only.href);
 
   return <DestinationPicker greeting={greeting} destinations={destinations} />;

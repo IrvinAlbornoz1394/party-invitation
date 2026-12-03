@@ -102,6 +102,17 @@ export function formatDaysUntil(
   return new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' }).format(days, 'day');
 }
 
+/** Días de calendario que faltan (negativo si ya pasó). `null` sin fecha. */
+export function daysUntil(
+  value: Date | null,
+  now: Date = new Date(),
+  timeZone: string = PANEL_TIME_ZONE,
+): number | null {
+  if (value === null) return null;
+
+  return Math.round((calendarDay(value, timeZone) - calendarDay(now, timeZone)) / 86_400_000);
+}
+
 /**
  * Si una fecha todavía no ha pasado, contando el día en curso como futuro.
  *

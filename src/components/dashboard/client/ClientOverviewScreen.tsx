@@ -51,7 +51,7 @@ export function ClientOverviewScreen({ events }: { readonly events: readonly Eve
     <>
       <PageHeader title="Resumen" description="Gestiona cada detalle de tus celebraciones." />
 
-      <div className="dash-grid">
+      <div className="dash-grid dash-grid--stats">
         <StatCard icon={CalendarDays} tone="rose" label="Tus eventos" value={events.length} />
         <StatCard
           icon={CircleCheck}

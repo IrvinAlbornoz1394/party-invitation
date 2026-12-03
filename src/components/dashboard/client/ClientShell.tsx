@@ -49,7 +49,11 @@ export function ClientShell({
   return (
     <DashboardShell
       variant="client"
-      navigation={buildClientNavigation(events.length, actor.role)}
+      navigation={buildClientNavigation(
+        events.length,
+        actor.role,
+        events.length === 1 ? (events.at(0)?.id ?? null) : null,
+      )}
       rootCrumb={CLIENT_ROOT_CRUMB}
       identityTitle={clientName}
       identityCaption={ROLE_LABEL[actor.role]}

@@ -53,7 +53,8 @@ export default async function ClientEventDetailPage({
   return (
     <ClientEventDetailScreen
       event={event}
-      canReachClient={membership.eventId === null}
+      /* Con un solo evento no hay lista a la que volver: este es su panel. */
+      canReachClient={membership.eventId === null && events.length > 1}
       rsvp={guests ? summarizeGuestList(guests.groups) : null}
     />
   );

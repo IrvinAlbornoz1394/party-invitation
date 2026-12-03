@@ -56,6 +56,8 @@ export default async function EventLayout({
   if (!event) notFound();
 
   const planFeatures = await loadPlanFeatures.execute(event.planKey);
+  /* Alcanza el cliente entero y el cliente tiene solo este evento: no hay lista a la que volver. */
+  const onlyEvent = membership.eventId === null && events.length === 1;
 
   return (
     <EventShell
@@ -66,7 +68,8 @@ export default async function EventLayout({
       label={membership.label}
       identity={account}
       planFeatures={[...planFeatures]}
-      canReachClient={membership.eventId === null}
+      canReachClient={membership.eventId === null && !onlyEvent}
+      onlyEvent={onlyEvent}
     >
       {children}
     </EventShell>
