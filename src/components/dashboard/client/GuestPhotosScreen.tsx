@@ -8,7 +8,7 @@ import type { ActionState } from '@/app/action-state';
 import { IDLE_ACTION_STATE } from '@/app/action-state';
 import { deleteGuestPhotoAction, setGuestPhotoCodeAction } from '@/app/panel/(event)/eventos/[id]/fotos/actions';
 import type { GuestPhoto, GuestPhotoAlbum } from '@/domain/photos/guest-photo';
-import { formatDate, pluralize } from '../format';
+import { formatDate, formatLongDate, pluralize } from '../format';
 import { CopyButton } from '../primitives/CopyButton';
 import { EmptyState } from '../primitives/EmptyState';
 import { OpenButton } from '../primitives/OpenButton';
@@ -129,7 +129,8 @@ export function GuestPhotosScreen({
                 </h2>
                 <p className="guest-photos__text">
                   Al escanearlo, cada invitado abre una página solo para subir fotos —no ve tu invitación— y puede
-                  mandar hasta {perDevice} desde su teléfono, revisándolas antes de enviarlas. Solo tú las ves aquí.
+                  mandar hasta {perDevice} desde su teléfono, revisándolas antes de enviarlas. La página recibe fotos
+                  hasta una semana después de tu evento, y solo tú las ves aquí.
                 </p>
                 {canEdit ? (
                   <Button
@@ -299,6 +300,23 @@ function QrPanel({
           {!album.published && ' Abrirá en cuanto tu invitación esté publicada.'}
         </p>
 
+        {album.uploadsClosed ? (
+          <Alert
+            className="guest-photos__window"
+            type="warning"
+            showIcon
+            message="La página de fotos ya cerró"
+            description="Pasó la semana después de tu evento: ya no recibe fotos. Las que llegaron siguen aquí abajo."
+          />
+        ) : (
+          album.closesOn && (
+            <p className="guest-photos__text">
+              La página recibe fotos hasta el <strong>{closingDay(album.closesOn)}</strong>, una semana después de tu
+              evento, por si alguien no alcanzó a subirlas esa noche.
+            </p>
+          )
+        )}
+
         <div className="guest-photos__downloads">
           <Button
             type="primary"
@@ -329,6 +347,11 @@ function QrPanel({
       </div>
     </div>
   );
+}
+
+/** «AAAA-MM-DD» (ya en la hora del evento) como «viernes, 25 de diciembre de 2026». */
+function closingDay(isoDate: string): string {
+  return formatLongDate(new Date(`${isoDate}T12:00:00Z`), 'UTC');
 }
 
 /** Solo el código, grande y con margen: para quien quiera montarlo en su propio diseño. */

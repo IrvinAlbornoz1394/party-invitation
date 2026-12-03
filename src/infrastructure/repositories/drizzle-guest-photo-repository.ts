@@ -5,6 +5,7 @@ import {
   MAX_EVENT_PHOTOS,
   MAX_PHOTOS_PER_IP_HOUR,
   PHOTOS_PER_DEVICE,
+  PHOTO_UPLOAD_DAYS_AFTER,
   guestPhotoKeys,
   type GuestPhotoAlbum,
   type GuestPhotoPageResult,
@@ -19,6 +20,11 @@ type Row = Record<string, unknown>;
 
 /** La funcionalidad del plan que abre la página de fotos. */
 const ALBUM_FEATURE = 'album_colaborativo';
+
+/** El último día que el QR recibe fotos, en la hora local del evento. `null` sin fecha. */
+const CLOSES_ON_SQL = sql`((e.starts_at at time zone e.time_zone)::date + ${PHOTO_UPLOAD_DAYS_AFTER}::int)`;
+/** Si ya pasó ese día. Sin fecha, `false`: abierto. */
+const CLOSED_SQL = sql`coalesce((now() at time zone e.time_zone)::date > ${CLOSES_ON_SQL}, false)`;
 
 type Resolved =
   | { readonly kind: 'ok'; readonly eventId: string; readonly clientId: string }
@@ -47,6 +53,12 @@ async function resolve(tx: TenantTransaction, access: GuestPhotoAccess): Promise
   await tx.execute(sql`select set_config('app.current_client_id', ${clientId}, true)`);
 
   if (!(await eventPlanIncludes(tx, eventId, ALBUM_FEATURE))) return { kind: 'closed' };
+
+  /* La vigencia del QR: hasta `PHOTO_UPLOAD_DAYS_AFTER` días después del día del evento. */
+  const window = await tx.execute<Row>(
+    sql`select ${CLOSED_SQL} as closed from public.events e where e.id = ${eventId}::uuid`,
+  );
+  if (window.rows.at(0)?.closed === true) return { kind: 'closed' };
 
   return { kind: 'ok', eventId, clientId };
 }
@@ -168,8 +180,9 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
   async loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null> {
     return withTenant(scope, async (tx) => {
       const event = await tx.execute<Row>(
-        sql`select id, slug, title, celebrant_name, photo_code, status::text as status
-              from public.events where id = ${eventId}::uuid`,
+        sql`select e.id, e.slug, e.title, e.celebrant_name, e.photo_code, e.status::text as status,
+                   to_char(${CLOSES_ON_SQL}, 'YYYY-MM-DD') as closes_on, ${CLOSED_SQL} as uploads_closed
+              from public.events e where e.id = ${eventId}::uuid`,
       );
       const row = event.rows.at(0);
 
@@ -189,6 +202,8 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
         celebrantName: row.celebrant_name as string,
         photoCode: (row.photo_code as string | null) ?? null,
         published: row.status === 'published',
+        closesOn: (row.closes_on as string | null) ?? null,
+        uploadsClosed: row.uploads_closed === true,
         photos: photos.rows.map((photo) => ({
           id: photo.id as string,
           uploaderName: (photo.uploader_name as string | null) ?? null,

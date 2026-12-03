@@ -68,6 +68,10 @@
   gap: 8px;
   margin-bottom: 14px;
 }
+.guest-photos__window {
+  max-width: 560px;
+  margin-bottom: 14px;
+}
 .guest-photos__link {
   max-width: 520px;
 }

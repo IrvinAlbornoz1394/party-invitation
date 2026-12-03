@@ -24,6 +24,15 @@ export const PHOTOS_PER_DEVICE = 10;
 export const MAX_EVENT_PHOTOS = 1500;
 export const MAX_PHOTOS_PER_IP_HOUR = 150;
 
+/**
+ * Cuántos días después del día del evento sigue abierta la página de fotos (la dirección a la que
+ * lleva el QR; el QR en sí no caduca, lo que se cierra es la página). Una semana: quien no subió sus fotos
+ * esa noche tiene tiempo de hacerlo con calma. Se cuenta por día de calendario en la hora local del
+ * evento: cierra al terminar el séptimo día. Antes del evento está abierto (sirve para probarlo), y
+ * sin fecha también.
+ */
+export const PHOTO_UPLOAD_DAYS_AFTER = 7;
+
 /** Lo más que puede pesar una foto ya achicada en el teléfono. Una sin achicar no pasa. */
 export const MAX_GUEST_PHOTO_BYTES = 4 * 1024 * 1024;
 export const MAX_GUEST_THUMB_BYTES = 400 * 1024;
@@ -108,6 +117,10 @@ export interface GuestPhotoAlbum {
   /** `null`: el QR está apagado (o nunca se generó). */
   readonly photoCode: string | null;
   readonly published: boolean;
+  /** El último día en que el QR recibe fotos (AAAA-MM-DD, hora del evento), o `null` sin fecha. */
+  readonly closesOn: string | null;
+  /** Ya pasó `closesOn`: el QR no recibe más fotos. */
+  readonly uploadsClosed: boolean;
   readonly photos: readonly GuestPhoto[];
 }
 

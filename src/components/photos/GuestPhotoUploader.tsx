@@ -425,7 +425,10 @@ function buttonClass(kind: 'primary' | 'secondary'): string {
   );
 }
 
-/** El código es bueno pero el álbum ya no recibe fotos: la invitación venció o no está publicada. */
+/**
+ * El código es bueno pero la página ya no recibe fotos: pasó la semana después del evento, o la
+ * invitación venció o no está publicada.
+ */
 export function GuestPhotoClosed() {
   return (
     <main className="flex min-h-svh items-center justify-center bg-stone-50 px-5">
