@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, Modal } from 'antd';
-import { ArrowLeft, ArrowRight, Check, ExternalLink, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Eye, ExternalLink, Send } from 'lucide-react';
 import type { BlockVariantChoices } from '@/domain/events/block-variants';
 import type { BaseTexts } from '@/domain/events/base-texts';
 import type { EditableBlockLists } from '@/domain/events/event-block-lists';
@@ -32,6 +32,8 @@ import type { UploadImage } from './ImageUpload';
 import { makeMusicUploader, type MusicActions } from './music-upload';
 import { VariantPicker } from './VariantPicker';
 import { StepFields } from './StepFields';
+import { SectionNavigator, StageStepper, type StageTab } from './ClientStageNav';
+import { PreviewModal } from './PreviewModal';
 import { stepExampleKey, useListExamples } from './list-examples';
 import { currentRegistryId, useVariantToggles } from './variant-toggles';
 import { isStepHidden, submittedPayload, useHiddenSections } from './hidden-sections';
@@ -414,6 +416,8 @@ export function ClientContentForm({
   /* ── Enviar ───────────────────────────────────────────────────────────────── */
 
   const [confirming, setConfirming] = useState(false);
+  /* La vista previa a pantalla completa del teléfono. Ver `PreviewModal`. */
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
 
@@ -491,10 +495,10 @@ export function ClientContentForm({
     dismissExample,
   };
 
-  const stageTabs: readonly { readonly key: 1 | 2 | 3; readonly label: string; readonly target: View }[] = [
-    { key: 1, label: 'Datos de tu evento', target: { stage: 1 } },
-    { key: 2, label: 'Fotos y detalles', target: firstStageTwo },
-    { key: 3, label: 'Personalizar textos', target: { stage: 3 } },
+  const stageTabs: readonly (Omit<StageTab, 'enabled'> & { readonly target: View })[] = [
+    { key: 1, label: 'Datos del evento', hint: 'Nombres, fecha y contacto', target: { stage: 1 } },
+    { key: 2, label: 'Contenido', hint: 'Fotos, lugares y secciones', target: firstStageTwo },
+    { key: 3, label: 'Textos', hint: musicStep ? 'Frases y música, si quieres' : 'Las frases, si quieres', target: { stage: 3 } },
   ];
   const activeTab = view.stage === 'saved' ? 1 : view.stage;
 
@@ -542,30 +546,11 @@ export function ClientContentForm({
         />
       )}
 
-      <nav className="wizard-steps" aria-label="Etapas">
-        <ol className="wizard-steps__list">
-          {stageTabs.map((tab) => {
-            const enabled = tab.key === 1 || unlocked;
-
-            return (
-              <li key={tab.key}>
-                <button
-                  type="button"
-                  className="wizard-steps__step"
-                  data-state={activeTab === tab.key ? 'current' : 'todo'}
-                  aria-current={activeTab === tab.key ? 'step' : undefined}
-                  disabled={!enabled}
-                  title={enabled ? undefined : 'Primero guarda los datos de tu evento'}
-                  onClick={() => setView(tab.target)}
-                >
-                  <span className="wizard-steps__number">{tab.key}</span>
-                  {tab.label}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <StageStepper
+        tabs={stageTabs.map((tab) => ({ ...tab, enabled: tab.key === 1 || unlocked }))}
+        current={activeTab}
+        onSelect={(key) => setView(stageTabs.find((tab) => tab.key === key)!.target)}
+      />
 
       {state.status === 'error' && state.message && (
         <Alert className="content-editor__alert" type="error" title={state.message} showIcon />
@@ -581,7 +566,7 @@ export function ClientContentForm({
         </div>
       )}
 
-      <div className="content-editor">
+      <div className="content-editor content-editor--client">
         <div className="content-editor__form">
           {view.stage === 'saved' && (
             <SectionCard title="¡Listo! Ya tenemos lo principal">
@@ -659,28 +644,14 @@ export function ClientContentForm({
             {/* Etapa 2: una sección a la vez */}
             {stageTwoSteps.length > 0 && (
               <div hidden={view.stage !== 2}>
-                <ol className="wizard-steps__list client-sections" aria-label="Secciones">
-                  {stageTwoSteps.map((step, index) => (
-                    <li key={step.label}>
-                      <button
-                        type="button"
-                        className="wizard-steps__step"
-                        data-state={
-                          view.stage === 2 && view.index === index
-                            ? 'current'
-                            : isStepHidden(step, hiddenSections)
-                              ? 'hidden'
-                              : 'todo'
-                        }
-                        aria-current={view.stage === 2 && view.index === index ? 'step' : undefined}
-                        onClick={() => setView({ stage: 2, index })}
-                      >
-                        {step.label}
-                        {isStepHidden(step, hiddenSections) && <span className="wizard-steps__tag">oculta</span>}
-                      </button>
-                    </li>
-                  ))}
-                </ol>
+                <SectionNavigator
+                  sections={stageTwoSteps.map((step) => ({
+                    label: step.label,
+                    state: isStepHidden(step, hiddenSections) ? 'hidden' : step.missing.length === 0 ? 'filled' : 'empty',
+                  }))}
+                  current={view.stage === 2 ? view.index : 0}
+                  onSelect={(index) => setView({ stage: 2, index })}
+                />
 
                 {stageTwoSteps.map((step, index) => (
                   <div key={step.label} hidden={!(view.stage === 2 && view.index === index)}>
@@ -741,6 +712,34 @@ export function ClientContentForm({
                 </SectionCard>
               )}
             </div>
+
+            {/*
+              Solo en el teléfono (ver `.section-tools` en `content-editor.css`): el diseño de la
+              sección y la vista previa, al final de lo que se llena. En pantallas anchas siguen en
+              la columna de la derecha, junto al teléfono.
+            */}
+            {view.stage !== 'saved' && (
+              <div className="section-tools">
+                {currentVariants && (
+                  <VariantPicker
+                    choices={currentVariants}
+                    value={variantChoice[currentVariants.blockKey] ?? currentVariants.current}
+                    onChange={(variantKey) => changeVariant(currentVariants.blockKey, variantKey)}
+                    saving={autosave === 'saving'}
+                    idSuffix="-pie"
+                  />
+                )}
+                <Button
+                  block
+                  size="large"
+                  className="section-tools__preview"
+                  icon={<Eye size={16} aria-hidden="true" />}
+                  onClick={() => setPreviewOpen(true)}
+                >
+                  {previewBlock === null ? 'Ver mi invitación completa' : 'Ver cómo queda esta sección'}
+                </Button>
+              </div>
+            )}
 
             {exampleWarning && (
               <Alert
@@ -856,6 +855,14 @@ export function ClientContentForm({
           </a>
         </aside>
       </div>
+
+      <PreviewModal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title={previewBlock === null ? 'Tu invitación' : view.stage === 1 ? 'Portada' : (currentStageTwo?.label ?? '')}
+        src={previewSrc}
+        frameKey={previewKey}
+      />
 
       <Modal
         open={confirming}

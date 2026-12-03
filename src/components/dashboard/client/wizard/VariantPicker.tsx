@@ -16,13 +16,16 @@ export function VariantPicker({
   value,
   onChange,
   saving,
+  idSuffix = '',
 }: {
   readonly choices: BlockVariantChoices;
   readonly value: string;
   readonly onChange: (variantKey: string) => void;
   readonly saving: boolean;
+  /** Para cuando hay dos en la página (el de la vista previa y el del final de la sección). */
+  readonly idSuffix?: string;
 }) {
-  const id = `variant-${choices.blockKey}`;
+  const id = `variant-${choices.blockKey}${idSuffix}`;
 
   return (
     <div className="variant-picker">
