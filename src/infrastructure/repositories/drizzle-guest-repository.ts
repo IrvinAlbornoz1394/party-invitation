@@ -28,7 +28,7 @@ const LATEST_REPLIES = (eventId: string) => sql`
    order by r.guest_group_id, r.created_at desc`;
 
 /** Si el plan del evento incluye una funcionalidad. */
-async function eventPlanIncludes(
+export async function eventPlanIncludes(
   tx: TenantTransaction,
   eventId: string,
   featureKey: string,

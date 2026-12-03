@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import type { ImageStorage, StoredImage } from '@/domain/media/image-storage';
 import { contentTypeOfKey } from '@/domain/media/uploaded-image';
@@ -47,6 +47,10 @@ export class LocalImageStorage implements ImageStorage {
    * fuera de la carpeta —por un cambio futuro en esa validación— se rechaza aquí en vez de leer
    * cualquier archivo del servidor.
    */
+  async remove(key: string): Promise<void> {
+    await rm(this.pathOf(key), { force: true });
+  }
+
   private pathOf(key: string): string {
     const path = resolve(this.root, key);
 
