@@ -281,8 +281,16 @@
 
 /* ── El componente de la sección (planes con `variantes_intercambiables`) ─── */
 
+/*
+  `minmax(0, 1fr)` y `min-width: 0`: un nombre de diseño largo no debe ensanchar la rejilla. Sin
+  esto, el texto elegido del `Select` (que no se parte) empujaba la tarjeta más allá del borde del
+  teléfono y aparecía el desplazamiento horizontal. El nombre se corta con «…» y completo se lee
+  en la lista desplegada, donde sí se parte en varias líneas.
+*/
 .variant-picker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 6px;
   max-width: 380px;
   padding: var(--dash-gap-sm) var(--dash-gap);
@@ -300,6 +308,18 @@
   color: var(--dash-ink);
 }
 
+.variant-picker .ant-select,
+.variant-picker .ant-select-selector {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.variant-picker .ant-select-selection-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .variant-picker__hint {
   margin: 0;
   font-size: 12px;
@@ -311,6 +331,7 @@
   flex-direction: column;
   gap: 1px;
   white-space: normal;
+  overflow-wrap: anywhere;
   line-height: 1.3;
 }
 
@@ -964,6 +985,8 @@
 
   .section-tools {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: var(--dash-gap-sm);
     margin-top: var(--dash-gap);
   }
