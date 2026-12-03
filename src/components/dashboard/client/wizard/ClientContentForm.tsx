@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import { Alert, Button, Modal } from 'antd';
-import { ArrowLeft, ArrowRight, Check, Eye, ExternalLink, Send } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Eye, ExternalLink, ListChecks, Send } from 'lucide-react';
 import type { BlockVariantChoices } from '@/domain/events/block-variants';
 import type { BaseTexts } from '@/domain/events/base-texts';
 import type { EditableBlockLists } from '@/domain/events/event-block-lists';
@@ -117,9 +117,10 @@ const AUTOSAVE_DELAY_MS = 900;
 
 type View =
   | { readonly stage: 1 }
-  | { readonly stage: 'saved' }
   | { readonly stage: 2; readonly index: number }
-  | { readonly stage: 3 };
+  | { readonly stage: 3 }
+  /* Revisar y enviar: el único sitio desde donde se envía. */
+  | { readonly stage: 4 };
 
 interface ContentState {
   readonly status: 'idle' | 'success' | 'error';
@@ -470,7 +471,6 @@ export function ClientContentForm({
   );
 
   const lastStageTwo = stageTwoSteps.length - 1;
-  const afterStageOne: View = { stage: 'saved' };
   const firstStageTwo: View = stageTwoSteps.length > 0 ? { stage: 2, index: 0 } : { stage: 3 };
 
   const fieldProps = {
@@ -499,8 +499,21 @@ export function ClientContentForm({
     { key: 1, label: 'Datos del evento', hint: 'Nombres, fecha y contacto', target: { stage: 1 } },
     { key: 2, label: 'Contenido', hint: 'Fotos, lugares y secciones', target: firstStageTwo },
     { key: 3, label: 'Textos', hint: musicStep ? 'Frases y música, si quieres' : 'Las frases, si quieres', target: { stage: 3 } },
+    { key: 4, label: 'Enviar', hint: 'Revisa y envíanos todo', target: { stage: 4 } },
   ];
-  const activeTab = view.stage === 'saved' ? 1 : view.stage;
+  const activeTab = view.stage;
+
+  /* Cómo va cada sección: la barra de «Contenido» y el resumen de «Enviar». */
+  const sectionItems = stageTwoSteps.map((step) => ({
+    label: step.label,
+    state: isStepHidden(step, hiddenSections)
+      ? ('hidden' as const)
+      : step.missing.length === 0
+        ? ('filled' as const)
+        : ('empty' as const),
+  }));
+  const readySections = sectionItems.filter((item) => item.state === 'filled');
+  const pendingSections = sectionItems.filter((item) => item.state === 'empty');
 
   const textBlocks = blockTexts
     /* Los textos de una sección oculta no se ofrecen: no se van a ver ni a guardar. */
@@ -557,48 +570,13 @@ export function ClientContentForm({
       )}
       {sendError && <Alert className="content-editor__alert" type="error" title={sendError} showIcon />}
 
-      {unlocked && view.stage !== 'saved' && (
-        <div className="client-send-bar">
-          <span>¿Ya terminaste? Puedes enviar aunque falten cosas.</span>
-          <Button type="primary" icon={<Send size={15} aria-hidden="true" />} onClick={() => setConfirming(true)}>
-            Enviar mis datos
-          </Button>
-        </div>
-      )}
 
       <div className="content-editor content-editor--client">
         <div className="content-editor__form">
-          {view.stage === 'saved' && (
-            <SectionCard title="¡Listo! Ya tenemos lo principal">
-              <p className="dash-form__help" style={{ marginTop: 0 }}>
-                Con esto ya podemos armar tu invitación. Si quieres, agrega tus fotos, los lugares y
-                lo demás; o envía tus datos ahora y nosotros completamos el resto.
-              </p>
-              <div className="client-saved__actions">
-                <Button
-                  size="large"
-                  icon={<Send size={15} aria-hidden="true" />}
-                  onClick={() => setConfirming(true)}
-                >
-                  Enviar mis datos
-                </Button>
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<ArrowRight size={15} />}
-                  iconPlacement="end"
-                  onClick={() => setView(firstStageTwo)}
-                >
-                  Agregar fotos y más
-                </Button>
-              </div>
-            </SectionCard>
-          )}
 
           <form
             ref={formRef}
             action={formAction}
-            hidden={view.stage === 'saved'}
             onInput={markEdited}
             /* Con un ejemplo sin quitar en la sección que se guarda, no se guarda. Ver `ContentWizard`. */
             onSubmit={(submitEvent) => {
@@ -645,10 +623,7 @@ export function ClientContentForm({
             {stageTwoSteps.length > 0 && (
               <div hidden={view.stage !== 2}>
                 <SectionNavigator
-                  sections={stageTwoSteps.map((step) => ({
-                    label: step.label,
-                    state: isStepHidden(step, hiddenSections) ? 'hidden' : step.missing.length === 0 ? 'filled' : 'empty',
-                  }))}
+                  sections={sectionItems}
                   current={view.stage === 2 ? view.index : 0}
                   onSelect={(index) => setView({ stage: 2, index })}
                 />
@@ -713,12 +688,72 @@ export function ClientContentForm({
               )}
             </div>
 
+            {/* Etapa 4: revisar y enviar. Es el único sitio con «Enviar mis datos». */}
+            <div hidden={view.stage !== 4}>
+              <SectionCard title="Revisa y envía tu información">
+                <p className="dash-form__help" style={{ marginTop: 0 }}>
+                  Cuando la envíes, nuestro equipo arma tu invitación con lo que llenaste. Lo que haya
+                  quedado vacío lo completamos nosotros.
+                </p>
+
+                <ul className="client-review">
+                  <li className="client-review__row" data-state="filled">
+                    <span className="client-review__mark" aria-hidden="true">
+                      <Check size={14} strokeWidth={2.6} />
+                    </span>
+                    <span className="client-review__text">
+                      <strong>Datos del evento</strong>
+                      <span>Nombres, fecha y contacto guardados.</span>
+                    </span>
+                  </li>
+                  {sectionItems.length > 0 && (
+                    <li className="client-review__row" data-state={pendingSections.length === 0 ? 'filled' : 'empty'}>
+                      <span className="client-review__mark" aria-hidden="true">
+                        {pendingSections.length === 0 ? <Check size={14} strokeWidth={2.6} /> : <ListChecks size={14} />}
+                      </span>
+                      <span className="client-review__text">
+                        <strong>
+                          Contenido: {readySections.length} de {readySections.length + pendingSections.length} secciones listas
+                        </strong>
+                        {pendingSections.length > 0 ? (
+                          <span>
+                            Les falta información a: {pendingSections.map((item) => item.label).join(', ')}. Puedes
+                            llenarlas o dejárnoslas a nosotros.
+                          </span>
+                        ) : (
+                          <span>Todas las secciones que se van a mostrar tienen lo necesario.</span>
+                        )}
+                      </span>
+                    </li>
+                  )}
+                </ul>
+
+                <div className="client-review__actions">
+                  <Button size="large" icon={<Eye size={16} aria-hidden="true" />} onClick={() => setPreviewOpen(true)}>
+                    Ver mi invitación completa
+                  </Button>
+                  <Button
+                    type="primary"
+                    size="large"
+                    icon={<Send size={15} aria-hidden="true" />}
+                    onClick={() => setConfirming(true)}
+                  >
+                    Enviar mis datos
+                  </Button>
+                </div>
+                <p className="client-review__note">
+                  Después de enviar ya no podrás editar desde aquí; si quieres cambiar algo, podrás
+                  solicitarlo.
+                </p>
+              </SectionCard>
+            </div>
+
             {/*
               Solo en el teléfono (ver `.section-tools` en `content-editor.css`): el diseño de la
               sección y la vista previa, al final de lo que se llena. En pantallas anchas siguen en
               la columna de la derecha, junto al teléfono.
             */}
-            {view.stage !== 'saved' && (
+            {view.stage !== 4 && (
               <div className="section-tools">
                 {currentVariants && (
                   <VariantPicker
@@ -761,7 +796,7 @@ export function ClientContentForm({
                   loading={isPending}
                   icon={<Check size={15} />}
                   onClick={() => {
-                    goAfterSave.current = afterStageOne;
+                    goAfterSave.current = firstStageTwo;
                     saved.current = edits;
                   }}
                 >
@@ -805,23 +840,28 @@ export function ClientContentForm({
                     Atrás
                   </Button>
                   <Button
-                    type="default"
+                    type="primary"
                     size="large"
                     htmlType="submit"
                     loading={isPending}
+                    icon={<ArrowRight size={15} />}
+                    iconPlacement="end"
                     onClick={() => {
+                      goAfterSave.current = { stage: 4 };
                       saved.current = edits;
                     }}
                   >
-                    Guardar cambios
+                    Guardar y seguir
                   </Button>
                 </>
               )}
-            </div>
 
-            {state.status === 'success' && view.stage === 3 && (
-              <Alert className="content-editor__alert" type="success" title="Guardado." showIcon />
-            )}
+              {view.stage === 4 && (
+                <Button icon={<ArrowLeft size={15} />} size="large" onClick={() => setView({ stage: 3 })}>
+                  Atrás
+                </Button>
+              )}
+            </div>
           </form>
         </div>
 
