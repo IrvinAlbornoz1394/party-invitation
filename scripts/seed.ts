@@ -358,6 +358,8 @@ const VARIANTS: {
   blockKey: string;
   variantKey: string;
   name: string;
+  /** Lo que se ve y cómo: la línea bajo el nombre en el selector y en el carrusel. */
+  description: string;
   minPlanRank?: number;
   isActive?: boolean;
 }[] = [
@@ -367,81 +369,81 @@ const VARIANTS: {
    * plan y qué variantes ofrece el catálogo— y dejar el segundo abierto haría que la pantalla de
    * componentes las enseñara como disponibles para Esencial.
    */
-  { blockKey: 'welcome', variantKey: 'veil', name: 'Bienvenida de papelería', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'envelope', name: 'Bienvenida en sobre lacrado', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'spotlight', name: 'Bienvenida a pantalla completa', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'veil', name: 'Papelería', description: 'Bienvenida de papelería', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'envelope', name: 'Sobre lacrado', description: 'Bienvenida en sobre lacrado', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'spotlight', name: 'Telón', description: 'Bienvenida a pantalla completa', minPlanRank: 2 },
   /* Las dos que se abren como un sobre en vez de levantarse como un telón. De Plus en adelante,
      como toda bienvenida. */
-  { blockKey: 'welcome', variantKey: 'gatefold', name: 'Bienvenida en sobre que se abre en dos', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'letter', name: 'Bienvenida en sobre con tarjeta que te lleva dentro', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'dear', name: 'Bienvenida «Querido invitado» con sobre lacrado', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'sidefold', name: 'Bienvenida en dos hojas que se abren a los lados', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'filigree', name: 'Bienvenida con filigrana grabada', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'monogram', name: 'Bienvenida con monograma', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'luminous', name: 'Bienvenida con rótulo luminoso', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'botanical', name: 'Bienvenida con guirnalda botánica', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'torn', name: 'Bienvenida con papel rasgado', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'band', name: 'Bienvenida con banda de color', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'countdown', name: 'Bienvenida con cuenta regresiva', minPlanRank: 2 },
-  { blockKey: 'welcome', variantKey: 'crown', name: 'Bienvenida con corona (XV)', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'gatefold', name: 'Díptico', description: 'Bienvenida en sobre que se abre en dos', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'letter', name: 'Carta', description: 'Bienvenida en sobre con tarjeta que te lleva dentro', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'dear', name: 'Querido invitado', description: 'Bienvenida «Querido invitado» con sobre lacrado', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'sidefold', name: 'Puertas', description: 'Bienvenida en dos hojas que se abren a los lados', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'filigree', name: 'Filigrana', description: 'Bienvenida con filigrana grabada', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'monogram', name: 'Monograma', description: 'Bienvenida con monograma', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'luminous', name: 'Neón', description: 'Bienvenida con rótulo luminoso', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'botanical', name: 'Guirnalda', description: 'Bienvenida con guirnalda botánica', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'torn', name: 'Papel rasgado', description: 'Bienvenida con papel rasgado', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'band', name: 'Banda', description: 'Bienvenida con banda de color', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'countdown', name: 'Cuenta regresiva', description: 'Bienvenida con cuenta regresiva', minPlanRank: 2 },
+  { blockKey: 'welcome', variantKey: 'crown', name: 'Corona', description: 'Bienvenida con corona (XV)', minPlanRank: 2 },
   /* La duodécima, y la más cargada: doble filete inscrito, guirnaldas en dos esquinas y la tiara
      ilustrada sobre la fotografía en penumbra. Es la participación grabada a dos tintas, que es
      la pieza más vendida en unos XV y no la hacía ninguna. Lleva la corona escrita dentro, así
      que es de ese tipo de evento — como `hero.crown`. */
-  { blockKey: 'welcome', variantKey: 'gilded', name: 'Bienvenida dorada con marco (XV)', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'classic', name: 'Portada clásica' },
-  { blockKey: 'hero', variantKey: 'centered', name: 'Portada centrada' },
-  { blockKey: 'hero', variantKey: 'split', name: 'Portada a dos columnas' },
-  { blockKey: 'hero', variantKey: 'portrait', name: 'Portada con retrato difuminado' },
-  { blockKey: 'hero', variantKey: 'framed', name: 'Portada con retrato enmarcado' },
+  { blockKey: 'welcome', variantKey: 'gilded', name: 'Marco dorado', description: 'Bienvenida dorada con marco (XV)', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'classic', name: 'Clásica', description: 'Portada clásica' },
+  { blockKey: 'hero', variantKey: 'centered', name: 'Centrada', description: 'Portada centrada' },
+  { blockKey: 'hero', variantKey: 'split', name: 'Dos columnas', description: 'Portada a dos columnas' },
+  { blockKey: 'hero', variantKey: 'portrait', name: 'Retrato', description: 'Portada con retrato difuminado' },
+  { blockKey: 'hero', variantKey: 'framed', name: 'Retrato enmarcado', description: 'Portada con retrato enmarcado' },
   /* Las dos primeras variantes pensadas para un tipo de evento concreto. No preguntan por él —
      ningún componente lo hace— pero su composición solo tiene sentido en unos XV, y quien arma la
      plantilla las elige a sabiendas. Es como el catálogo crece para cubrir un tipo nuevo: con
      entradas propias y no con condiciones dentro de los componentes que ya existen. */
-  { blockKey: 'hero', variantKey: 'quince', name: 'Portada con cifras de XV' },
+  { blockKey: 'hero', variantKey: 'quince', name: 'Cifras XV', description: 'Portada con cifras de XV' },
   /* La séptima, y la que estrena `silk`: la única de dos planos —la fotografía a sangre y una
      tarjeta de papel apoyada encima—. Las seis anteriores estaban repartidas una por plantilla. */
-  { blockKey: 'hero', variantKey: 'card', name: 'Portada con tarjeta sobre la foto' },
+  { blockKey: 'hero', variantKey: 'card', name: 'Tarjeta', description: 'Portada con tarjeta sobre la foto' },
   /* La octava, para `monochrome`: la foto a pantalla completa, los nombres en caligrafía y el año
      en una esquina. Es la única que no dice a qué te invitan: lo deja para la sección siguiente. */
-  { blockKey: 'hero', variantKey: 'script', name: 'Portada con nombres en caligrafía' },
+  { blockKey: 'hero', variantKey: 'script', name: 'Caligrafía', description: 'Portada con nombres en caligrafía' },
   /* La novena, para `sketch`, y la única ilustrada: el rótulo vaciado, el retrato dentro de un
      marco dibujado a mano y las alianzas cuando el nombre trae una pareja. */
-  { blockKey: 'hero', variantKey: 'frame', name: 'Portada con marco dibujado' },
+  { blockKey: 'hero', variantKey: 'frame', name: 'Marco', description: 'Portada con marco dibujado' },
   /* La décima, para `gala`, y la segunda pensada para unos XV. La corona va escrita en el
      componente —como el «XV» de `hero.quince`—, así que es de ese tipo de evento: donde aquella
      hace del número el titular, esta lo hace del nombre. */
-  { blockKey: 'hero', variantKey: 'crown', name: 'Portada con corona (XV)' },
-  { blockKey: 'story', variantKey: 'image-left', name: 'Historia con imagen a la izquierda' },
-  { blockKey: 'story', variantKey: 'image-right', name: 'Historia con imagen a la derecha' },
-  { blockKey: 'story', variantKey: 'centered', name: 'Historia centrada' },
-  { blockKey: 'story', variantKey: 'overlay', name: 'Historia sobre la imagen' },
+  { blockKey: 'hero', variantKey: 'crown', name: 'Corona', description: 'Portada con corona (XV)' },
+  { blockKey: 'story', variantKey: 'image-left', name: 'Foto a la izquierda', description: 'Historia con imagen a la izquierda' },
+  { blockKey: 'story', variantKey: 'image-right', name: 'Foto a la derecha', description: 'Historia con imagen a la derecha' },
+  { blockKey: 'story', variantKey: 'centered', name: 'Centrada', description: 'Historia centrada' },
+  { blockKey: 'story', variantKey: 'overlay', name: 'Sobre la foto', description: 'Historia sobre la imagen' },
   /* La quinta, y la que hizo falta para darle historia a `botanical`: las otras cuatro estaban
      repartidas una por plantilla, y la regla de exclusividad no deja reusar ninguna. Es la única
      en que el texto envuelve la fotografía en lugar de ponerse al lado o encima. */
-  { blockKey: 'story', variantKey: 'pressed', name: 'Historia con lámina montada al margen' },
+  { blockKey: 'story', variantKey: 'pressed', name: 'Lámina', description: 'Historia con lámina montada al margen' },
   /* La sexta, para `silk`: la copia torcida y con sombra, encabalgada sobre la hoja del relato.
      Es la única en que la fotografía es un objeto encima del papel y no una columna, un fondo o
      una lámina dentro del pliego. */
-  { blockKey: 'story', variantKey: 'mounted', name: 'Historia con instantánea montada' },
+  { blockKey: 'story', variantKey: 'mounted', name: 'Instantánea', description: 'Historia con instantánea montada' },
   /* La séptima, para `monochrome`: la alocución centrada, con la entradilla en negrita y sin
      fotografía. Es la única que ignora la imagen a propósito — ver su archivo. */
-  { blockKey: 'story', variantKey: 'greeting', name: 'Historia como saludo centrado' },
+  { blockKey: 'story', variantKey: 'greeting', name: 'Saludo', description: 'Historia como saludo centrado' },
   /* La octava, para `sketch`: el saludo con lazo, la foto de banda con el canto ondulado del tema
      y el texto centrado. */
-  { blockKey: 'story', variantKey: 'bow', name: 'Historia con banda ondulada y lazo' },
-  { blockKey: 'calendar', variantKey: 'month', name: 'Calendario del mes en lámina' },
+  { blockKey: 'story', variantKey: 'bow', name: 'Lazo', description: 'Historia con banda ondulada y lazo' },
+  { blockKey: 'calendar', variantKey: 'month', name: 'Mes', description: 'Calendario del mes en lámina' },
   /* El segundo calendario, y el primero desde que existe el bloque. Se escribió al saber qué
      cambia de verdad entre dos —la lámina impresa contra la hoja de agenda— y no antes, que es la
      regla que evita que un bloque engorde con variaciones de lo mismo. */
-  { blockKey: 'calendar', variantKey: 'sheet', name: 'Fecha en tira de siete días' },
+  { blockKey: 'calendar', variantKey: 'sheet', name: 'Tira', description: 'Fecha en tira de siete días' },
   /* La tercera, para `sketch`: la semana real del evento, con las iniciales de los días. Es la
      única que no centra el día del evento, y por eso puede decir en qué día de la semana cae. */
-  { blockKey: 'calendar', variantKey: 'week', name: 'Semana del evento, con iniciales' },
+  { blockKey: 'calendar', variantKey: 'week', name: 'Semana', description: 'Semana del evento, con iniciales' },
   /* La cuarta, para `gala`, y la única sin retícula: la fecha compuesta como dato tipográfico,
      con la cifra del día a cuerpo de cartel entre dos filetes. Un calendario sin calendario no es
      una contradicción — el bloque guarda un instante y cada variante decide cómo se enseña. */
-  { blockKey: 'calendar', variantKey: 'band', name: 'Fecha en banda grabada' },
+  { blockKey: 'calendar', variantKey: 'band', name: 'Banda', description: 'Fecha en banda grabada' },
   /*
    * Las tres siguientes salieron de golpe, y de una carencia concreta: `editorial`, `cinematic` y
    * `silk` eran las tres estructuras del catálogo **sin sección de fecha**, y no por descuido —
@@ -453,36 +455,36 @@ const VARIANTS: {
   /* La quinta, para `editorial`: el mes como una escala graduada —una marca por día, las largas
      cada cinco, folios en los extremos y el día señalado colgando del eje con su pie—. Es el
      recurso con el que una revista cuenta una magnitud, que es el lenguaje de esa estructura. */
-  { blockKey: 'calendar', variantKey: 'scale', name: 'Escala graduada del mes' },
+  { blockKey: 'calendar', variantKey: 'scale', name: 'Escala', description: 'Escala graduada del mes' },
   /* La sexta, para `cinematic`, y la única circular: el aro con una marca por día, el arco
      recorrido hasta el señalado y la cifra en el centro. Una sola figura por pantalla, que es lo
      que esa plantilla pide de cada sección. */
-  { blockKey: 'calendar', variantKey: 'dial', name: 'Esfera del mes con el día señalado' },
+  { blockKey: 'calendar', variantKey: 'dial', name: 'Esfera', description: 'Esfera del mes con el día señalado' },
   /* La séptima, para `silk`, y la única que es **un objeto**: la hoja de taco sobre su pila, con
      la cabecera de color, la línea de troquel y la sombra del tema. Las otras seis son tinta
      sobre la página; esta compone por planos, como el resto de esa estructura. */
-  { blockKey: 'calendar', variantKey: 'pad', name: 'Hoja de taco de calendario' },
-  { blockKey: 'details', variantKey: 'cards', name: 'Detalles en tarjetas' },
-  { blockKey: 'details', variantKey: 'list', name: 'Detalles en lista' },
-  { blockKey: 'details', variantKey: 'split', name: 'Detalles a dos columnas' },
-  { blockKey: 'details', variantKey: 'panel', name: 'Detalles en panel de color' },
+  { blockKey: 'calendar', variantKey: 'pad', name: 'Taco', description: 'Hoja de taco de calendario' },
+  { blockKey: 'details', variantKey: 'cards', name: 'Tarjetas', description: 'Detalles en tarjetas' },
+  { blockKey: 'details', variantKey: 'list', name: 'Lista', description: 'Detalles en lista' },
+  { blockKey: 'details', variantKey: 'split', name: 'Dos columnas', description: 'Detalles a dos columnas' },
+  { blockKey: 'details', variantKey: 'panel', name: 'Panel', description: 'Detalles en panel de color' },
   /* La quinta, y la que hizo falta para darle detalles a `botanical`: las otras cuatro estaban
      repartidas una por plantilla y la regla de exclusividad no deja reusar ninguna. */
-  { blockKey: 'details', variantKey: 'program', name: 'Detalles en programa de mano' },
+  { blockKey: 'details', variantKey: 'program', name: 'Programa', description: 'Detalles en programa de mano' },
   /* La sexta, para `silk`. La referencia de esa plantilla no tiene sección de detalles, así que
      se compone con su propio material: una ficha por dato, a ancho completo y con la placa
      cuadrada al margen. Se lee de arriba abajo, mientras que la rejilla de `cards` se abarca de
      un vistazo. */
-  { blockKey: 'details', variantKey: 'stack', name: 'Detalles en fichas apiladas' },
+  { blockKey: 'details', variantKey: 'stack', name: 'Fichas', description: 'Detalles en fichas apiladas' },
   /* La séptima, para `monochrome`, y la única sin ninguna pieza gráfica: icono suelto, rótulo en
      acento y texto sobre el papel. */
-  { blockKey: 'details', variantKey: 'notes', name: 'Detalles como notas al margen' },
+  { blockKey: 'details', variantKey: 'notes', name: 'Notas', description: 'Detalles como notas al margen' },
   /* La octava, para `sketch`: cada dato en una pegatina con el icono dentro de una mancha
      irregular, la misma forma que las muestras de su código de vestimenta. */
-  { blockKey: 'details', variantKey: 'stickers', name: 'Detalles en pegatinas' },
+  { blockKey: 'details', variantKey: 'stickers', name: 'Pegatinas', description: 'Detalles en pegatinas' },
   /* La novena, para `gala`, y la única centrada en un eje: el dibujo arriba, el rótulo en
      versalitas y un filete corto entre un aviso y el siguiente. */
-  { blockKey: 'details', variantKey: 'column', name: 'Detalles en columna centrada' },
+  { blockKey: 'details', variantKey: 'column', name: 'Columna', description: 'Detalles en columna centrada' },
   /*
    * Seis formas de enseñar una paleta, una por plantilla.
    *
@@ -495,138 +497,138 @@ const VARIANTS: {
    * adelante, y además son la composición de partida de seis plantillas del catálogo: una
    * variante de pago ahí las volvería imposibles de montar.
    */
-  { blockKey: 'dresscode', variantKey: 'palette', name: 'Vestimenta con paleta de color' },
-  { blockKey: 'dresscode', variantKey: 'cards', name: 'Vestimenta en fichas de muestrario' },
-  { blockKey: 'dresscode', variantKey: 'chart', name: 'Vestimenta en carta de imprenta' },
-  { blockKey: 'dresscode', variantKey: 'thread', name: 'Vestimenta en hilo de cuentas' },
-  { blockKey: 'dresscode', variantKey: 'bands', name: 'Vestimenta en franjas a sangre' },
+  { blockKey: 'dresscode', variantKey: 'palette', name: 'Paleta', description: 'Vestimenta con paleta de color' },
+  { blockKey: 'dresscode', variantKey: 'cards', name: 'Muestrario', description: 'Vestimenta en fichas de muestrario' },
+  { blockKey: 'dresscode', variantKey: 'chart', name: 'Imprenta', description: 'Vestimenta en carta de imprenta' },
+  { blockKey: 'dresscode', variantKey: 'thread', name: 'Cuentas', description: 'Vestimenta en hilo de cuentas' },
+  { blockKey: 'dresscode', variantKey: 'bands', name: 'Franjas', description: 'Vestimenta en franjas a sangre' },
   /* La sexta, para `silk`: el muestrario de telas, un retal apaisado por renglón. Sin nombres el
      retal se lleva la ficha entera, que es lo que la salva con una paleta sin rotular. */
-  { blockKey: 'dresscode', variantKey: 'swatches', name: 'Vestimenta en muestrario de telas' },
+  { blockKey: 'dresscode', variantKey: 'swatches', name: 'Telas', description: 'Vestimenta en muestrario de telas' },
   /* La séptima, para `monochrome`: los discos grandes como una sola pieza y los nombres corridos
      en un pie. Separa el color de su nombre a propósito — ver su archivo. */
-  { blockKey: 'dresscode', variantKey: 'discs', name: 'Vestimenta en discos de color' },
+  { blockKey: 'dresscode', variantKey: 'discs', name: 'Discos', description: 'Vestimenta en discos de color' },
   /* La octava, para `sketch`, y la única cuya muestra no es una figura geométrica: manchas de
      contorno irregular, con el candelabro dibujado junto a la instrucción. */
-  { blockKey: 'dresscode', variantKey: 'drops', name: 'Vestimenta en manchas de color' },
+  { blockKey: 'dresscode', variantKey: 'drops', name: 'Manchas', description: 'Vestimenta en manchas de color' },
   /* La novena, para `gala`, y la única donde la paleta no manda: la instrucción a cuerpo de
      rótulo —«FORMAL»— y los tonos en una fila de puntos. Es el caso que faltaba: el evento cuyo
      código de vestimenta es una sola palabra y no una gama. */
-  { blockKey: 'dresscode', variantKey: 'label', name: 'Vestimenta en etiqueta' },
-  { blockKey: 'schedule', variantKey: 'vertical', name: 'Línea de tiempo alternada' },
-  { blockKey: 'schedule', variantKey: 'horizontal', name: 'Cinta horizontal', minPlanRank: 2 },
-  { blockKey: 'schedule', variantKey: 'agenda', name: 'Programa impreso' },
-  { blockKey: 'schedule', variantKey: 'showcase', name: 'Momentos destacados' },
-  { blockKey: 'schedule', variantKey: 'ribbon', name: 'Cinta con lazos' },
-  { blockKey: 'schedule', variantKey: 'zigzag', name: 'Momentos en zigzag' },
-  { blockKey: 'schedule', variantKey: 'itinerary', name: 'Itinerario con iconos al margen' },
+  { blockKey: 'dresscode', variantKey: 'label', name: 'Etiqueta', description: 'Vestimenta en etiqueta' },
+  { blockKey: 'schedule', variantKey: 'vertical', name: 'Línea de tiempo', description: 'Línea de tiempo alternada' },
+  { blockKey: 'schedule', variantKey: 'horizontal', name: 'Cinta', description: 'Cinta horizontal', minPlanRank: 2 },
+  { blockKey: 'schedule', variantKey: 'agenda', name: 'Programa', description: 'Programa impreso' },
+  { blockKey: 'schedule', variantKey: 'showcase', name: 'Destacados', description: 'Momentos destacados' },
+  { blockKey: 'schedule', variantKey: 'ribbon', name: 'Lazos', description: 'Cinta con lazos' },
+  { blockKey: 'schedule', variantKey: 'zigzag', name: 'Zigzag', description: 'Momentos en zigzag' },
+  { blockKey: 'schedule', variantKey: 'itinerary', name: 'Iconos', description: 'Itinerario con iconos al margen' },
   /* El octavo, para `silk`, y el único sin hilo: una ficha por momento con la hora en un
      medallón. La columna de medallones es lo que hace de secuencia cuando no hay línea que
      seguir. Sin `minPlanRank`: es el cronograma de partida de una plantilla del catálogo. */
-  { blockKey: 'schedule', variantKey: 'cards', name: 'Programa en fichas' },
+  { blockKey: 'schedule', variantKey: 'cards', name: 'Fichas', description: 'Programa en fichas' },
   /* El noveno, para `monochrome`: la cifra al margen y el filete solo bajo el texto. Sin
      `minPlanRank`: es el cronograma de partida de una plantilla del catálogo. */
-  { blockKey: 'schedule', variantKey: 'hours', name: 'Programa por horas, sin retícula' },
+  { blockKey: 'schedule', variantKey: 'hours', name: 'Por horas', description: 'Programa por horas, sin retícula' },
   /* El décimo, para `gala`: la hora en un margen, el rótulo en el otro y una guía punteada
      cruzando el hilo. Sin `minPlanRank`: es el cronograma de partida de una plantilla. */
-  { blockKey: 'schedule', variantKey: 'leaders', name: 'Itinerario con guías punteadas' },
-  { blockKey: 'gallery', variantKey: 'parallax', name: 'Galería con parallax' },
-  { blockKey: 'gallery', variantKey: 'grid', name: 'Galería en cuadrícula' },
-  { blockKey: 'gallery', variantKey: 'carousel', name: 'Pasarela infinita' },
-  { blockKey: 'gallery', variantKey: 'masonry', name: 'Galería en mampostería', minPlanRank: 2 },
-  { blockKey: 'gallery', variantKey: 'mosaic', name: 'Galería en mosaico' },
-  { blockKey: 'gallery', variantKey: 'polaroid', name: 'Galería polaroid' },
-  { blockKey: 'gallery', variantKey: 'editorial', name: 'Galería de pliego editorial' },
-  { blockKey: 'gallery', variantKey: 'cinematic', name: 'Galería cinematográfica' },
+  { blockKey: 'schedule', variantKey: 'leaders', name: 'Punteado', description: 'Itinerario con guías punteadas' },
+  { blockKey: 'gallery', variantKey: 'parallax', name: 'Parallax', description: 'Galería con parallax' },
+  { blockKey: 'gallery', variantKey: 'grid', name: 'Cuadrícula', description: 'Galería en cuadrícula' },
+  { blockKey: 'gallery', variantKey: 'carousel', name: 'Pasarela', description: 'Pasarela infinita' },
+  { blockKey: 'gallery', variantKey: 'masonry', name: 'Mampostería', description: 'Galería en mampostería', minPlanRank: 2 },
+  { blockKey: 'gallery', variantKey: 'mosaic', name: 'Mosaico', description: 'Galería en mosaico' },
+  { blockKey: 'gallery', variantKey: 'polaroid', name: 'Polaroid', description: 'Galería polaroid' },
+  { blockKey: 'gallery', variantKey: 'editorial', name: 'Editorial', description: 'Galería de pliego editorial' },
+  { blockKey: 'gallery', variantKey: 'cinematic', name: 'Cinematográfica', description: 'Galería cinematográfica' },
   /* La novena, por lo mismo que `story.pressed`: de las cuatro que quedaban libres, ninguna era
      papelería —todas son retículas de interfaz— y junto a `hero.framed` se leían como la sección
      de otra invitación. Sin `minPlanRank`: es la galería de partida de una plantilla del catálogo,
      y una variante de Plus ahí la volvería imposible de montar para un cliente de Esencial. */
-  { blockKey: 'gallery', variantKey: 'plates', name: 'Galería de láminas montadas' },
+  { blockKey: 'gallery', variantKey: 'plates', name: 'Láminas', description: 'Galería de láminas montadas' },
   /* La décima, para `silk`: el collage de dos columnas desfasadas con remate a todo el ancho. El
      mosaico que llevaba antes reparte por tamaño —una destacada y el resto—; este reparte por
      altura, y es lo que hace que un puñado de fotos se lea como un montaje y no como una
      cuadrícula. Sin `minPlanRank`: es la galería de partida de una plantilla del catálogo. */
-  { blockKey: 'gallery', variantKey: 'offset', name: 'Galería en columnas desfasadas' },
-  { blockKey: 'location', variantKey: 'single', name: 'Sede a pantalla completa' },
-  { blockKey: 'location', variantKey: 'single-split', name: 'Sede con foto al lado' },
-  { blockKey: 'location', variantKey: 'single-card', name: 'Sede en tarjeta' },
-  { blockKey: 'location', variantKey: 'single-plate', name: 'Sede con lámina fotográfica' },
-  { blockKey: 'location', variantKey: 'dual-venue', name: 'Dos sedes en columnas' },
-  { blockKey: 'location', variantKey: 'dual-journey', name: 'Dos sedes como recorrido' },
-  { blockKey: 'location', variantKey: 'dual-stacked', name: 'Dos sedes en franjas' },
+  { blockKey: 'gallery', variantKey: 'offset', name: 'Desfasada', description: 'Galería en columnas desfasadas' },
+  { blockKey: 'location', variantKey: 'single', name: 'Pantalla completa', description: 'Sede a pantalla completa' },
+  { blockKey: 'location', variantKey: 'single-split', name: 'Foto al lado', description: 'Sede con foto al lado' },
+  { blockKey: 'location', variantKey: 'single-card', name: 'Tarjeta', description: 'Sede en tarjeta' },
+  { blockKey: 'location', variantKey: 'single-plate', name: 'Lámina', description: 'Sede con lámina fotográfica' },
+  { blockKey: 'location', variantKey: 'dual-venue', name: 'Dos columnas', description: 'Dos sedes en columnas' },
+  { blockKey: 'location', variantKey: 'dual-journey', name: 'Recorrido', description: 'Dos sedes como recorrido' },
+  { blockKey: 'location', variantKey: 'dual-stacked', name: 'Franjas', description: 'Dos sedes en franjas' },
   /* El octavo, para `monochrome`: la sede sin tarjeta, con la foto flotando y los datos sobre el
      papel. Es a `single-card` lo que `calendar.sheet` es a `calendar.month`. */
-  { blockKey: 'location', variantKey: 'single-open', name: 'Sede al aire, sin tarjeta' },
+  { blockKey: 'location', variantKey: 'single-open', name: 'Al aire', description: 'Sede al aire, sin tarjeta' },
   /* La novena, para `sketch`: la mesa puesta dibujada ilustra la sección y la fotografía entra
      debajo si la hay. Es la única donde la foto es opcional de verdad y no deja hueco. */
-  { blockKey: 'location', variantKey: 'single-scene', name: 'Sede con escena dibujada' },
+  { blockKey: 'location', variantKey: 'single-scene', name: 'Escena', description: 'Sede con escena dibujada' },
   /* La décima, para `gala`: la hora abre la ficha y el nombre va entre dos filetes, como una
      placa. */
-  { blockKey: 'location', variantKey: 'single-plaque', name: 'Sede en placa grabada' },
+  { blockKey: 'location', variantKey: 'single-plaque', name: 'Placa', description: 'Sede en placa grabada' },
   /*
    * Las cinco son FORMAS, no mecanismos. A dónde va el botón —al WhatsApp del organizador o a la
    * plataforma— es contenido del evento y lo limita el plan al guardarlo, no el catálogo: por
    * eso no hay una variante «por WhatsApp» y otra «con formulario». Las que existían con esos
    * nombres se retiran en `RETIRED_VARIANTS`.
    */
-  { blockKey: 'rsvp', variantKey: 'card', name: 'Confirmación en tarjeta' },
-  { blockKey: 'rsvp', variantKey: 'panel', name: 'Confirmación en panel de color' },
-  { blockKey: 'rsvp', variantKey: 'ticket', name: 'Confirmación con forma de pase' },
-  { blockKey: 'rsvp', variantKey: 'reply-card', name: 'Tarjeta de respuesta R.S.V.P.' },
-  { blockKey: 'rsvp', variantKey: 'postcard', name: 'Confirmación en postal' },
-  { blockKey: 'rsvp', variantKey: 'torn', name: 'Confirmación en papel rasgado' },
+  { blockKey: 'rsvp', variantKey: 'card', name: 'Tarjeta', description: 'Confirmación en tarjeta' },
+  { blockKey: 'rsvp', variantKey: 'panel', name: 'Panel', description: 'Confirmación en panel de color' },
+  { blockKey: 'rsvp', variantKey: 'ticket', name: 'Pase', description: 'Confirmación con forma de pase' },
+  { blockKey: 'rsvp', variantKey: 'reply-card', name: 'R.S.V.P.', description: 'Tarjeta de respuesta R.S.V.P.' },
+  { blockKey: 'rsvp', variantKey: 'postcard', name: 'Postal', description: 'Confirmación en postal' },
+  { blockKey: 'rsvp', variantKey: 'torn', name: 'Papel rasgado', description: 'Confirmación en papel rasgado' },
   /* La séptima, para `silk`, y la única de dos planos: la tarjeta encimada en la costura entre el
      papel y la banda del final —la fotografía cuando la hay, el color principal cuando no—. */
-  { blockKey: 'rsvp', variantKey: 'raised', name: 'Confirmación en tarjeta encimada' },
+  { blockKey: 'rsvp', variantKey: 'raised', name: 'Encimada', description: 'Confirmación en tarjeta encimada' },
   /* La octava, para `monochrome`, y la única que no encierra la petición en ninguna pieza: un
      filete, el rótulo y el botón. */
-  { blockKey: 'rsvp', variantKey: 'hairline', name: 'Confirmación al aire, con filete' },
+  { blockKey: 'rsvp', variantKey: 'hairline', name: 'Filete', description: 'Confirmación al aire, con filete' },
   /* La novena, para `gala`: doble filete alrededor y ningún fondo propio. Sobre un papel oscuro,
      una tarjeta clara abre un agujero de luz; un cartucho grabado, no. */
-  { blockKey: 'rsvp', variantKey: 'engraved', name: 'Confirmación en cartucho grabado' },
-  { blockKey: 'closing', variantKey: 'split', name: 'Cierre a dos columnas' },
-  { blockKey: 'closing', variantKey: 'letter', name: 'Cierre como carta que se abre' },
-  { blockKey: 'closing', variantKey: 'horizon', name: 'Cierre a pantalla completa' },
-  { blockKey: 'closing', variantKey: 'envelope', name: 'Cierre en sobre con tarjeta' },
-  { blockKey: 'closing', variantKey: 'album', name: 'Cierre en página de álbum' },
+  { blockKey: 'rsvp', variantKey: 'engraved', name: 'Cartucho', description: 'Confirmación en cartucho grabado' },
+  { blockKey: 'closing', variantKey: 'split', name: 'Dos columnas', description: 'Cierre a dos columnas' },
+  { blockKey: 'closing', variantKey: 'letter', name: 'Carta', description: 'Cierre como carta que se abre' },
+  { blockKey: 'closing', variantKey: 'horizon', name: 'Horizonte', description: 'Cierre a pantalla completa' },
+  { blockKey: 'closing', variantKey: 'envelope', name: 'Sobre', description: 'Cierre en sobre con tarjeta' },
+  { blockKey: 'closing', variantKey: 'album', name: 'Álbum', description: 'Cierre en página de álbum' },
   /* El sexto, para `silk`: la nota apoyada en el papel, con el medallón del icono encabalgado
      sobre la fotografía. No dibuja ningún objeto, al revés que la carta y el sobre. */
-  { blockKey: 'closing', variantKey: 'note', name: 'Cierre en nota sobre tarjeta' },
+  { blockKey: 'closing', variantKey: 'note', name: 'Nota', description: 'Cierre en nota sobre tarjeta' },
   /* El séptimo, para `monochrome`: la despedida entera en caligrafía y la firma en versalitas. Es
      el único que invierte la jerarquía tipográfica del bloque. */
-  { blockKey: 'closing', variantKey: 'script', name: 'Cierre en caligrafía' },
+  { blockKey: 'closing', variantKey: 'script', name: 'Caligrafía', description: 'Cierre en caligrafía' },
   /* El octavo, para `sketch`, y el único simétrico: dos ramilletes espejados a los lados de la
      firma. */
-  { blockKey: 'closing', variantKey: 'bouquet', name: 'Cierre entre ramilletes' },
+  { blockKey: 'closing', variantKey: 'bouquet', name: 'Ramilletes', description: 'Cierre entre ramilletes' },
   /* El noveno, para `gala`, y el único que envuelve el texto: dos ramas enfrentadas cerrando una
      guirnalda alrededor de la despedida. */
-  { blockKey: 'closing', variantKey: 'wreath', name: 'Cierre en guirnalda' },
-  { blockKey: 'footer', variantKey: 'centered', name: 'Pie centrado' },
-  { blockKey: 'footer', variantKey: 'ribbon', name: 'Pie en cinta de color' },
-  { blockKey: 'footer', variantKey: 'marquee', name: 'Pie con rótulo en movimiento' },
+  { blockKey: 'closing', variantKey: 'wreath', name: 'Guirnalda', description: 'Cierre en guirnalda' },
+  { blockKey: 'footer', variantKey: 'centered', name: 'Centrado', description: 'Pie centrado' },
+  { blockKey: 'footer', variantKey: 'ribbon', name: 'Cinta', description: 'Pie en cinta de color' },
+  { blockKey: 'footer', variantKey: 'marquee', name: 'Marquesina', description: 'Pie con rótulo en movimiento' },
   /*
    * Sin `minPlanRank`, igual que las otras dos del bloque y a diferencia de las galerías o
    * los cronogramas de pago. No es un descuido: son el pie **por defecto** de dos plantillas
    * del catálogo, y una variante de Plus en la composición de una plantilla base la volvería
    * imposible de montar para un cliente de Esencial.
    */
-  { blockKey: 'footer', variantKey: 'colophon', name: 'Pie en colofón editorial' },
-  { blockKey: 'footer', variantKey: 'sprig', name: 'Pie en hoja rasgada con ramitas' },
+  { blockKey: 'footer', variantKey: 'colophon', name: 'Colofón', description: 'Pie en colofón editorial' },
+  { blockKey: 'footer', variantKey: 'sprig', name: 'Ramitas', description: 'Pie en hoja rasgada con ramitas' },
   /* El sexto, para `silk`, y por lo mismo que los dos de arriba: sin él la plantilla nueva tenía
      que repetir un pie. Es el único que cierra en oscuro y centrado —la lámina del color
      principal con el monograma dentro de un doble cerco—; la cinta de `ribbon` también se tiñe,
      pero es de un solo renglón y reparte el contenido a los dos lados. */
-  { blockKey: 'footer', variantKey: 'seal', name: 'Pie en lámina con sello' },
+  { blockKey: 'footer', variantKey: 'seal', name: 'Sello', description: 'Pie en lámina con sello' },
   /* El séptimo, para `monochrome`: un filete, el nombre en versalitas y nada más. Sin monograma,
      que es lo que lo separa de `centered`. */
-  { blockKey: 'footer', variantKey: 'rule', name: 'Pie de un filete' },
+  { blockKey: 'footer', variantKey: 'rule', name: 'Filete', description: 'Pie de un filete' },
   /* El octavo, para `sketch`: la franja del color principal bajo una onda, con el nombre vaciado
      dejando ver el color a través. */
-  { blockKey: 'footer', variantKey: 'wave', name: 'Pie en franja ondulada' },
+  { blockKey: 'footer', variantKey: 'wave', name: 'Onda', description: 'Pie en franja ondulada' },
   /* El noveno, para `gala`, y el único enmarcado por los cuatro lados: el cartucho de doble
      filete con la corona encabalgada arriba. */
-  { blockKey: 'footer', variantKey: 'frame', name: 'Pie en cartucho grabado' },
+  { blockKey: 'footer', variantKey: 'frame', name: 'Cartucho', description: 'Pie en cartucho grabado' },
 
   /*
    * Las doce de `arbor`, la décima estructura, juntas y no repartidas por bloque: salen de una
@@ -637,133 +639,133 @@ const VARIANTS: {
    * de una plantilla del catálogo, y una variante de Plus en ella la haría imposible de montar
    * para Esencial.
    */
-  { blockKey: 'welcome', variantKey: 'arbor', name: 'Bienvenida bajo un arco botánico', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'arch', name: 'Portada con retrato en arco' },
-  { blockKey: 'story', variantKey: 'dedication', name: 'Historia como dedicatoria' },
-  { blockKey: 'calendar', variantKey: 'countdown', name: 'Fecha en un renglón con cuenta regresiva' },
-  { blockKey: 'location', variantKey: 'arch', name: 'Sedes dentro de un arco' },
-  { blockKey: 'schedule', variantKey: 'vine', name: 'Itinerario en tallo con hojas alternas' },
-  { blockKey: 'gallery', variantKey: 'arch', name: 'Galería de una foto en arco' },
-  { blockKey: 'details', variantKey: 'script', name: 'Detalles con rótulo manuscrito' },
-  { blockKey: 'dresscode', variantKey: 'arches', name: 'Vestimenta en arcada de colores' },
-  { blockKey: 'rsvp', variantKey: 'arch', name: 'Confirmación bajo un arco' },
-  { blockKey: 'closing', variantKey: 'canopy', name: 'Cierre bajo ramas colgantes' },
-  { blockKey: 'footer', variantKey: 'arch', name: 'Pie con monograma en arco' },
-  { blockKey: 'welcome', variantKey: 'ribbon', name: 'Bienvenida en tarjeta con moño', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'polaroid', name: 'Portada con retrato en polaroid' },
-  { blockKey: 'story', variantKey: 'quote', name: 'Historia como cita destacada' },
-  { blockKey: 'calendar', variantKey: 'strip', name: 'Fecha en franja con cuenta en cuentas' },
-  { blockKey: 'location', variantKey: 'polaroid', name: 'Sedes en polaroids' },
-  { blockKey: 'schedule', variantKey: 'bubbles', name: 'Itinerario en medallones rellenos' },
-  { blockKey: 'gallery', variantKey: 'stack', name: 'Galería en montón de polaroids' },
-  { blockKey: 'details', variantKey: 'row', name: 'Detalles en fila de pictogramas' },
-  { blockKey: 'dresscode', variantKey: 'petals', name: 'Vestimenta en flor de colores' },
-  { blockKey: 'rsvp', variantKey: 'bow', name: 'Confirmación «RSVP» con moño' },
-  { blockKey: 'closing', variantKey: 'bloom', name: 'Cierre con flor de tallo largo' },
-  { blockKey: 'footer', variantKey: 'band', name: 'Pie en franja con contactos en círculo' },
+  { blockKey: 'welcome', variantKey: 'arbor', name: 'Arco botánico', description: 'Bienvenida bajo un arco botánico', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'arch', name: 'Arco', description: 'Portada con retrato en arco' },
+  { blockKey: 'story', variantKey: 'dedication', name: 'Dedicatoria', description: 'Historia como dedicatoria' },
+  { blockKey: 'calendar', variantKey: 'countdown', name: 'Renglón', description: 'Fecha en un renglón con cuenta regresiva' },
+  { blockKey: 'location', variantKey: 'arch', name: 'Arco', description: 'Sedes dentro de un arco' },
+  { blockKey: 'schedule', variantKey: 'vine', name: 'Tallo', description: 'Itinerario en tallo con hojas alternas' },
+  { blockKey: 'gallery', variantKey: 'arch', name: 'Arco', description: 'Galería de una foto en arco' },
+  { blockKey: 'details', variantKey: 'script', name: 'Manuscrito', description: 'Detalles con rótulo manuscrito' },
+  { blockKey: 'dresscode', variantKey: 'arches', name: 'Arcada', description: 'Vestimenta en arcada de colores' },
+  { blockKey: 'rsvp', variantKey: 'arch', name: 'Arco', description: 'Confirmación bajo un arco' },
+  { blockKey: 'closing', variantKey: 'canopy', name: 'Ramas', description: 'Cierre bajo ramas colgantes' },
+  { blockKey: 'footer', variantKey: 'arch', name: 'Monograma', description: 'Pie con monograma en arco' },
+  { blockKey: 'welcome', variantKey: 'ribbon', name: 'Moño', description: 'Bienvenida en tarjeta con moño', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'polaroid', name: 'Polaroid', description: 'Portada con retrato en polaroid' },
+  { blockKey: 'story', variantKey: 'quote', name: 'Cita', description: 'Historia como cita destacada' },
+  { blockKey: 'calendar', variantKey: 'strip', name: 'Franja', description: 'Fecha en franja con cuenta en cuentas' },
+  { blockKey: 'location', variantKey: 'polaroid', name: 'Polaroids', description: 'Sedes en polaroids' },
+  { blockKey: 'schedule', variantKey: 'bubbles', name: 'Medallones', description: 'Itinerario en medallones rellenos' },
+  { blockKey: 'gallery', variantKey: 'stack', name: 'Pila', description: 'Galería en montón de polaroids' },
+  { blockKey: 'details', variantKey: 'row', name: 'Pictogramas', description: 'Detalles en fila de pictogramas' },
+  { blockKey: 'dresscode', variantKey: 'petals', name: 'Pétalos', description: 'Vestimenta en flor de colores' },
+  { blockKey: 'rsvp', variantKey: 'bow', name: 'Moño', description: 'Confirmación «RSVP» con moño' },
+  { blockKey: 'closing', variantKey: 'bloom', name: 'Flor', description: 'Cierre con flor de tallo largo' },
+  { blockKey: 'footer', variantKey: 'band', name: 'Contactos', description: 'Pie en franja con contactos en círculo' },
 
   /*
    * Las doce de `coquette`, la duodécima estructura: casi todo va en una tarjeta de dos filetes
    * atada con un moño de línea (`shared/BowCard.tsx`), sobre papel rosado y con rosas de un solo
    * trazo desbordando las esquinas. Ver la plantilla más abajo.
    */
-  { blockKey: 'welcome', variantKey: 'keepsake', name: 'Bienvenida en tarjeta atada con moño', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'tiara', name: 'Portada en tarjeta con rótulo en arco y tiara' },
-  { blockKey: 'story', variantKey: 'keepsake', name: 'Historia en tarjeta prendida a una foto' },
-  { blockKey: 'calendar', variantKey: 'clock', name: 'Fecha con «Faltan» y reloj de dos puntos' },
-  { blockKey: 'location', variantKey: 'vignette', name: 'Sedes en tarjetas con dibujo' },
-  { blockKey: 'schedule', variantKey: 'hearts', name: 'Itinerario con la hora en un corazón' },
-  { blockKey: 'gallery', variantKey: 'filmstrip', name: 'Galería en tira de fotomatón' },
-  { blockKey: 'details', variantKey: 'ribbons', name: 'Detalles en tarjetas atadas, de dos en dos' },
-  { blockKey: 'dresscode', variantKey: 'atelier', name: 'Vestimenta en tarjeta con vestido dibujado' },
-  { blockKey: 'rsvp', variantKey: 'envelope', name: 'Confirmación con sobre atado' },
-  { blockKey: 'closing', variantKey: 'tiara', name: 'Cierre con retrato coronado' },
-  { blockKey: 'footer', variantKey: 'numeral', name: 'Pie con el nombre sobre un «15»' },
+  { blockKey: 'welcome', variantKey: 'keepsake', name: 'Recuerdo', description: 'Bienvenida en tarjeta atada con moño', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'tiara', name: 'Tiara', description: 'Portada en tarjeta con rótulo en arco y tiara' },
+  { blockKey: 'story', variantKey: 'keepsake', name: 'Recuerdo', description: 'Historia en tarjeta prendida a una foto' },
+  { blockKey: 'calendar', variantKey: 'clock', name: 'Reloj', description: 'Fecha con «Faltan» y reloj de dos puntos' },
+  { blockKey: 'location', variantKey: 'vignette', name: 'Viñetas', description: 'Sedes en tarjetas con dibujo' },
+  { blockKey: 'schedule', variantKey: 'hearts', name: 'Corazones', description: 'Itinerario con la hora en un corazón' },
+  { blockKey: 'gallery', variantKey: 'filmstrip', name: 'Fotomatón', description: 'Galería en tira de fotomatón' },
+  { blockKey: 'details', variantKey: 'ribbons', name: 'Tarjetas atadas', description: 'Detalles en tarjetas atadas, de dos en dos' },
+  { blockKey: 'dresscode', variantKey: 'atelier', name: 'Atelier', description: 'Vestimenta en tarjeta con vestido dibujado' },
+  { blockKey: 'rsvp', variantKey: 'envelope', name: 'Sobre atado', description: 'Confirmación con sobre atado' },
+  { blockKey: 'closing', variantKey: 'tiara', name: 'Coronado', description: 'Cierre con retrato coronado' },
+  { blockKey: 'footer', variantKey: 'numeral', name: 'Quince', description: 'Pie con el nombre sobre un «15»' },
   /*
    * `scrapbook`: el álbum de papel kraft cosido con un hilo rojo. Sin `minPlanRank`, como todas
    * las de composición base: una variante de Plus en la plantilla la haría imposible de montar
    * para Esencial.
    */
-  { blockKey: 'hero', variantKey: 'scrapbook', name: 'Portada de álbum con polaroids apiladas' },
-  { blockKey: 'story', variantKey: 'taped', name: 'Historia con recorte pegado con cinta' },
-  { blockKey: 'calendar', variantKey: 'torn', name: 'Semana en papel rasgado con el día en un corazón' },
-  { blockKey: 'schedule', variantKey: 'thread', name: 'Itinerario cosido con hilo rojo y pegatinas' },
-  { blockKey: 'location', variantKey: 'snapshot', name: 'Sede con su foto en polaroids' },
-  { blockKey: 'gallery', variantKey: 'taped', name: 'Galería de polaroids pegadas con cinta' },
-  { blockKey: 'dresscode', variantKey: 'taped', name: 'Vestimenta en muestras pegadas con cinta' },
-  { blockKey: 'rsvp', variantKey: 'lined', name: 'Confirmación en hoja rayada' },
-  { blockKey: 'closing', variantKey: 'signed', name: 'Cierre firmado a mano' },
+  { blockKey: 'hero', variantKey: 'scrapbook', name: 'Álbum', description: 'Portada de álbum con polaroids apiladas' },
+  { blockKey: 'story', variantKey: 'taped', name: 'Recorte', description: 'Historia con recorte pegado con cinta' },
+  { blockKey: 'calendar', variantKey: 'torn', name: 'Papel rasgado', description: 'Semana en papel rasgado con el día en un corazón' },
+  { blockKey: 'schedule', variantKey: 'thread', name: 'Hilo rojo', description: 'Itinerario cosido con hilo rojo y pegatinas' },
+  { blockKey: 'location', variantKey: 'snapshot', name: 'Instantáneas', description: 'Sede con su foto en polaroids' },
+  { blockKey: 'gallery', variantKey: 'taped', name: 'Pegadas', description: 'Galería de polaroids pegadas con cinta' },
+  { blockKey: 'dresscode', variantKey: 'taped', name: 'Muestras', description: 'Vestimenta en muestras pegadas con cinta' },
+  { blockKey: 'rsvp', variantKey: 'lined', name: 'Hoja rayada', description: 'Confirmación en hoja rayada' },
+  { blockKey: 'closing', variantKey: 'signed', name: 'Firmado', description: 'Cierre firmado a mano' },
   /*
    * `nocturne`: azul medianoche, frambuesa y oro viejo, con flores de acuarela de Redouté (dominio
    * público, `wedding/watercolor`) que no se tiñen con el tema. Sin `minPlanRank` salvo la
    * bienvenida, como todas: es composición base y una variante de Plus la haría imposible de
    * montar para Esencial. La bienvenida sí lo lleva porque la sección entera es de Plus.
    */
-  { blockKey: 'welcome', variantKey: 'vow', name: 'Bienvenida en la noche con ramos que giran', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'halfmoon', name: 'Portada en azul con la foto como media luna' },
-  { blockKey: 'protagonists', variantKey: 'hexagon', name: 'Retratos en hexágono dorado con ramos de acuarela' },
-  { blockKey: 'story', variantKey: 'ceremony', name: 'Historia con la dedicatoria en capitulares' },
-  { blockKey: 'calendar', variantKey: 'numerals', name: 'Cuenta atrás en numerales grandes' },
-  { blockKey: 'location', variantKey: 'crested', name: 'Sedes en tarjetas con remates barrocos' },
-  { blockKey: 'schedule', variantKey: 'medallion', name: 'Itinerario con la hora como titular' },
-  { blockKey: 'gallery', variantKey: 'inset', name: 'Galería en panel azul con entrada en zoom' },
-  { blockKey: 'details', variantKey: 'framed', name: 'Detalles en tarjetas con medallón encabalgado' },
-  { blockKey: 'dresscode', variantKey: 'hexagons', name: 'Vestimenta en hexágonos con filete dorado' },
-  { blockKey: 'rsvp', variantKey: 'celebration', name: 'Confirmación sobre foto con tarjeta encabalgada' },
-  { blockKey: 'closing', variantKey: 'watermark', name: 'Cierre con la firma como marca de agua' },
-  { blockKey: 'footer', variantKey: 'midnight', name: 'Pie en la noche con el monograma en un corazón' },
+  { blockKey: 'welcome', variantKey: 'vow', name: 'Nocturno', description: 'Bienvenida en la noche con ramos que giran', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'halfmoon', name: 'Media luna', description: 'Portada en azul con la foto como media luna' },
+  { blockKey: 'protagonists', variantKey: 'hexagon', name: 'Hexágono', description: 'Retratos en hexágono dorado con ramos de acuarela' },
+  { blockKey: 'story', variantKey: 'ceremony', name: 'Capitulares', description: 'Historia con la dedicatoria en capitulares' },
+  { blockKey: 'calendar', variantKey: 'numerals', name: 'Numerales', description: 'Cuenta atrás en numerales grandes' },
+  { blockKey: 'location', variantKey: 'crested', name: 'Barroco', description: 'Sedes en tarjetas con remates barrocos' },
+  { blockKey: 'schedule', variantKey: 'medallion', name: 'Titulares', description: 'Itinerario con la hora como titular' },
+  { blockKey: 'gallery', variantKey: 'inset', name: 'Zoom', description: 'Galería en panel azul con entrada en zoom' },
+  { blockKey: 'details', variantKey: 'framed', name: 'Medallón', description: 'Detalles en tarjetas con medallón encabalgado' },
+  { blockKey: 'dresscode', variantKey: 'hexagons', name: 'Hexágonos', description: 'Vestimenta en hexágonos con filete dorado' },
+  { blockKey: 'rsvp', variantKey: 'celebration', name: 'Celebración', description: 'Confirmación sobre foto con tarjeta encabalgada' },
+  { blockKey: 'closing', variantKey: 'watermark', name: 'Marca de agua', description: 'Cierre con la firma como marca de agua' },
+  { blockKey: 'footer', variantKey: 'midnight', name: 'Medianoche', description: 'Pie en la noche con el monograma en un corazón' },
   /* terracota: boda boho con manchas de barro, marcos abombados y rotulación a pincel. */
-  { blockKey: 'welcome', variantKey: 'bouquet', name: 'Bienvenida en crema con el ramo atado y los nombres en rótulo', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'blob', name: 'Portada con la foto en marco abombado sobre manchas de barro' },
-  { blockKey: 'protagonists', variantKey: 'balloons', name: 'Novios en marcos abombados con globos de corazón' },
-  { blockKey: 'calendar', variantKey: 'doodle', name: 'Mes en tarjeta abombada con el día rodeado por un corazón' },
-  { blockKey: 'story', variantKey: 'slides', name: 'Historia en tarjeta sobre foto, párrafo a párrafo' },
-  { blockKey: 'location', variantKey: 'arches', name: 'Sedes en tarjetas abombadas con laurel' },
-  { blockKey: 'schedule', variantKey: 'doodle', name: 'Itinerario en sendero de puntos con manchas de barro' },
-  { blockKey: 'gallery', variantKey: 'squircle', name: 'Galería en rejilla de marcos abombados' },
-  { blockKey: 'details', variantKey: 'blobs', name: 'Detalles en tarjetas abombadas con el icono en una mancha' },
-  { blockKey: 'dresscode', variantKey: 'blobs', name: 'Vestimenta en gotas de color' },
-  { blockKey: 'gifts', variantKey: 'card', name: 'Mesa de regalos en tarjeta sobre foto' },
-  { blockKey: 'rsvp', variantKey: 'balloons', name: 'Confirmación en tarjeta con globos de corazón' },
-  { blockKey: 'closing', variantKey: 'hashtag', name: 'Cierre con la etiqueta de la boda y la foto en marco orgánico' },
-  { blockKey: 'footer', variantKey: 'bouquet', name: 'Pie en crema con el ramo atado y los nombres en rótulo' },
+  { blockKey: 'welcome', variantKey: 'bouquet', name: 'Ramo', description: 'Bienvenida en crema con el ramo atado y los nombres en rótulo', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'blob', name: 'Orgánica', description: 'Portada con la foto en marco abombado sobre manchas de barro' },
+  { blockKey: 'protagonists', variantKey: 'balloons', name: 'Globos', description: 'Novios en marcos abombados con globos de corazón' },
+  { blockKey: 'calendar', variantKey: 'doodle', name: 'Garabato', description: 'Mes en tarjeta abombada con el día rodeado por un corazón' },
+  { blockKey: 'story', variantKey: 'slides', name: 'Relato', description: 'Historia en tarjeta sobre foto, párrafo a párrafo' },
+  { blockKey: 'location', variantKey: 'arches', name: 'Laurel', description: 'Sedes en tarjetas abombadas con laurel' },
+  { blockKey: 'schedule', variantKey: 'doodle', name: 'Sendero', description: 'Itinerario en sendero de puntos con manchas de barro' },
+  { blockKey: 'gallery', variantKey: 'squircle', name: 'Orgánica', description: 'Galería en rejilla de marcos abombados' },
+  { blockKey: 'details', variantKey: 'blobs', name: 'Orgánico', description: 'Detalles en tarjetas abombadas con el icono en una mancha' },
+  { blockKey: 'dresscode', variantKey: 'blobs', name: 'Gotas', description: 'Vestimenta en gotas de color' },
+  { blockKey: 'gifts', variantKey: 'card', name: 'Tarjeta', description: 'Mesa de regalos en tarjeta sobre foto' },
+  { blockKey: 'rsvp', variantKey: 'balloons', name: 'Globos', description: 'Confirmación en tarjeta con globos de corazón' },
+  { blockKey: 'closing', variantKey: 'hashtag', name: 'Etiqueta', description: 'Cierre con la etiqueta de la boda y la foto en marco orgánico' },
+  { blockKey: 'footer', variantKey: 'bouquet', name: 'Ramo', description: 'Pie en crema con el ramo atado y los nombres en rótulo' },
   /*
    * `mirador`: todos los fondos en parallax. Las fotos se quedan atrás como ventanas y el papel
    * lleva un campo de color y una palabra gigante que se desplazan a otra velocidad. Ver
    * `shared/Parallax.tsx` y `shared/mirador-parts.tsx`. Sin `minPlanRank`: es composición base.
    */
-  { blockKey: 'hero', variantKey: 'depth', name: 'Portada a pantalla completa con la foto en parallax y los nombres en tres planos' },
-  { blockKey: 'story', variantKey: 'depth', name: 'Historia sobre papel con la palabra gigante a la deriva' },
-  { blockKey: 'protagonists', variantKey: 'depth', name: 'Protagonistas a pantalla completa, una foto en parallax por persona' },
-  { blockKey: 'calendar', variantKey: 'depth', name: 'Fecha con el día gigante en parallax y cuenta regresiva' },
-  { blockKey: 'location', variantKey: 'depth', name: 'Sedes como ventanas en parallax con tarjeta flotante' },
-  { blockKey: 'schedule', variantKey: 'depth', name: 'Itinerario en filete vertical sobre papel en parallax' },
-  { blockKey: 'gallery', variantKey: 'depth', name: 'Galería de ventanas, cada foto con su propio parallax' },
-  { blockKey: 'details', variantKey: 'depth', name: 'Detalles sobre foto en parallax' },
-  { blockKey: 'dresscode', variantKey: 'depth', name: 'Vestimenta en discos de color que flotan a distinta velocidad' },
-  { blockKey: 'gifts', variantKey: 'depth', name: 'Mesa de regalos sobre papel en parallax' },
-  { blockKey: 'rsvp', variantKey: 'depth', name: 'Confirmación en tarjeta sobre foto en parallax' },
-  { blockKey: 'closing', variantKey: 'depth', name: 'Cierre a pantalla completa con la foto en parallax' },
-  { blockKey: 'footer', variantKey: 'depth', name: 'Pie oscuro con los nombres a la deriva' },
+  { blockKey: 'hero', variantKey: 'depth', name: 'Profundidad', description: 'Portada a pantalla completa con la foto en parallax y los nombres en tres planos' },
+  { blockKey: 'story', variantKey: 'depth', name: 'Profundidad', description: 'Historia sobre papel con la palabra gigante a la deriva' },
+  { blockKey: 'protagonists', variantKey: 'depth', name: 'Profundidad', description: 'Protagonistas a pantalla completa, una foto en parallax por persona' },
+  { blockKey: 'calendar', variantKey: 'depth', name: 'Profundidad', description: 'Fecha con el día gigante en parallax y cuenta regresiva' },
+  { blockKey: 'location', variantKey: 'depth', name: 'Ventanas', description: 'Sedes como ventanas en parallax con tarjeta flotante' },
+  { blockKey: 'schedule', variantKey: 'depth', name: 'Filete', description: 'Itinerario en filete vertical sobre papel en parallax' },
+  { blockKey: 'gallery', variantKey: 'depth', name: 'Ventanas', description: 'Galería de ventanas, cada foto con su propio parallax' },
+  { blockKey: 'details', variantKey: 'depth', name: 'Profundidad', description: 'Detalles sobre foto en parallax' },
+  { blockKey: 'dresscode', variantKey: 'depth', name: 'Flotante', description: 'Vestimenta en discos de color que flotan a distinta velocidad' },
+  { blockKey: 'gifts', variantKey: 'depth', name: 'Profundidad', description: 'Mesa de regalos sobre papel en parallax' },
+  { blockKey: 'rsvp', variantKey: 'depth', name: 'Profundidad', description: 'Confirmación en tarjeta sobre foto en parallax' },
+  { blockKey: 'closing', variantKey: 'depth', name: 'Profundidad', description: 'Cierre a pantalla completa con la foto en parallax' },
+  { blockKey: 'footer', variantKey: 'depth', name: 'Deriva', description: 'Pie oscuro con los nombres a la deriva' },
   /*
    * `matine`: la boda como película antigua en blanco y negro —grano, rayones, parpadeo y saltos
    * de cuadro—, con intertítulos de cine mudo, boletos de papel y el contador de proyector. Ver
    * `shared/film-parts.tsx`. La bienvenida pide el plan de las demás bienvenidas.
    */
-  { blockKey: 'welcome', variantKey: 'reel', name: 'Bienvenida de cine: cartel de la función y cuenta 3, 2, 1 de proyector', minPlanRank: 2 },
-  { blockKey: 'hero', variantKey: 'reel', name: 'Portada proyectada en blanco y negro, en pantalla panorámica con perforaciones' },
-  { blockKey: 'story', variantKey: 'reel', name: 'Historia en plano anclado que se cierra en iris sobre la cinta' },
-  { blockKey: 'protagonists', variantKey: 'reel', name: 'El reparto: una escena proyectada por persona con su crédito' },
-  { blockKey: 'calendar', variantKey: 'reel', name: 'Fecha en un intertítulo con el contador de proyector' },
-  { blockKey: 'location', variantKey: 'reel', name: 'Sedes como escenas, con los datos en un boleto de cine' },
-  { blockKey: 'schedule', variantKey: 'reel', name: 'Itinerario como cartelera, con una tira de película de línea de tiempo' },
-  { blockKey: 'gallery', variantKey: 'reel', name: 'Hoja de contactos: fotogramas en blanco y negro que recuperan el color al llegar a ellos' },
-  { blockKey: 'dresscode', variantKey: 'reel', name: 'Vestimenta en un intertítulo, los tonos en fotogramas de color' },
-  { blockKey: 'details', variantKey: 'reel', name: 'Detalles en cartones de subtítulo sobre una escena proyectada' },
-  { blockKey: 'gifts', variantKey: 'reel', name: 'Mesa de regalos en boletos de cine sobre papel' },
-  { blockKey: 'rsvp', variantKey: 'reel', name: 'Confirmación en un boleto de admisión sobre una escena' },
-  { blockKey: 'closing', variantKey: 'reel', name: 'Cierre «Fin» con el iris cerrándose sobre la última escena' },
-  { blockKey: 'footer', variantKey: 'reel', name: 'Créditos finales con la tira de película en los bordes' },
+  { blockKey: 'welcome', variantKey: 'reel', name: 'Función', description: 'Bienvenida de cine: cartel de la función y cuenta 3, 2, 1 de proyector', minPlanRank: 2 },
+  { blockKey: 'hero', variantKey: 'reel', name: 'Cine', description: 'Portada proyectada en blanco y negro, en pantalla panorámica con perforaciones' },
+  { blockKey: 'story', variantKey: 'reel', name: 'Iris', description: 'Historia en plano anclado que se cierra en iris sobre la cinta' },
+  { blockKey: 'protagonists', variantKey: 'reel', name: 'Reparto', description: 'El reparto: una escena proyectada por persona con su crédito' },
+  { blockKey: 'calendar', variantKey: 'reel', name: 'Intertítulo', description: 'Fecha en un intertítulo con el contador de proyector' },
+  { blockKey: 'location', variantKey: 'reel', name: 'Boleto', description: 'Sedes como escenas, con los datos en un boleto de cine' },
+  { blockKey: 'schedule', variantKey: 'reel', name: 'Cartelera', description: 'Itinerario como cartelera, con una tira de película de línea de tiempo' },
+  { blockKey: 'gallery', variantKey: 'reel', name: 'Contactos', description: 'Hoja de contactos: fotogramas en blanco y negro que recuperan el color al llegar a ellos' },
+  { blockKey: 'dresscode', variantKey: 'reel', name: 'Fotogramas', description: 'Vestimenta en un intertítulo, los tonos en fotogramas de color' },
+  { blockKey: 'details', variantKey: 'reel', name: 'Subtítulos', description: 'Detalles en cartones de subtítulo sobre una escena proyectada' },
+  { blockKey: 'gifts', variantKey: 'reel', name: 'Boletos', description: 'Mesa de regalos en boletos de cine sobre papel' },
+  { blockKey: 'rsvp', variantKey: 'reel', name: 'Admisión', description: 'Confirmación en un boleto de admisión sobre una escena' },
+  { blockKey: 'closing', variantKey: 'reel', name: 'Fin', description: 'Cierre «Fin» con el iris cerrándose sobre la última escena' },
+  { blockKey: 'footer', variantKey: 'reel', name: 'Créditos', description: 'Créditos finales con la tira de película en los bordes' },
 ];
 
 /**
@@ -2714,6 +2716,7 @@ async function seedRegistry(): Promise<void> {
       target: [s.componentVariants.blockKey, s.componentVariants.variantKey],
       set: {
         name: sql`excluded.name`,
+        description: sql`excluded.description`,
         minPlanRank: sql`excluded.min_plan_rank`,
         isActive: sql`excluded.is_active`,
       },

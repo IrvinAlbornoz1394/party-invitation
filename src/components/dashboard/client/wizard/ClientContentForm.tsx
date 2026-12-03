@@ -905,6 +905,9 @@ export function ClientContentForm({
         title={previewBlock === null ? 'Tu invitación' : view.stage === 1 ? 'Portada' : (currentStageTwo?.label ?? '')}
         src={previewSrc}
         frameKey={previewKey}
+        variants={currentVariants}
+        applied={currentVariants ? (variantChoice[currentVariants.blockKey] ?? currentVariants.current) : undefined}
+        onApply={currentVariants ? (variantKey) => changeVariant(currentVariants.blockKey, variantKey) : undefined}
       />
 
       <Modal
