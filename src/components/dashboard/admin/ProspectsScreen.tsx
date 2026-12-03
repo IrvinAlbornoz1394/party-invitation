@@ -103,7 +103,7 @@ export function ProspectsScreen({
         )}
       </div>
 
-      <div className="dash-grid">
+      <div className="dash-grid dash-grid--stats">
         <StatCard
           icon={Inbox}
           tone="plum"

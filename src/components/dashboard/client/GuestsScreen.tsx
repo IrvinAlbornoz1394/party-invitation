@@ -199,6 +199,7 @@ export function GuestsScreen({
           <DataTable
             rows={shown}
             rowKey="id"
+            mobileCards={false}
             minWidth={860}
             columns={columns(actions)}
             empty={emptyState(list.groups.length, filter, canEdit)}

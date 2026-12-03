@@ -1,7 +1,8 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Table } from 'antd';
-import type { TableProps } from 'antd';
+import type { TableColumnType, TableProps } from 'antd';
 import { useRouter } from 'next/navigation';
 import { EmptyState } from './EmptyState';
 
@@ -29,6 +30,11 @@ interface DataTableProps<T> {
   readonly onRowSelect?: (row: T) => void;
   /** Cuál está seleccionada, para pintarla. Se compara contra el valor de `rowKey`. */
   readonly activeRowKey?: string | number | null;
+  /**
+   * En el teléfono, una tarjeta por fila en vez de la tabla (por defecto). `false` para las
+   * pantallas que ya dibujan sus propias tarjetas en el teléfono y esconden la tabla.
+   */
+  readonly mobileCards?: boolean;
 }
 
 /**
@@ -51,6 +57,16 @@ interface DataTableProps<T> {
  * honesta —envolver cada celda en un `<a>`— la descarta antd, que controla el marcado de la
  * fila.
  *
+ * ## En el teléfono, tarjetas
+ *
+ * Una tabla de cinco columnas en 375px solo cabe desplazándola de lado, y así la mitad de cada
+ * fila queda fuera de la vista. Por debajo de 768px se dibuja otra cosa con las **mismas
+ * columnas**: la primera hace de título de la tarjeta, las que tienen título van como pares
+ * «etiqueta: valor» y las de título vacío (las acciones) van al pie. Así ninguna pantalla tiene
+ * que escribir su versión móvil, y lo que cambie en una columna cambia en las dos vistas.
+ * Las dos se pintan y el CSS elige: decidirlo en JavaScript haría que el servidor y el
+ * navegador pintaran cosas distintas.
+ *
  * `router.push` y no `window.location`: la navegación del lado del cliente conserva el
  * estado del armazón y no vuelve a pedir la barra lateral entera.
  */
@@ -64,10 +80,21 @@ export function DataTable<T extends object>({
   pageSize = 25,
   onRowSelect,
   activeRowKey,
+  mobileCards = true,
 }: DataTableProps<T>) {
   const router = useRouter();
 
-  return (
+  const activation = (row: T) => {
+    const href = rowHref?.(row) ?? null;
+    /* Navegar gana sobre seleccionar: es la acción que se lleva al usuario a otra pantalla,
+       y dos comportamientos en el mismo clic no se pueden repartir. */
+    const activate = href !== null ? () => router.push(href) : onRowSelect?.bind(null, row);
+    const active = activeRowKey !== undefined && activeRowKey === row[rowKey];
+
+    return { href, activate, active };
+  };
+
+  const table = (
     <Table<T>
       rowKey={rowKey}
       dataSource={[...rows]}
@@ -87,15 +114,9 @@ export function DataTable<T extends object>({
         emptyText: <EmptyState title={empty.title} description={empty.description} />,
       }}
       onRow={(row) => {
-        const href = rowHref?.(row) ?? null;
-
-        /* Navegar gana sobre seleccionar: es la acción que se lleva al usuario a otra pantalla,
-           y dos comportamientos en el mismo clic no se pueden repartir. */
-        const activate = href !== null ? () => router.push(href) : onRowSelect?.bind(null, row);
+        const { href, activate, active } = activation(row);
 
         if (!activate) return {};
-
-        const active = activeRowKey !== undefined && activeRowKey === row[rowKey];
 
         return {
           className: active
@@ -121,4 +142,121 @@ export function DataTable<T extends object>({
       }}
     />
   );
+
+  if (!mobileCards) return table;
+
+  return (
+    <>
+      <div className="dash-table-wide">{table}</div>
+      <div className="dash-table-cards">
+        {rows.length === 0 ? (
+          <EmptyState title={empty.title} description={empty.description} />
+        ) : (
+          <ul className="dash-row-cards">
+            {rows.map((row, index) => {
+              const { href, activate, active } = activation(row);
+
+              return (
+                <li key={String(row[rowKey])}>
+                  <RowCard
+                    row={row}
+                    index={index}
+                    columns={columns ?? []}
+                    active={active}
+                    current={href === null && active}
+                    activate={activate}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Una fila de la tabla dibujada como tarjeta: ver «En el teléfono, tarjetas». */
+function RowCard<T extends object>({
+  row,
+  index,
+  columns,
+  active,
+  current,
+  activate,
+}: {
+  readonly row: T;
+  readonly index: number;
+  readonly columns: NonNullable<TableProps<T>['columns']>;
+  readonly active: boolean;
+  readonly current: boolean;
+  readonly activate: (() => void) | undefined;
+}) {
+  const [first, ...rest] = columns.map((column, position) => ({
+    key: String(column.key ?? ('dataIndex' in column ? column.dataIndex : undefined) ?? position),
+    title: typeof column.title === 'function' ? null : (column.title as ReactNode),
+    content: cellOf(column as TableColumnType<T>, row, index),
+  }));
+  const fields = rest.filter((cell) => cell.title);
+  const footer = rest.filter((cell) => !cell.title);
+
+  return (
+    <article
+      className={`dash-row-card${activate ? ' dash-row-card--clickable' : ''}${active ? ' dash-row-card--active' : ''}`}
+      tabIndex={activate ? 0 : undefined}
+      aria-current={current ? true : undefined}
+      onClick={activate}
+      onKeyDown={
+        activate
+          ? (event) => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              activate();
+            }
+          : undefined
+      }
+    >
+      {first && <div className="dash-row-card__head">{first.content}</div>}
+      {fields.length > 0 && (
+        <dl className="dash-row-card__fields">
+          {fields.map((cell) => (
+            <div key={cell.key}>
+              <dt>{cell.title}</dt>
+              <dd>{cell.content}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {footer.length > 0 && (
+        <div className="dash-row-card__footer">
+          {footer.map((cell) => (
+            <div key={cell.key}>{cell.content}</div>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** Lo que antd pondría en la celda: `render` con el valor de `dataIndex`, o el valor a secas. */
+function cellOf<T extends object>(column: TableColumnType<T>, row: T, index: number): ReactNode {
+  const path = column.dataIndex;
+  const keys = path === undefined ? [] : Array.isArray(path) ? path : [path];
+  const value = keys.reduce<unknown>(
+    (current, key) => (current == null ? undefined : (current as Record<string, unknown>)[String(key)]),
+    keys.length === 0 ? undefined : row,
+  );
+
+  if (column.render) {
+    const rendered = column.render(value, row, index);
+
+    /* antd deja que `render` devuelva `{ children, props }` para celdas combinadas. */
+    if (rendered && typeof rendered === 'object' && 'children' in rendered && 'props' in rendered && !('type' in rendered)) {
+      return (rendered as { children: ReactNode }).children;
+    }
+    return rendered as ReactNode;
+  }
+
+  return value == null ? null : String(value);
 }

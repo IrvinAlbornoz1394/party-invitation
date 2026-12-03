@@ -585,32 +585,47 @@
   gap: var(--dash-gap);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr));
 }
-/* Cifras de un resumen: en el teléfono se compactan en tres columnas sin icono, para que la
-   lista de debajo se vea sin desplazarse una pantalla entera. */
+/* Cifras de un resumen: en el teléfono se compactan para que lo de debajo se vea sin desplazarse
+   una pantalla entera. Dos por fila con un icono pequeño; si son tres justas, las tres en una
+   fila y sin icono, que en un tercio de pantalla no cabe. */
 @media (max-width: 767px) {
   .dash-grid--stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .dash-grid--stats .dash-stat {
-    padding: 10px 12px;
+    gap: 10px;
+    padding: 11px 12px;
   }
   .dash-grid--stats .dash-stat__icon {
-    display: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .dash-grid--stats .dash-stat__icon svg {
+    width: 15px;
+    height: 15px;
   }
   .dash-grid--stats .dash-stat__label {
     overflow: hidden;
-    font-size: 11px;
+    margin-bottom: 1px;
+    font-size: 11.5px;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .dash-grid--stats .dash-stat__value {
     flex-wrap: wrap;
     gap: 2px 4px;
-    font-size: 20px;
+    font-size: 22px;
   }
   .dash-grid--stats .dash-stat__suffix {
     font-size: 10.5px;
+  }
+  .dash-grid--stats:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dash-grid--stats:has(> :nth-child(3):last-child) .dash-stat__icon {
+    display: none;
   }
 }
 .dash-grid--wide {
@@ -834,6 +849,81 @@
   box-shadow: inset 3px 0 0 var(--dash-accent);
 }
 
+/* ── Tablas como tarjetas en el teléfono (`DataTable`) ─────────────────────── */
+.dash-table-cards {
+  display: none;
+}
+.dash-row-cards {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Dentro de una tarjeta de sección: separadas por un filete, como las filas de la tabla. */
+.dash-row-cards > li + li {
+  border-top: 1px solid var(--dash-border);
+}
+.dash-row-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px var(--dash-gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dash-row-card--clickable {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dash-row-card--clickable:active {
+  background: var(--dash-accent-wash);
+}
+.dash-row-card--clickable:focus-visible {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: -2px;
+}
+.dash-row-card--active {
+  background: var(--dash-accent-wash);
+}
+.dash-row-card__head {
+  min-width: 0;
+}
+.dash-row-card__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 0;
+}
+.dash-row-card__fields > div {
+  min-width: 0;
+}
+.dash-row-card__fields dt {
+  margin-bottom: 3px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dash-muted);
+}
+.dash-row-card__fields dd {
+  margin: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-row-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+@media (max-width: 767px) {
+  .dash-table-wide {
+    display: none;
+  }
+  .dash-table-cards {
+    display: block;
+  }
+}
+
 /* Celda de identidad: el nombre y, debajo, su dato de apoyo (correo, slug, cliente). */
 .dash-cell__primary {
   display: block;
@@ -966,6 +1056,35 @@
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
   color: var(--dash-muted);
+}
+
+/* En el teléfono: el buscador a todo lo ancho y los filtros de pastillas desplazables dentro de
+   su propia caja. Cinco pastillas con su conteo no caben en 375px, y sin esto empujaban la
+   página entera de lado. */
+@media (max-width: 767px) {
+  .dash-toolbar,
+  .dash-toolbar__filters {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+  }
+  .dash-toolbar__filters > .ant-input-affix-wrapper,
+  .dash-toolbar__filters > .ant-input,
+  .dash-toolbar__filters > .ant-select {
+    max-width: none !important;
+    width: 100%;
+  }
+  .dash .ant-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .dash .ant-segmented::-webkit-scrollbar {
+    display: none;
+  }
+  .dash .ant-segmented-item-label {
+    white-space: nowrap;
+  }
 }
 
 /* ── Avisos de pantalla ───────────────────────────────────────────────────── */
@@ -1772,6 +1891,15 @@
   }
   .dash-page-header__title {
     font-size: 22px;
+  }
+  .dash-page-header__actions {
+    width: 100%;
+  }
+  .dash-page-header__actions > * {
+    flex: 1 1 auto;
+  }
+  .dash-page-header__actions .ant-btn {
+    width: 100%;
   }
   .dash-stat__value {
     font-size: 24px;

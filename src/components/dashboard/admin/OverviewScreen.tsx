@@ -65,7 +65,7 @@ export function OverviewScreen({
         description="Cómo va la plataforma: clientes activos, eventos en marcha y lo que viene."
       />
 
-      <div className="dash-grid">
+      <div className="dash-grid dash-grid--stats">
         <StatCard
           icon={Building2}
           tone="plum"

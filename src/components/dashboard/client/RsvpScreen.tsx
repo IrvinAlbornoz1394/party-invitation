@@ -125,6 +125,7 @@ export function RsvpScreen({ list }: { readonly list: GuestList }) {
             <DataTable
               rows={rows}
               rowKey="id"
+              mobileCards={false}
               minWidth={760}
               columns={COLUMNS}
               empty={{ title: 'Nadie en esta lista por ahora' }}
