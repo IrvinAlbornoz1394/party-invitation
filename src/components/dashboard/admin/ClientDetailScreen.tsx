@@ -185,7 +185,7 @@ export function ClientDetailScreen({
         )}
       </div>
 
-      <div className="dash-grid">
+      <div className="dash-grid dash-grid--stats">
         <StatCard icon={CalendarDays} tone="azure" label="Eventos" value={events.length} />
         <StatCard
           icon={CircleCheck}
