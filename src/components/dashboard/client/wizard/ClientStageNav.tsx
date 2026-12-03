@@ -18,7 +18,7 @@ import { Check, ChevronLeft, ChevronRight, EyeOff, ListChecks } from 'lucide-rea
  * una lista completa a un toque («Ver todas»), que en el teléfono sube desde abajo.
  */
 
-export type StageKey = 1 | 2 | 3;
+export type StageKey = 1 | 2 | 3 | 4;
 
 export interface StageTab {
   readonly key: StageKey;
