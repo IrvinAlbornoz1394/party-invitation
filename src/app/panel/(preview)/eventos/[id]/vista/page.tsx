@@ -5,6 +5,7 @@ import { InvitationPreview } from '@/components/invitation/InvitationPreview';
 import { resolveInvitationTheme } from '@/domain/invitation/palettes';
 import { editEventContent } from '@/infrastructure/container';
 import { requireEventAccess } from '@/lib/auth/current-session';
+import { resolveComponent } from '@/components/invitation/registry/component-registry';
 
 export const metadata: Metadata = {
   title: 'Vista previa',
@@ -49,10 +50,10 @@ export default async function EventPreviewPage({
   searchParams,
 }: {
   readonly params: Promise<{ id: string }>;
-  readonly searchParams: Promise<{ bloque?: string }>;
+  readonly searchParams: Promise<{ bloque?: string; variante?: string }>;
 }) {
   const { id } = await params;
-  const { bloque } = await searchParams;
+  const { bloque, variante } = await searchParams;
   const { membership } = await requireEventAccess(id);
 
   /*
@@ -64,11 +65,24 @@ export default async function EventPreviewPage({
 
   if (!loaded) notFound();
 
+  /*
+   * `?variante=` pinta la sección con otro diseño **sin guardarlo**: es lo que usa el carrusel de
+   * la vista previa del enlace del cliente para probar diseños antes de «Aplicar». Solo cambia lo
+   * que se dibuja en este marco; si el identificador no está en el registro se ignora.
+   */
+  const tryRegistryId = bloque && variante ? `${bloque}.${variante}` : null;
+  const blocks =
+    tryRegistryId && resolveComponent(tryRegistryId)?.blockKey === bloque
+      ? loaded.content.blocks.map((block) =>
+          block.blockKey === bloque ? { ...block, registryId: tryRegistryId } : block,
+        )
+      : loaded.content.blocks;
+
   return (
     <InvitationPreview
       theme={resolveInvitationTheme(loaded.content.themeTokens, loaded.content.paletteKey, loaded.content.customColors)}
       source={loaded.content.source}
-      blocks={loaded.content.blocks}
+      blocks={blocks}
       blockKey={bloque}
       musicUrl={loaded.content.musicUrl}
       musicTitle={loaded.content.musicTitle}
