@@ -1,6 +1,6 @@
 /* ── El álbum compartido (`AlbumShow.tsx`) ───────────────────────────────────
-   Una mesa de papel crema vista en perspectiva, con fotos impresas de borde blanco que llegan
-   volando, cayendo o desenrollándose, destellos de luz que la cruzan y polvo suspendido. Los
+   Papel crema con fotos impresas de borde blanco que llegan volando, cayendo o desenrollándose,
+   destellos de luz que lo cruzan y polvo suspendido. Los
    colores son propios —el crema y la luz del video de referencia— y las letras, las del tema. */
 
 .album {
@@ -107,86 +107,6 @@
   100% { transform: translate3d(var(--dx), var(--dy), 0); opacity: 0; }
 }
 
-/* ── La mesa en perspectiva ─────────────────────────────────────────────── */
-.album__camera {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  perspective: 1500px;
-  perspective-origin: 50% 40%;
-}
-.album__plane {
-  position: absolute;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-/* La foto impresa. El contenedor no se ve: todo lo visible está en el papel, para que el
-   desenrollado pueda recortarlo y que solo quede el rollo. */
-.album-print {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-  transform-style: preserve-3d;
-  will-change: transform, opacity;
-}
-.album-print__paper {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: var(--frame);
-  padding-bottom: var(--frame-bottom, var(--frame));
-  background: var(--album-print);
-  box-shadow:
-    0 30px 50px -28px rgb(50 34 20 / 0.55),
-    0 6px 14px -6px rgb(50 34 20 / 0.25),
-    inset 0 0 0 1px rgb(0 0 0 / 0.04);
-  transition: box-shadow 300ms ease-out;
-}
-.album-print__paper img {
-  display: block;
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  object-fit: cover;
-  background: #d8d0c4;
-}
-/* Un brillo de papel fotográfico, apenas: la luz que resbala por la superficie. */
-.album-print__paper::after {
-  content: '';
-  position: absolute;
-  inset: var(--frame);
-  bottom: var(--frame-bottom, var(--frame));
-  background: linear-gradient(115deg, rgb(255 255 255 / 0.22) 0%, transparent 38%);
-  pointer-events: none;
-}
-.album-print__by {
-  margin-top: calc(var(--frame) * 0.55);
-  overflow: hidden;
-  font-family: var(--inv-font-display), Georgia, serif;
-  font-size: max(11px, calc(var(--frame) * 1.05));
-  font-style: italic;
-  line-height: 1;
-  color: #7a6f66;
-  text-align: center;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (hover: hover) {
-  .album-print:hover .album-print__paper {
-    box-shadow:
-      0 40px 60px -26px rgb(50 34 20 / 0.6),
-      0 8px 18px -6px rgb(50 34 20 / 0.3);
-  }
-}
-.album-print:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-}
-
 /* El rollo: el dorso del papel enrollado sobre sí mismo, un cilindro con su luz y su sombra. Va
    en el borde que avanza mientras la foto se desenrolla, y se adelgaza al final. */
 .album-print__roll {
@@ -225,31 +145,6 @@
     #ece6dc 62%,
     #a99f90 100%
   );
-}
-
-/* Palabras sueltas sobre las fotos, finas y espaciadas, como en el video. */
-.album-word {
-  position: absolute;
-  z-index: 3;
-  font-family: var(--inv-font-body), system-ui, sans-serif;
-  font-weight: 300;
-  letter-spacing: 0.32em;
-  color: #fff;
-  text-transform: uppercase;
-  text-shadow: 0 1px 12px rgb(0 0 0 / 0.25);
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-}
-
-/* El destello blanco entre escenas: tapa el cambio de fotos mientras la cámara atraviesa. */
-.album__flash {
-  position: absolute;
-  inset: 0;
-  z-index: 7;
-  pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, #fff 0%, rgb(255 252 246 / 0.92) 45%, rgb(245 238 226 / 0.85) 100%);
-  opacity: 0;
 }
 
 /* ── Portada ────────────────────────────────────────────────────────────── */
@@ -339,15 +234,33 @@
   backdrop-filter: blur(6px);
 }
 .album__cta:focus-visible,
+.album__music:focus-visible,
 .album__control:focus-visible {
   outline: 2px solid var(--album-ink);
   outline-offset: 3px;
 }
 
-/* Fotos flotando detrás de la portada: el álbum se adivina antes de empezar. */
+/* Fotos de la portada: entran (GSAP, sobre `.album__float`) y luego flotan (CSS, sobre el papel).
+   Empiezan ocultas para que no se vean quietas antes de su entrada. */
+.album__floats {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+}
 .album__float {
   position: absolute;
-  z-index: 1;
+  visibility: hidden;
+  opacity: 0;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  --roll: 12px;
+}
+.album__float-paper {
+  position: absolute;
+  inset: 0;
   padding: 7px;
   background: var(--album-print);
   box-shadow: 0 24px 40px -24px rgb(50 34 20 / 0.55);
@@ -371,27 +284,26 @@
   to { transform: translate3d(0, -18px, 0) rotate(calc(var(--r) + 2deg)); }
 }
 
-/* ── Controles ──────────────────────────────────────────────────────────── */
-.album__controls {
-  position: absolute;
-  bottom: max(18px, env(safe-area-inset-bottom));
-  left: 50%;
-  z-index: 9;
-  display: flex;
-  gap: 4px;
-  padding: 6px;
+/* ── Música: el mismo botón en la portada y en la cuadrícula ───────────── */
+.album__music {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  right: 14px;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(43 36 32 / 0.18);
   border-radius: 999px;
-  background: rgb(30 24 20 / 0.55);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 16px 40px -20px rgb(0 0 0 / 0.6);
-  transform: translateX(-50%);
-  transition: opacity 400ms ease-out, transform 400ms ease-out;
+  background: rgb(251 248 242 / 0.8);
+  color: var(--album-ink);
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px -18px rgb(43 36 32 / 0.6);
 }
-.album__controls[data-hidden='true'] {
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 12px);
-}
+
+/* Botones redondos de la foto en grande. */
 .album__control {
   display: grid;
   place-items: center;
@@ -424,7 +336,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 18px;
+  padding: 14px 70px 14px 18px;
   background: rgb(239 232 220 / 0.9);
   backdrop-filter: blur(10px);
 }
@@ -470,15 +382,6 @@
   height: auto;
   min-height: 80px;
   background: #ddd4c7;
-}
-.album-grid__by {
-  display: block;
-  padding: 6px 2px 2px;
-  font-family: var(--inv-font-display), Georgia, serif;
-  font-size: 13px;
-  font-style: italic;
-  color: #7a6f66;
-  text-align: center;
 }
 @keyframes album-rise {
   from { opacity: 0; transform: translateY(16px); }
@@ -561,9 +464,13 @@
 @media (prefers-reduced-motion: reduce) {
   .album__leak,
   .album__mote,
-  .album__float,
+  .album__float-paper,
   .album-grid__item {
     animation: none;
+  }
+  .album__float {
+    visibility: visible;
+    opacity: 1;
   }
 }
 

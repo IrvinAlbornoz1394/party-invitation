@@ -18,8 +18,9 @@ interface PageProps {
 }
 
 /**
- * El álbum compartido: todas las fotos que subieron los invitados, presentadas como un video
- * —las fotos entran volando o desenrollándose y se acomodan en un collage, escena tras escena—.
+ * El álbum compartido: todas las fotos que subieron los invitados. Una portada con fotos que
+ * entran volando o desenrollándose y, con «Ver el álbum», la cuadrícula con todas. Solo fotos: el
+ * nombre que el invitado pueda dejar al subirlas lo ven los anfitriones, no el álbum.
  *
  * Solo abre con el código del álbum, que se crea solo (ver el incremento
  * `2026-12-05_album_compartido`), y solo muestra las fotos que el anfitrión publicó. Antes de su
@@ -74,7 +75,6 @@ export default async function GuestAlbumPage({ params }: PageProps) {
         musicVolume={gallery.musicVolume}
         photos={gallery.photos.map((photo) => ({
           id: photo.id,
-          by: photo.uploaderName,
           thumb: `${base}/${photo.id}?tamano=miniatura`,
           full: `${base}/${photo.id}`,
         }))}
