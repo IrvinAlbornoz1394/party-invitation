@@ -222,21 +222,25 @@ function AlbumHero({
   readonly published: number;
 }) {
   const total = pending + published;
-  const fan = [...kept].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 3);
+  const fan = [...kept].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, FAN_SIZE);
   const zip = `/panel/eventos/${album.eventId}/fotos/zip`;
   const status = albumStatus(album);
 
   return (
     <section className="photo-hero" aria-labelledby="photo-hero-title">
-      <div className={`photo-hero__fan${fan.length === 0 ? ' is-empty' : ''}`} aria-hidden="true">
+      <div
+        className={`photo-hero__fan${fan.length === 0 ? ' is-empty' : ''}`}
+        style={{ '--n': fan.length || FAN_SIZE } as CSSProperties}
+        aria-hidden="true"
+      >
         {fan.length === 0
-          ? [0, 1, 2].map((index) => (
-              <span key={index} className="photo-hero__card" style={{ '--i': index } as CSSProperties}>
+          ? Array.from({ length: FAN_SIZE }, (_, index) => (
+              <span key={index} className="photo-hero__card" style={fanSpot(index, fan.length || FAN_SIZE)}>
                 <Camera size={24} strokeWidth={1.25} />
               </span>
             ))
           : fan.map((photo, index) => (
-              <span key={photo.id} className="photo-hero__card" style={{ '--i': index } as CSSProperties}>
+              <span key={photo.id} className="photo-hero__card" style={fanSpot(index, fan.length || FAN_SIZE)}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- foto privada servida por el panel */}
                 <img src={photoUrl(album.eventId, photo.id, 'thumb')} alt="" />
               </span>
@@ -306,6 +310,21 @@ function AlbumHero({
       </div>
     </section>
   );
+}
+
+/** Cuántas fotos caben en el abanico de la portada. */
+const FAN_SIZE = 5;
+
+/**
+ * El lugar de cada foto en el abanico: la más nueva al centro y las demás alternando a los lados
+ * (0, −1, +1, −2, +2), encimadas de modo que la del centro quede arriba. La separación la pone el
+ * CSS según el ancho disponible, así que no se desborda con ninguna cantidad.
+ */
+function fanSpot(rank: number, count: number): CSSProperties {
+  const side = rank === 0 ? 0 : rank % 2 === 1 ? -Math.ceil(rank / 2) : rank / 2;
+  /* Con un número par no hay centro: se recorren medio paso para que el abanico quede al medio. */
+  const shift = count % 2 === 0 ? 0.5 : 0;
+  return { '--i': rank, '--o': side + shift, zIndex: FAN_SIZE - Math.abs(side) } as CSSProperties;
 }
 
 function albumStatus(album: GuestPhotoAlbum): { readonly tone: 'on' | 'wait' | 'off'; readonly text: string } {

@@ -177,20 +177,27 @@
   color: var(--dash-accent);
 }
 
-/* Las tres últimas fotos, en abanico, como impresas sobre la mesa. Entran una tras otra. */
+/* Las últimas fotos (hasta cinco) en abanico, como impresas sobre la mesa: la más nueva al centro
+   (`--o` es su lugar: 0, ±1, ±2). El paso entre tarjetas sale del ancho del abanico (`cqw`), así
+   que con cinco se cierran y con tres se abren, sin desbordarse nunca. Entran una tras otra. */
 .photo-hero__fan {
+  --n: 5;
   grid-area: fan;
   position: relative;
   height: 150px;
+  container-type: inline-size;
 }
 .photo-hero__card {
   --i: 0;
+  --o: 0;
+  --w: clamp(80px, 28cqw, 146px);
+  --step: min(calc(var(--w) * 0.62), calc((86cqw - var(--w)) / max(var(--n) - 1, 1)));
   position: absolute;
   top: 50%;
   left: 50%;
   display: grid;
   place-items: center;
-  width: 92px;
+  width: var(--w);
   aspect-ratio: 4 / 5;
   /* Sin esto, una foto alta estira la tarjeta: el mínimo automático es su contenido. */
   min-height: 0;
@@ -200,15 +207,11 @@
   background: #fff;
   color: color-mix(in oklab, var(--dash-accent) 55%, #fff);
   box-shadow: 0 18px 32px -18px rgb(44 34 42 / 0.55), 0 2px 6px rgb(44 34 42 / 0.08);
-  translate: calc(-50% + (var(--i) - 1) * 62%) calc(-50% + (var(--i) - 1) * (var(--i) - 1) * 6%);
-  rotate: calc((var(--i) - 1) * 9deg);
-  z-index: calc(3 - var(--i));
+  translate: calc(-50% + var(--o) * var(--step)) calc(-50% + var(--o) * var(--o) * 4px);
+  rotate: calc(var(--o) * 7deg);
   animation: photo-card-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(120ms + var(--i) * 110ms);
+  animation-delay: calc(120ms + var(--i) * 90ms);
   transition: rotate 300ms ease-out, translate 300ms ease-out;
-}
-.photo-hero__card:nth-child(2) {
-  z-index: 3;
 }
 .photo-hero__card img {
   width: 100%;
@@ -270,14 +273,13 @@
     height: clamp(230px, 24vw, 280px);
   }
   .photo-hero__card {
-    width: clamp(118px, 11vw, 146px);
     padding: 7px 7px 24px;
   }
 }
 @media (hover: hover) {
   .photo-hero:hover .photo-hero__card {
-    rotate: calc((var(--i) - 1) * 13deg);
-    translate: calc(-50% + (var(--i) - 1) * 74%) calc(-50% + (var(--i) - 1) * (var(--i) - 1) * 8%);
+    rotate: calc(var(--o) * 10deg);
+    translate: calc(-50% + var(--o) * var(--step) * 1.08) calc(-50% + var(--o) * var(--o) * 7px);
   }
 }
 
