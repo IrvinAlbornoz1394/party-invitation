@@ -15,6 +15,7 @@ import {
   type GuestGalleryResult,
   type GuestPhotoAlbum,
   type GuestPhotoPageResult,
+  type GuestPhotoPile,
   type GuestPhotoUploadResult,
 } from '@/domain/photos/guest-photo';
 import type { GuestPhotoRepository } from '@/domain/photos/guest-photo-repository';
@@ -360,25 +361,30 @@ export class DeleteGuestPhotos {
   }
 }
 
-export class PublishGuestPhotos {
+const PILES: readonly GuestPhotoPile[] = ['pending', 'published', 'discarded'];
+
+export class ReviewGuestPhotos {
   constructor(
     private readonly photos: GuestPhotoRepository,
     private readonly events: EventRepository,
   ) {}
 
-  /** Pasa las fotos al álbum (`true`) o las regresa a revisión (`false`). */
+  /**
+   * Pasa las fotos a un montón: al álbum, a descartadas (preconfirmación, no borra) o de vuelta a
+   * «por revisar».
+   */
   async execute(
     actor: ClientActor,
     eventId: string,
     photoIds: readonly string[],
-    published: boolean,
+    pile: GuestPhotoPile,
   ): Promise<number | false> {
     const ids = cleanIds(photoIds);
 
-    if (ids === null) return false;
+    if (ids === null || !PILES.includes(pile)) return false;
     if (!(await planIncludes(this.events, actor, eventId))) return false;
 
-    return this.photos.setPhotosPublished(actor, eventId, ids, published);
+    return this.photos.setPhotosPile(actor, eventId, ids, pile);
   }
 }
 

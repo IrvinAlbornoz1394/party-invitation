@@ -115,7 +115,7 @@ import {
   ManageGuestPhotoQrForPlatform,
   OpenGuestGallery,
   OpenGuestPhotoPage,
-  PublishGuestPhotos,
+  ReviewGuestPhotos,
   ReadGalleryPhoto,
   ReadGuestPhoto,
   ExportGuestPhotos,
@@ -474,7 +474,7 @@ export const manageGuestPhotoQrForPlatform = new ManageGuestPhotoQrForPlatform(g
 export const readGuestPhoto = new ReadGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
 export const exportGuestPhotos = new ExportGuestPhotos(guestPhotoRepository, eventRepository, imageStorage);
 export const deleteGuestPhotos = new DeleteGuestPhotos(guestPhotoRepository, eventRepository, imageStorage);
-export const publishGuestPhotos = new PublishGuestPhotos(guestPhotoRepository, eventRepository);
+export const reviewGuestPhotos = new ReviewGuestPhotos(guestPhotoRepository, eventRepository);
 export const setGuestGalleryMode = new SetGuestGalleryMode(guestPhotoRepository, eventRepository);
 export const openGuestGallery = new OpenGuestGallery(guestPhotoRepository);
 export const readGalleryPhoto = new ReadGalleryPhoto(guestPhotoRepository, imageStorage);

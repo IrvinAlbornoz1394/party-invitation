@@ -11,6 +11,7 @@ import {
   guestPhotoKeys,
   type GuestGalleryResult,
   type GuestPhotoAlbum,
+  type GuestPhotoPile,
   type GuestPhotoPageResult,
   type GuestPhotoUploadResult,
 } from '@/domain/photos/guest-photo';
@@ -317,18 +318,19 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
     });
   }
 
-  async setPhotosPublished(
+  async setPhotosPile(
     scope: TenantScope,
     eventId: string,
     photoIds: readonly string[],
-    published: boolean,
+    pile: GuestPhotoPile,
   ): Promise<number> {
     if (photoIds.length === 0) return 0;
 
     return withTenant(scope, async (tx) => {
       const result = await tx.execute<Row>(
         sql`update public.guest_photos
-               set published_at = case when ${published} then coalesce(published_at, now()) else null end
+               set published_at = case when ${pile === 'published'} then coalesce(published_at, now()) end,
+                   discarded_at = case when ${pile === 'discarded'} then coalesce(discarded_at, now()) end
              where event_id = ${eventId}::uuid and id = any(${uuidArray(photoIds)})
          returning id`,
       );
@@ -361,7 +363,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
       if (!row) return null;
 
       const photos = await tx.execute<Row>(
-        sql`select id, uploader_name, created_at, byte_size, published_at
+        sql`select id, uploader_name, created_at, byte_size, published_at, discarded_at
               from public.guest_photos
              where event_id = ${eventId}::uuid
              order by created_at desc`,
@@ -386,6 +388,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
           createdAt: new Date(photo.created_at as string),
           byteSize: Number(photo.byte_size),
           publishedAt: photo.published_at ? new Date(photo.published_at as string) : null,
+          discardedAt: photo.discarded_at ? new Date(photo.discarded_at as string) : null,
         })),
       };
     });
@@ -418,6 +421,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
       const result = await tx.execute<Row>(
         sql`select id, storage_key, created_at from public.guest_photos
              where event_id = ${eventId}::uuid
+               and discarded_at is null
                and (${which === 'all'} or published_at is not null)
              order by created_at, id`,
       );

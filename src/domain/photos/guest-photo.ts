@@ -122,8 +122,23 @@ export interface GuestPhoto {
   readonly uploaderName: string | null;
   readonly createdAt: Date;
   readonly byteSize: number;
-  /** `null`: por revisar. Solo las publicadas salen en el álbum compartido. */
+  /** Puesta en el álbum. Solo estas salen en el álbum compartido. */
   readonly publishedAt: Date | null;
+  /** Descartada al revisar: espera a que la rescaten o la borren para siempre. */
+  readonly discardedAt: Date | null;
+}
+
+/**
+ * Los tres montones de la revisión. Lo que llega cae en `pending`; deslizar a la derecha lo pasa a
+ * `published` (el álbum) y a la izquierda a `discarded`, que no borra: es una preconfirmación, y
+ * desde ahí se rescata o se borra para siempre.
+ */
+export type GuestPhotoPile = 'pending' | 'published' | 'discarded';
+
+export function photoPile(photo: Pick<GuestPhoto, 'publishedAt' | 'discardedAt'>): GuestPhotoPile {
+  if (photo.publishedAt !== null) return 'published';
+  if (photo.discardedAt !== null) return 'discarded';
+  return 'pending';
 }
 
 /** Cómo se decide si el álbum compartido se ve: por fecha, o como lo dejó el anfitrión. */

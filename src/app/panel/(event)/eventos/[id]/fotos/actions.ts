@@ -3,10 +3,10 @@
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import type { ActionState } from '@/app/action-state';
-import type { GalleryOpenMode } from '@/domain/photos/guest-photo';
+import type { GalleryOpenMode, GuestPhotoPile } from '@/domain/photos/guest-photo';
 import {
   deleteGuestPhotos,
-  publishGuestPhotos,
+  reviewGuestPhotos,
   setGuestGalleryCode,
   setGuestGalleryMode,
   setGuestPhotoCode,
@@ -54,29 +54,36 @@ export async function deleteGuestPhotosAction(eventId: string, photoIds: string[
 
   revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
-  return { status: 'success', message: removed === 1 ? 'Borramos la foto.' : `Borramos ${photos(removed)}.` };
+  return { status: 'success', message: removed === 1 ? 'Borramos la foto para siempre.' : `Borramos ${photos(removed)} para siempre.` };
 }
 
-/** Publicar (pasan al álbum) o regresar a revisión (dejan de verse en el álbum). */
-export async function publishGuestPhotosAction(
+const PILE_MESSAGES: Record<GuestPhotoPile, (photos: string) => string> = {
+  published: (photos) => `Agregamos ${photos} al álbum.`,
+  pending: (photos) => `Regresamos ${photos} a «Por revisar».`,
+  discarded: (photos) => `Descartamos ${photos}: quedan en «Descartadas» hasta que las borres.`,
+};
+
+/**
+ * Pasar fotos a un montón: al álbum, a «Descartadas» (que no borra: desde ahí se rescatan o se
+ * borran para siempre) o de vuelta a «Por revisar». Lo usa también la revisión deslizando, una foto
+ * por gesto.
+ */
+export async function reviewGuestPhotosAction(
   eventId: string,
   photoIds: string[],
-  published: boolean,
+  pile: GuestPhotoPile,
 ): Promise<ActionState> {
   const { scope } = await requireEventAccess(eventId);
 
   if (scope === null) notFound();
 
-  const changed = await publishGuestPhotos.execute(scope, eventId, photoIds, published);
+  const changed = await reviewGuestPhotos.execute(scope, eventId, photoIds, pile);
 
   if (changed === false) notFound();
 
   revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
-  return {
-    status: 'success',
-    message: published ? `Agregamos ${photos(changed)} al álbum.` : `Sacamos ${photos(changed)} del álbum: quedan en «Por revisar».`,
-  };
+  return { status: 'success', message: PILE_MESSAGES[pile](photos(changed)) };
 }
 
 const MODE_MESSAGES: Record<GalleryOpenMode, string> = {

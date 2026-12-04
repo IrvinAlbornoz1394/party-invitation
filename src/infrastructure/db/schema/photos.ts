@@ -24,6 +24,11 @@ export const guestPhotos = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     /** `null`: por revisar. El álbum compartido solo enseña las publicadas. */
     publishedAt: timestamp('published_at', { withTimezone: true }),
+    /**
+     * Descartada al revisar: nadie la ve y espera a que el anfitrión la rescate o la borre para
+     * siempre. Nunca a la vez que `publishedAt`. Incremento `2026-12-06_fotos_descartadas`.
+     */
+    discardedAt: timestamp('discarded_at', { withTimezone: true }),
   },
   (t) => [
     foreignKey({

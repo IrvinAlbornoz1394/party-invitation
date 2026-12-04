@@ -291,13 +291,15 @@
 
 .photo-tabs {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 .photo-tab {
   display: grid;
+  align-content: start;
   gap: 2px;
-  padding: 12px;
+  min-width: 0;
+  padding: 10px;
   border: 1.5px solid var(--dash-border);
   border-radius: var(--dash-radius);
   background: var(--dash-surface);
@@ -321,25 +323,28 @@
 .photo-tab__icon {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 9px;
   background: var(--dash-border);
   color: var(--dash-ink-soft);
   transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 .photo-tab__count {
-  font: 400 28px/1 var(--font-display);
+  font: 400 26px/1 var(--font-display);
   font-variant-numeric: tabular-nums;
   color: var(--dash-ink);
 }
 .photo-tab__label {
-  font-size: 14.5px;
+  overflow: hidden;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .photo-tab__hint {
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.35;
   color: var(--dash-muted);
 }
@@ -355,6 +360,14 @@
 /* Hay fotos esperando: el número se pinta del acento aunque la pestaña no esté abierta. */
 .photo-tab--review.is-hot .photo-tab__count {
   color: var(--dash-accent);
+}
+.photo-tab--discarded.is-active {
+  border-color: #c2413f;
+  background: #fdf1f0;
+  box-shadow: 0 8px 20px -14px rgb(194 65 63 / 0.7);
+}
+.photo-tab--discarded.is-active .photo-tab__icon {
+  background: #c2413f;
 }
 @media (hover: hover) {
   .photo-tab:not(.is-active):hover {
@@ -373,13 +386,128 @@
   line-height: 1.45;
   color: var(--dash-ink-soft);
 }
-.photo-review__tools {
+.photo-review__bar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.photo-review__select.ant-btn {
+  height: 38px;
+}
+/* Las descartadas se ven apagadas: nadie las ve y esperan su destino. */
+.photo-review__grid.is-discarded .photo-review__tile img {
+  filter: grayscale(0.7);
+  opacity: 0.8;
+}
+
+/* ── La invitación a revisar deslizando ─────────────────────────────────── */
+.photo-invite {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
+  align-items: center;
+  gap: 14px 16px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--dash-radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--dash-accent) 22%, transparent) 0%, transparent 60%),
+    color-mix(in oklab, var(--dash-accent) 7%, #fff);
+  border: 1px solid color-mix(in oklab, var(--dash-accent) 22%, var(--dash-border));
 }
-.photo-review__tools > .ant-btn {
-  height: 40px;
+.photo-invite--discarded {
+  background: #fdf3f2;
+  border-color: #f2d3d0;
+}
+.photo-invite__stack {
+  position: relative;
+  width: 74px;
+  height: 84px;
+}
+.photo-invite__stack > span {
+  --i: 0;
+  position: absolute;
+  inset: 0 8px 0 8px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: var(--dash-border);
+  box-shadow: 0 8px 18px -10px rgb(44 34 42 / 0.6);
+  rotate: calc(var(--i) * -7deg + 4deg);
+  translate: calc(var(--i) * -5px) 0;
+  z-index: calc(3 - var(--i));
+}
+.photo-invite__stack > span:first-child {
+  animation: photo-invite-nudge 3.2s ease-in-out 1s infinite;
+}
+@keyframes photo-invite-nudge {
+  0%, 70%, 100% {
+    transform: none;
+  }
+  78% {
+    transform: translateX(9px) rotate(5deg);
+  }
+  88% {
+    transform: translateX(-7px) rotate(-4deg);
+  }
+}
+.photo-invite__stack img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-invite__copy {
+  min-width: 0;
+}
+.photo-invite__title {
+  margin: 0;
+  font: 400 22px/1.15 var(--font-display);
+  color: var(--dash-ink);
+}
+.photo-invite__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--dash-ink-soft);
+}
+.photo-invite__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.photo-invite__legend .is-left {
+  background: #fbe6e5;
+  color: #b23a38;
+}
+.photo-invite__legend .is-right {
+  background: #e3f3e8;
+  color: #1f7a45;
+}
+.photo-invite__actions {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+.photo-invite__actions > .ant-btn-primary {
+  height: 48px;
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .photo-invite {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 18px 22px;
+  }
+  .photo-invite__actions {
+    grid-column: auto;
+    justify-items: end;
+  }
+  .photo-invite__actions > .ant-btn-primary {
+    padding-inline: 22px;
+  }
 }
 
 .photo-review__grid {
@@ -590,7 +718,7 @@
   }
   .photo-tabs {
     gap: 12px;
-    max-width: 560px;
+    max-width: 860px;
   }
   .photo-tab {
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -620,9 +748,6 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     margin: 20px 0 16px;
-  }
-  .photo-review__tools {
-    display: flex;
   }
   .photo-review__selbar {
     width: fit-content;
@@ -934,6 +1059,361 @@
   }
 }
 
+/* ── Revisar deslizando: el mazo ────────────────────────────────────────────
+   A pantalla completa y oscuro, para que solo exista la foto. La tarjeta de arriba se arrastra;
+   `--swipe` (−1 a 1) dice hacia dónde va y de ahí salen los sellos y el brillo de los botones. */
+.photo-deck {
+  --swipe: 0;
+  --deck-left: #e5534b;
+  --deck-right: #2fa765;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(80% 50% at 50% 0%, color-mix(in oklab, var(--dash-accent) 40%, transparent) 0%, transparent 70%),
+    #171015;
+  color: #fff;
+  overscroll-behavior: contain;
+  animation: photo-deck-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes photo-deck-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.photo-deck__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.photo-deck__round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 160ms ease-out, opacity 160ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-deck__round:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.photo-deck__round:focus-visible,
+.photo-deck__choice:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.photo-deck__progress {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.photo-deck__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.photo-deck__count {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.photo-deck__bar {
+  width: 100%;
+  max-width: 220px;
+  height: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.14);
+}
+.photo-deck__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 300ms ease-out;
+}
+
+.photo-deck__stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  min-height: 0;
+  margin: 14px auto 0;
+}
+.photo-deck__card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #2a2027;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  will-change: transform;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 300ms ease-out, filter 300ms ease-out;
+}
+.photo-deck__card:active {
+  cursor: grabbing;
+}
+/* La que sigue espera debajo, un poco más chica; al irse la de arriba, crece a su lugar. */
+.photo-deck__card.is-behind {
+  transform: translateY(14px) scale(0.93);
+  filter: brightness(0.6);
+  pointer-events: none;
+}
+.photo-deck__card.is-returning-left {
+  animation: photo-deck-return-left 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.photo-deck__card.is-returning-right {
+  animation: photo-deck-return-right 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes photo-deck-return-left {
+  from {
+    transform: translateX(-110vw) rotate(-22deg);
+  }
+}
+@keyframes photo-deck-return-right {
+  from {
+    transform: translateX(110vw) rotate(22deg);
+  }
+}
+.photo-deck__backdrop {
+  position: absolute;
+  inset: -30px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(26px) brightness(0.55);
+}
+.photo-deck__card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.photo-deck__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 1px;
+  padding: 40px 18px 16px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+  font-size: 12.5px;
+}
+.photo-deck__caption strong {
+  font-size: 16px;
+}
+.photo-deck__caption span {
+  opacity: 0.75;
+}
+
+/* Los sellos aparecen según hacia dónde se arrastra. */
+.photo-deck__stamp {
+  position: absolute;
+  top: 26px;
+  padding: 6px 14px;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.photo-deck__stamp--right {
+  left: 20px;
+  background: var(--deck-right);
+  rotate: -14deg;
+  opacity: clamp(0, var(--swipe) * 1.6, 1);
+}
+.photo-deck__stamp--left {
+  right: 20px;
+  background: var(--deck-left);
+  rotate: 14deg;
+  opacity: clamp(0, var(--swipe) * -1.6, 1);
+}
+
+.photo-deck__controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  margin: 16px auto 0;
+}
+.photo-deck__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0.55;
+}
+.photo-deck__keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-deck__keys {
+    display: inline;
+  }
+}
+.photo-deck__choice {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 84px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-deck__choice-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  transition: transform 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+.photo-deck__choice--left {
+  color: #ff8a80;
+}
+.photo-deck__choice--right {
+  color: #5fe39a;
+}
+.photo-deck__choice > span:last-child {
+  color: #fff;
+}
+.photo-deck__choice:active .photo-deck__choice-icon {
+  transform: scale(0.9);
+}
+/* Al arrastrar, el botón del lado al que va se enciende: dice qué va a pasar al soltar. */
+.photo-deck__choice--right .photo-deck__choice-icon {
+  border-color: #5fe39a;
+  color: color-mix(in oklab, #fff calc(clamp(0, var(--swipe), 1) * 100%), #5fe39a);
+  scale: calc(1 + clamp(0, var(--swipe), 1) * 0.14);
+  background: color-mix(in oklab, var(--deck-right) calc(clamp(0, var(--swipe), 1) * 100%), rgb(255 255 255 / 0.06));
+}
+.photo-deck__choice--left .photo-deck__choice-icon {
+  border-color: #ff8a80;
+  color: color-mix(in oklab, #fff calc(clamp(0, var(--swipe) * -1, 1) * 100%), #ff8a80);
+  scale: calc(1 + clamp(0, var(--swipe) * -1, 1) * 0.14);
+  background: color-mix(in oklab, var(--deck-left) calc(clamp(0, var(--swipe) * -1, 1) * 100%), rgb(255 255 255 / 0.06));
+}
+.photo-deck__choice:disabled {
+  cursor: default;
+}
+
+.photo-deck__summary {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+  animation: photo-deck-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.photo-deck__summary h2 {
+  margin: 0;
+  font: 400 30px/1.1 var(--font-display);
+  color: #fff;
+}
+.photo-deck__summary p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  opacity: 0.75;
+}
+.photo-deck__summary-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--deck-right);
+}
+.photo-deck__summary-icon.is-warning {
+  background: var(--deck-left);
+}
+.photo-deck__tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.photo-deck__tally > span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+}
+.photo-deck__tally strong {
+  font-size: 16px;
+}
+.photo-deck__tally .is-right {
+  background: rgb(47 167 101 / 0.2);
+  color: #7ee8ad;
+}
+.photo-deck__tally .is-left {
+  background: rgb(229 83 75 / 0.2);
+  color: #ffa49c;
+}
+.photo-deck__summary-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+.photo-deck__summary-actions > .ant-btn {
+  height: 48px;
+  font-weight: 600;
+}
+.photo-deck__summary-actions > .ant-btn-default {
+  border-color: rgb(255 255 255 / 0.25);
+  background: transparent;
+  color: #fff;
+}
+.photo-deck__summary-actions > .ant-btn-text {
+  height: 36px;
+  color: rgb(255 255 255 / 0.7);
+}
+@media (min-width: 768px) {
+  .photo-deck__stage {
+    max-height: 640px;
+    margin-top: 24px;
+  }
+}
+
 /* ── Teléfono ───────────────────────────────────────────────────────────── */
 @media (max-width: 767px) {
   .photo-step__band {
@@ -967,6 +1447,10 @@
   .photo-hero__status--on .photo-hero__dot,
   .photo-review__grid > li,
   .photo-review__selbar,
+  .photo-invite__stack > span,
+  .photo-deck,
+  .photo-deck__card,
+  .photo-deck__summary,
   .photo-step,
   .photo-pill--on .photo-pill__dot {
     animation: none;
@@ -976,6 +1460,7 @@
   .photo-review__tile,
   .photo-review__tile img,
   .photo-review__check,
+  .photo-deck__card,
   .photo-hero__download,
   .photo-tab {
     transition: none;

@@ -3,6 +3,7 @@ import type {
   GalleryOpenMode,
   GuestGalleryResult,
   GuestPhotoAlbum,
+  GuestPhotoPile,
   GuestPhotoPageResult,
   GuestPhotoUploadResult,
 } from './guest-photo';
@@ -38,8 +39,8 @@ export interface GuestPhotoRepository {
   ): Promise<{ readonly full: string; readonly thumb: string } | null>;
   setGalleryCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
   setGalleryMode(scope: TenantScope, eventId: string, mode: GalleryOpenMode): Promise<boolean>;
-  /** Publica o regresa a revisión. Devuelve cuántas cambiaron. */
-  setPhotosPublished(scope: TenantScope, eventId: string, photoIds: readonly string[], published: boolean): Promise<number>;
+  /** Pasa las fotos a un montón: por revisar, el álbum o descartadas. Devuelve cuántas cambiaron. */
+  setPhotosPile(scope: TenantScope, eventId: string, photoIds: readonly string[], pile: GuestPhotoPile): Promise<number>;
 
   loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null>;
   setPhotoCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
@@ -48,7 +49,10 @@ export interface GuestPhotoRepository {
     eventId: string,
     photoId: string,
   ): Promise<{ readonly full: string; readonly thumb: string } | null>;
-  /** Las fotos a descargar en ZIP —todas o solo las publicadas—, de la más vieja a la más nueva. */
+  /**
+   * Las fotos a descargar en ZIP —todas menos las descartadas, o solo las del álbum—, de la más
+   * vieja a la más nueva.
+   */
   listPhotoFiles(
     scope: TenantScope,
     eventId: string,
