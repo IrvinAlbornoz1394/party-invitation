@@ -1,18 +1,23 @@
 'use client';
 
 import { useMemo, useState, useTransition, type CSSProperties } from 'react';
-import { Alert, Button, Checkbox, Dropdown, Modal, Segmented } from 'antd';
+import { Alert, Button, Modal } from 'antd';
 import {
   Camera,
+  Check,
   CheckCheck,
-  ChevronDown,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
+  FolderDown,
   Images,
+  Inbox,
+  ListChecks,
   QrCode,
   Trash2,
-  Undo2,
   Upload,
+  X,
 } from 'lucide-react';
 import type { ActionState } from '@/app/action-state';
 import { IDLE_ACTION_STATE } from '@/app/action-state';
@@ -32,8 +37,10 @@ type Tab = 'review' | 'published';
  * Arriba, la portada del álbum: cuántas llegaron, cuántas faltan por revisar y cuántas se ven, con
  * las últimas en abanico, la descarga en ZIP (todas o solo las publicadas) y el acceso al álbum
  * tal como lo ven los invitados. Debajo, las fotos en dos montones: las que llegaron y nadie ha
- * revisado, y las publicadas, que son las únicas que salen en el álbum. Lo que llegue después de
- * publicar cae en «Por revisar», así que nunca se cuela nada sin que el anfitrión lo vea.
+ * revisado («Por revisar») y las que están «En el álbum», las únicas que ven los invitados. Lo que
+ * llegue después cae en «Por revisar», así que nunca se cuela nada sin que el anfitrión lo vea.
+ * Para actuar sobre varias se entra en modo «Seleccionar»: tocar la foto la elige y las acciones
+ * viven en una barra pegada abajo, al alcance del pulgar.
  *
  * El nombre que el invitado deja al subir se ve aquí —para saber de quién es— y nunca en el
  * álbum compartido.
@@ -65,9 +72,9 @@ export function PhotoAlbumScreen({
 
   const confirmDelete = (ids: readonly string[], after?: () => void) =>
     void modal.confirm({
-      title: ids.length === 1 ? '¿Quitar esta foto?' : `¿Quitar ${ids.length} fotos?`,
-      content: 'Se borran y no se pueden recuperar.',
-      okText: 'Quitar',
+      title: ids.length === 1 ? '¿Borrar esta foto?' : `¿Borrar ${ids.length} fotos?`,
+      content: 'Se borran para siempre y no se pueden recuperar.',
+      okText: 'Borrar',
       okButtonProps: { danger: true },
       cancelText: 'Cancelar',
       getContainer: container,
@@ -144,74 +151,15 @@ function AlbumHero({
   const total = pending + published;
   const fan = album.photos.slice(0, 3);
   const zip = `/panel/eventos/${album.eventId}/fotos/zip`;
+  const status = albumStatus(album);
 
   return (
     <section className="photo-hero" aria-labelledby="photo-hero-title">
-      <div className="photo-hero__copy">
-        <p className="photo-hero__eyebrow">{album.celebrantName}</p>
-        <h2 className="photo-hero__title" id="photo-hero-title">
-          {total === 0 ? 'Tu álbum te espera' : pluralize(total, 'foto de tus invitados', 'fotos de tus invitados')}
-        </h2>
-        <p className="photo-hero__lead">{heroLead(album, total)}</p>
-
-        <dl className="photo-hero__stats">
-          <div className={pending > 0 ? 'is-attention' : undefined}>
-            <dt>Por revisar</dt>
-            <dd>{pending}</dd>
-          </div>
-          <div>
-            <dt>Publicadas</dt>
-            <dd>{published}</dd>
-          </div>
-          <div>
-            <dt>Álbum</dt>
-            <dd className="photo-hero__state">
-              {album.galleryMode === 'closed' ? 'Cerrado' : album.galleryIsOpen ? 'Abierto' : 'Por abrir'}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="photo-hero__actions">
-          {total > 0 ? (
-            <div className="photo-hero__zip">
-              <Button type="primary" size="large" href={zip} icon={<Download size={17} aria-hidden="true" />}>
-                Descargar todas (ZIP)
-              </Button>
-              <Dropdown
-                trigger={['click']}
-                placement="bottomRight"
-                disabled={published === 0}
-                menu={{
-                  items: [
-                    {
-                      key: 'published',
-                      label: <a href={`${zip}?cuales=publicadas`}>Solo las publicadas ({published})</a>,
-                      icon: <CheckCheck size={15} />,
-                    },
-                  ],
-                }}
-              >
-                <Button type="primary" size="large" aria-label="Más opciones de descarga" icon={<ChevronDown size={17} />} />
-              </Dropdown>
-            </div>
-          ) : (
-            <Button type="primary" size="large" href={`/panel/eventos/${album.eventId}/fotos/compartir`} icon={<QrCode size={17} aria-hidden="true" />}>
-              Ir al QR y enlace
-            </Button>
-          )}
-          {galleryUrl && (
-            <Button size="large" href={galleryUrl} target="_blank" rel="noopener noreferrer" icon={<ExternalLink size={16} aria-hidden="true" />}>
-              Ver como invitado
-            </Button>
-          )}
-        </div>
-      </div>
-
       <div className={`photo-hero__fan${fan.length === 0 ? ' is-empty' : ''}`} aria-hidden="true">
         {fan.length === 0
           ? [0, 1, 2].map((index) => (
               <span key={index} className="photo-hero__card" style={{ '--i': index } as CSSProperties}>
-                <Camera size={26} strokeWidth={1.25} />
+                <Camera size={24} strokeWidth={1.25} />
               </span>
             ))
           : fan.map((photo, index) => (
@@ -221,23 +169,90 @@ function AlbumHero({
               </span>
             ))}
       </div>
+
+      <div className="photo-hero__copy">
+        <p className="photo-hero__eyebrow">{album.celebrantName}</p>
+        <h2 className="photo-hero__title" id="photo-hero-title">
+          {total === 0 ? 'Tu álbum te espera' : pluralize(total, 'foto', 'fotos')}
+        </h2>
+        {total === 0 ? (
+          <p className="photo-hero__lead">
+            {album.photoCode
+              ? 'Cuando tus invitados escaneen el QR y suban sus fotos, aparecerán aquí.'
+              : 'Genera el QR para las mesas y aquí irán llegando las fotos de tus invitados.'}
+          </p>
+        ) : (
+          <p className={`photo-hero__status photo-hero__status--${status.tone}`}>
+            <span className="photo-hero__dot" aria-hidden="true" />
+            {status.text}
+          </p>
+        )}
+      </div>
+
+      <div className="photo-hero__actions">
+        {total > 0 ? (
+          <>
+            <a className="photo-hero__download" href={zip} download>
+              <span className="photo-hero__download-icon" aria-hidden="true">
+                <Download size={20} />
+              </span>
+              <span className="photo-hero__download-text">
+                <strong>Descargar todas</strong>
+                <small>{pluralize(total, 'foto', 'fotos')} · archivo ZIP</small>
+              </span>
+            </a>
+            {published > 0 && published < total && (
+              <a className="photo-hero__download is-soft" href={`${zip}?cuales=publicadas`} download>
+                <span className="photo-hero__download-icon" aria-hidden="true">
+                  <FolderDown size={20} />
+                </span>
+                <span className="photo-hero__download-text">
+                  <strong>Solo las del álbum</strong>
+                  <small>{pluralize(published, 'foto', 'fotos')} · archivo ZIP</small>
+                </span>
+              </a>
+            )}
+          </>
+        ) : (
+          <Button type="primary" size="large" href={`/panel/eventos/${album.eventId}/fotos/compartir`} icon={<QrCode size={17} aria-hidden="true" />}>
+            Ir al QR y enlace
+          </Button>
+        )}
+        {galleryUrl && (
+          <Button
+            className="photo-hero__guest"
+            type="text"
+            href={galleryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            icon={<ExternalLink size={15} aria-hidden="true" />}
+          >
+            Ver el álbum como invitado
+          </Button>
+        )}
+      </div>
     </section>
   );
 }
 
-function heroLead(album: GuestPhotoAlbum, total: number): string {
-  if (total === 0) {
-    return album.photoCode
-      ? 'Cuando tus invitados escaneen el QR y suban sus fotos, aparecerán aquí.'
-      : 'Genera el QR para las mesas y aquí irán llegando las fotos de tus invitados.';
-  }
-  if (album.galleryMode === 'closed') return 'Cerraste el álbum: nadie lo ve hasta que lo vuelvas a abrir.';
-  if (album.galleryIsOpen) return 'El álbum está abierto: quien tenga el enlace ve las publicadas.';
-  if (album.galleryOpensOn) return `El álbum se abre solo el ${shortDay(album.galleryOpensOn)}. Ve publicando las que quieras que se vean.`;
-  return 'Ve publicando las que quieras que se vean en el álbum.';
+function albumStatus(album: GuestPhotoAlbum): { readonly tone: 'on' | 'wait' | 'off'; readonly text: string } {
+  if (album.galleryMode === 'closed') return { tone: 'off', text: 'Álbum cerrado: nadie lo ve' };
+  if (album.galleryIsOpen) return { tone: 'on', text: 'Álbum abierto: tus invitados ya lo ven' };
+  if (album.galleryOpensOn) return { tone: 'wait', text: `El álbum se abre el ${shortDay(album.galleryOpensOn)}` };
+  return { tone: 'wait', text: 'El álbum todavía no se abre' };
 }
 
-/* ── Revisar y publicar ────────────────────────────────────────────────── */
+/* ── Revisar y agregar al álbum ────────────────────────────────────────── */
+
+const TABS: readonly {
+  readonly value: Tab;
+  readonly label: string;
+  readonly hint: string;
+  readonly icon: typeof Inbox;
+}[] = [
+  { value: 'review', label: 'Por revisar', hint: 'Nadie las ve todavía', icon: Inbox },
+  { value: 'published', label: 'En el álbum', hint: 'Tus invitados las ven', icon: Eye },
+];
 
 function PhotoReview({
   eventId,
@@ -260,11 +275,16 @@ function PhotoReview({
 }) {
   /* Se monta de nuevo cuando cambian los montones (`key`), así que empieza donde hay trabajo. */
   const [tab, setTab] = useState<Tab>(pending.length > 0 || published.length === 0 ? 'review' : 'published');
+  const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const photos = tab === 'review' ? pending : published;
   const chosen = photos.filter((photo) => selected.has(photo.id)).map((photo) => photo.id);
   const allChosen = photos.length > 0 && chosen.length === photos.length;
-  const clear = () => setSelected(new Set());
+
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected(new Set());
+  };
 
   const toggle = (id: string) =>
     setSelected((current) => {
@@ -276,7 +296,7 @@ function PhotoReview({
 
   const changeTab = (value: Tab) => {
     setTab(value);
-    clear();
+    stopSelecting();
   };
 
   if (pending.length + published.length === 0) {
@@ -293,113 +313,135 @@ function PhotoReview({
 
   return (
     <section className="dash-card photo-review" aria-label="Fotos">
-      <div className="photo-review__toolbar">
-        <Segmented<Tab>
-          value={tab}
-          onChange={changeTab}
-          options={[
-            {
-              value: 'review',
-              label: (
-                <span className="photo-review__tab">
-                  Por revisar <span className={`photo-review__count${pending.length > 0 ? ' is-hot' : ''}`}>{pending.length}</span>
-                </span>
-              ),
-            },
-            {
-              value: 'published',
-              label: (
-                <span className="photo-review__tab">
-                  Publicadas <span className="photo-review__count">{published.length}</span>
-                </span>
-              ),
-            },
-          ]}
-        />
-
-        {canEdit && photos.length > 0 && (
-          <div className="photo-review__bulk">
-            <Checkbox
-              checked={allChosen}
-              indeterminate={chosen.length > 0 && !allChosen}
-              onChange={() => setSelected(allChosen ? new Set() : new Set(photos.map((photo) => photo.id)))}
+      <div className="photo-tabs" role="tablist" aria-label="Montones de fotos">
+        {TABS.map(({ value, label, hint, icon: Icon }) => {
+          const count = value === 'review' ? pending.length : published.length;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              id={`photo-tab-${value}`}
+              aria-controls="photo-tab-panel"
+              aria-selected={tab === value}
+              className={`photo-tab photo-tab--${value}${tab === value ? ' is-active' : ''}${value === 'review' && count > 0 ? ' is-hot' : ''}`}
+              onClick={() => changeTab(value)}
             >
-              {chosen.length > 0 ? `${chosen.length} seleccionadas` : 'Seleccionar todas'}
-            </Checkbox>
+              <span className="photo-tab__top">
+                <span className="photo-tab__icon" aria-hidden="true">
+                  <Icon size={17} />
+                </span>
+                <span className="photo-tab__count">{count}</span>
+              </span>
+              <span className="photo-tab__label">{label}</span>
+              <span className="photo-tab__hint">{hint}</span>
+            </button>
+          );
+        })}
+      </div>
 
-            {tab === 'review' &&
-              (chosen.length > 0 ? (
-                <Button type="primary" loading={busy} icon={<Upload size={15} aria-hidden="true" />} onClick={() => onPublish(chosen, true, clear)}>
-                  Publicar ({chosen.length})
+      <div id="photo-tab-panel" role="tabpanel" aria-labelledby={`photo-tab-${tab}`}>
+        {photos.length > 0 && (
+          <div className="photo-review__bar">
+            <p className="photo-review__help">
+              {selecting
+                ? 'Toca las fotos que quieras elegir.'
+                : tab === 'review'
+                  ? 'Toca una foto para verla en grande y decidir si va al álbum.'
+                  : 'Estas son las fotos que ven tus invitados en el álbum.'}
+            </p>
+            {canEdit && !selecting && (
+              <div className="photo-review__tools">
+                <Button icon={<ListChecks size={16} aria-hidden="true" />} onClick={() => setSelecting(true)}>
+                  Seleccionar
                 </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  loading={busy}
-                  icon={<CheckCheck size={15} aria-hidden="true" />}
-                  onClick={() => onPublish(photos.map((photo) => photo.id), true, clear)}
-                >
-                  Publicar todas
-                </Button>
-              ))}
-
-            {tab === 'published' && chosen.length > 0 && (
-              <Button loading={busy} icon={<Undo2 size={15} aria-hidden="true" />} onClick={() => onPublish(chosen, false, clear)}>
-                Regresar a revisión ({chosen.length})
-              </Button>
-            )}
-
-            {chosen.length > 0 && (
-              <Button danger icon={<Trash2 size={15} aria-hidden="true" />} onClick={() => onDelete(chosen, clear)}>
-                Quitar ({chosen.length})
-              </Button>
+                {tab === 'review' && (
+                  <Button
+                    type="primary"
+                    loading={busy}
+                    icon={<CheckCheck size={16} aria-hidden="true" />}
+                    onClick={() => onPublish(photos.map((photo) => photo.id), true)}
+                  >
+                    Agregar todas al álbum
+                  </Button>
+                )}
+              </div>
             )}
           </div>
         )}
+
+        {photos.length === 0 ? (
+          <EmptyState
+            icon={tab === 'review' ? CheckCheck : Images}
+            title={tab === 'review' ? 'Todo revisado' : 'El álbum está vacío'}
+            description={
+              tab === 'review'
+                ? 'Si alguien sube más fotos, aparecerán aquí y no saldrán en el álbum hasta que las agregues.'
+                : 'Revisa las que llegaron en «Por revisar» y agrega al álbum las que quieras que vean tus invitados.'
+            }
+          />
+        ) : (
+          <ul className={`photo-review__grid${selecting ? ' is-selecting' : ''}`} key={tab}>
+            {photos.map((photo, index) => {
+              const isChosen = selected.has(photo.id);
+              return (
+                <li key={photo.id} className={isChosen ? 'is-selected' : undefined} style={{ '--i': Math.min(index, 20) } as CSSProperties}>
+                  <button
+                    type="button"
+                    className="photo-review__tile"
+                    onClick={() => (selecting ? toggle(photo.id) : onView(photo))}
+                    aria-pressed={selecting ? isChosen : undefined}
+                    aria-label={`${selecting ? 'Elegir' : 'Ver'} la foto${photo.uploaderName ? ` de ${photo.uploaderName}` : ''}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- foto privada servida por el panel */}
+                    <img src={photoUrl(eventId, photo.id, 'thumb')} alt="" loading="lazy" decoding="async" />
+                    <span className="photo-review__meta">
+                      <span>{photo.uploaderName ?? 'Sin nombre'}</span>
+                      <span>{formatDate(photo.createdAt)}</span>
+                    </span>
+                    {selecting && (
+                      <span className="photo-review__check" aria-hidden="true">
+                        <Check size={15} strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
 
-      {photos.length === 0 ? (
-        <EmptyState
-          icon={tab === 'review' ? CheckCheck : Images}
-          title={tab === 'review' ? 'Todo revisado' : 'Todavía no publicas fotos'}
-          description={
-            tab === 'review'
-              ? 'Si alguien sube más fotos, aparecerán aquí y no saldrán en el álbum hasta que las publiques.'
-              : 'Revisa las que llegaron y publica las que quieras que salgan en el álbum.'
-          }
-        />
-      ) : (
-        <ul className="photo-review__grid" key={tab}>
-          {photos.map((photo, index) => (
-            <li
-              key={photo.id}
-              className={selected.has(photo.id) ? 'is-selected' : undefined}
-              style={{ '--i': Math.min(index, 20) } as CSSProperties}
+      {selecting && (
+        <div className="photo-review__selbar" role="region" aria-label="Fotos elegidas">
+          <div className="photo-review__selinfo">
+            <button type="button" className="photo-review__selclose" onClick={stopSelecting} aria-label="Terminar de seleccionar">
+              <X size={18} />
+            </button>
+            <span className="photo-review__selcount">{chosen.length === 0 ? 'Elige fotos' : pluralize(chosen.length, 'elegida', 'elegidas')}</span>
+            <button
+              type="button"
+              className="photo-review__selall"
+              onClick={() => setSelected(allChosen ? new Set() : new Set(photos.map((photo) => photo.id)))}
             >
-              <button
-                type="button"
-                className="photo-review__tile"
-                onClick={() => onView(photo)}
-                aria-label={`Ver la foto${photo.uploaderName ? ` de ${photo.uploaderName}` : ''}`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- foto privada servida por el panel */}
-                <img src={photoUrl(eventId, photo.id, 'thumb')} alt="" loading="lazy" decoding="async" />
-                <span className="photo-review__meta">
-                  <span>{photo.uploaderName ?? 'Sin nombre'}</span>
-                  <span>{formatDate(photo.createdAt)}</span>
-                </span>
-              </button>
-              {canEdit && (
-                <Checkbox
-                  className="photo-review__pick"
-                  checked={selected.has(photo.id)}
-                  onChange={() => toggle(photo.id)}
-                  aria-label={`Seleccionar la foto${photo.uploaderName ? ` de ${photo.uploaderName}` : ''}`}
-                />
-              )}
-            </li>
-          ))}
-        </ul>
+              {allChosen ? 'Ninguna' : 'Todas'}
+            </button>
+          </div>
+          <div className="photo-review__selactions">
+            {tab === 'review' ? (
+              <Button type="primary" loading={busy} disabled={chosen.length === 0} icon={<Upload size={16} aria-hidden="true" />} onClick={() => onPublish(chosen, true, stopSelecting)}>
+                Agregar al álbum
+              </Button>
+            ) : (
+              <Button loading={busy} disabled={chosen.length === 0} icon={<EyeOff size={16} aria-hidden="true" />} onClick={() => onPublish(chosen, false, stopSelecting)}>
+                Sacar del álbum
+              </Button>
+            )}
+            <Button danger disabled={chosen.length === 0} icon={<Trash2 size={16} aria-hidden="true" />} onClick={() => onDelete(chosen, stopSelecting)} aria-label="Borrar las elegidas">
+              <span className="photo-review__seltext">Borrar</span>
+            </Button>
+          </div>
+        </div>
       )}
     </section>
   );
@@ -442,7 +484,7 @@ function PhotoViewer({
           <div className="photo-viewer__bar">
             <span className="photo-viewer__info">
               Llegó el {formatDate(photo.createdAt)}
-              {photo.publishedAt ? ' · publicada' : ' · por revisar'}
+              {photo.publishedAt ? ' · en el álbum' : ' · por revisar'}
             </span>
             <div className="photo-viewer__actions">
               <Button href={`${photoUrl(eventId, photo.id, 'full')}?descargar=1`} icon={<Download size={16} aria-hidden="true" />}>
@@ -450,17 +492,17 @@ function PhotoViewer({
               </Button>
               {canEdit &&
                 (photo.publishedAt ? (
-                  <Button loading={busy} icon={<Undo2 size={16} aria-hidden="true" />} onClick={() => onPublish(photo, false)}>
-                    Regresar a revisión
+                  <Button loading={busy} icon={<EyeOff size={16} aria-hidden="true" />} onClick={() => onPublish(photo, false)}>
+                    Sacar del álbum
                   </Button>
                 ) : (
                   <Button type="primary" loading={busy} icon={<Upload size={16} aria-hidden="true" />} onClick={() => onPublish(photo, true)}>
-                    Publicar
+                    Agregar al álbum
                   </Button>
                 ))}
               {canEdit && (
                 <Button danger icon={<Trash2 size={16} aria-hidden="true" />} onClick={() => onDelete(photo)}>
-                  Quitar
+                  Borrar
                 </Button>
               )}
             </div>

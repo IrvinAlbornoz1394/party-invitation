@@ -54,7 +54,7 @@ export async function deleteGuestPhotosAction(eventId: string, photoIds: string[
 
   revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
-  return { status: 'success', message: removed === 1 ? 'Quitamos la foto.' : `Quitamos ${photos(removed)}.` };
+  return { status: 'success', message: removed === 1 ? 'Borramos la foto.' : `Borramos ${photos(removed)}.` };
 }
 
 /** Publicar (pasan al álbum) o regresar a revisión (dejan de verse en el álbum). */
@@ -75,7 +75,7 @@ export async function publishGuestPhotosAction(
 
   return {
     status: 'success',
-    message: published ? `Publicamos ${photos(changed)} en el álbum.` : `Regresamos ${photos(changed)} a revisión.`,
+    message: published ? `Agregamos ${photos(changed)} al álbum.` : `Sacamos ${photos(changed)} del álbum: quedan en «Por revisar».`,
   };
 }
 
