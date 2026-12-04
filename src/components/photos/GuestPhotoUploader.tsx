@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { Camera, Check, ImagePlus, Loader2, RotateCcw, X } from 'lucide-react';
-import { GUEST_PHOTO_MAX_SIDE, GUEST_THUMB_MAX_SIDE } from '@/domain/photos/guest-photo';
+import { GUEST_MESSAGE_MAX, GUEST_PHOTO_MAX_SIDE, GUEST_THUMB_MAX_SIDE } from '@/domain/photos/guest-photo';
 import type { GuestPhotoUploadResponse } from '@/app/[slug]/fotos/[code]/subir/route';
 import { shrinkImage } from './shrink-image';
 
@@ -20,7 +20,8 @@ interface Picked {
   error?: string;
 }
 
-const NAME_KEY = 'mev-photo-name';
+/** El mensaje se recuerda por evento: si vuelve a subir más tarde, lo encuentra escrito. */
+const messageKey = (uploadUrl: string) => `mev-photo-message:${uploadUrl}`;
 
 /**
  * La página del QR de las mesas, del lado del teléfono: elegir, revisar y subir.
@@ -61,7 +62,7 @@ export function GuestPhotoUploader({
 }) {
   const [remaining, setRemaining] = useState(initialRemaining);
   const [photos, setPhotos] = useState<Picked[]>([]);
-  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
   const [notice, setNotice] = useState<string | null>(albumFull ? 'El álbum del evento ya está lleno. ¡Gracias!' : null);
   const [uploading, setUploading] = useState(false);
   const [uploadedNow, setUploadedNow] = useState(0);
@@ -71,11 +72,11 @@ export function GuestPhotoUploader({
   const urls = useRef(new Set<string>());
 
   useEffect(() => {
-    setName(window.localStorage.getItem(NAME_KEY) ?? '');
+    setMessage(window.localStorage.getItem(messageKey(uploadUrl)) ?? '');
     const created = urls.current;
 
     return () => created.forEach((url) => URL.revokeObjectURL(url));
-  }, []);
+  }, [uploadUrl]);
 
   const pending = photos.filter((photo) => photo.status !== 'done');
   const ready = pending.filter((photo) => photo.status === 'ready' || photo.status === 'error');
@@ -152,7 +153,7 @@ export function GuestPhotoUploader({
 
     if (queue.length === 0) return;
 
-    window.localStorage.setItem(NAME_KEY, name.trim());
+    window.localStorage.setItem(messageKey(uploadUrl), message.trim());
     setUploading(true);
     setNotice(null);
 
@@ -163,7 +164,7 @@ export function GuestPhotoUploader({
       const form = new FormData();
       form.set('full', photo.full as Blob, 'foto.jpg');
       form.set('thumb', photo.thumb as Blob, 'miniatura.jpg');
-      form.set('name', name);
+      form.set('message', message);
 
       let body: GuestPhotoUploadResponse;
       try {
@@ -252,15 +253,23 @@ export function GuestPhotoUploader({
 
             {!closed && remaining > 0 && (
               <label className="flex flex-col gap-1.5">
-                <span className="text-[12px] tracking-[0.14em] text-inv-ink-soft uppercase">Tu nombre (opcional)</span>
-                <input
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  maxLength={60}
-                  autoComplete="name"
-                  placeholder="Para que sepan de quién son"
-                  className="h-12 rounded-inv-md border border-inv-line bg-inv-surface px-4 text-[16px] text-inv-ink outline-none focus:border-inv-primary"
+                <span className="text-[12px] tracking-[0.14em] text-inv-ink-soft uppercase">
+                  Un mensaje para {celebrantName} (opcional)
+                </span>
+                <textarea
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  maxLength={GUEST_MESSAGE_MAX}
+                  rows={3}
+                  placeholder="Unas palabras que acompañen tus fotos en el álbum"
+                  className="resize-none rounded-inv-md border border-inv-line bg-inv-surface px-4 py-3 text-[16px] leading-snug text-inv-ink outline-none focus:border-inv-primary"
                 />
+                <span className="flex justify-between gap-3 text-[12px] text-inv-ink-soft">
+                  <span>Sale en el álbum junto a tus fotos, sin tu nombre.</span>
+                  <span className="tabular-nums">
+                    {message.length}/{GUEST_MESSAGE_MAX}
+                  </span>
+                </span>
               </label>
             )}
 

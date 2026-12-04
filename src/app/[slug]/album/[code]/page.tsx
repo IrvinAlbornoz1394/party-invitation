@@ -73,10 +73,13 @@ export default async function GuestAlbumPage({ params }: PageProps) {
         subtitle={gallery.eventTypeLabel ?? gallery.title}
         musicUrl={gallery.musicUrl}
         musicVolume={gallery.musicVolume}
-        photos={gallery.photos.map((photo) => ({
-          id: photo.id,
-          thumb: `${base}/${photo.id}?tamano=miniatura`,
-          full: `${base}/${photo.id}`,
+        guests={gallery.guests.map((guest) => ({
+          message: guest.message,
+          photos: guest.photos.map((photo) => ({
+            id: photo.id,
+            thumb: `${base}/${photo.id}?tamano=miniatura`,
+            full: `${base}/${photo.id}`,
+          })),
         }))}
       />
     </ThemeScope>

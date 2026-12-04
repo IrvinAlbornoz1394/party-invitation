@@ -9,6 +9,7 @@ import {
   GALLERY_OPENS_DAYS_AFTER,
   type GalleryOpenMode,
   guestPhotoKeys,
+  type GalleryGuest,
   type GuestGalleryResult,
   type GuestPhotoAlbum,
   type GuestPhotoPile,
@@ -178,7 +179,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
 
   async upload(
     access: GuestPhotoAccess & { readonly deviceId: string },
-    photo: { readonly uploaderName: string | null; readonly byteSize: number },
+    photo: { readonly guestMessage: string | null; readonly byteSize: number },
     store: (keys: { readonly full: string; readonly thumb: string }) => Promise<void>,
   ): Promise<GuestPhotoUploadResult> {
     return db.transaction(async (tx) => {
@@ -213,9 +214,9 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
 
       await tx.execute(
         sql`insert into public.guest_photos
-              (id, client_id, event_id, storage_key, thumb_key, device_id, uploader_name, byte_size, client_ip)
+              (id, client_id, event_id, storage_key, thumb_key, device_id, guest_message, byte_size, client_ip)
             values (${id}::uuid, ${resolved.clientId}::uuid, ${resolved.eventId}::uuid, ${keys.full}, ${keys.thumb},
-                    ${access.deviceId}::uuid, ${photo.uploaderName}, ${photo.byteSize}, ${access.clientIp}::inet)`,
+                    ${access.deviceId}::uuid, ${photo.guestMessage}, ${photo.byteSize}, ${access.clientIp}::inet)`,
       );
 
       /* Dentro de la transacción: si el almacenamiento falla, el registro se deshace y la foto no
@@ -260,7 +261,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
       if (row.is_open !== true) {
         return {
           outcome: 'locked',
-          gallery: { ...base, photos: [] },
+          gallery: { ...base, guests: [] },
           opensOn: (row.opens_on as string | null) ?? null,
           daysLeft: row.days_left === null || row.days_left === undefined ? null : Number(row.days_left),
         };
@@ -268,20 +269,14 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
 
       /* Solo las publicadas: lo que llegó después de revisar espera a la siguiente revisión. */
       const photos = await tx.execute<Row>(
-        sql`select id, uploader_name from public.guest_photos
+        sql`select id, device_id, guest_message from public.guest_photos
              where event_id = ${resolved.eventId}::uuid and published_at is not null
              order by published_at, created_at`,
       );
 
       return {
         outcome: 'open',
-        gallery: {
-          ...base,
-          photos: photos.rows.map((photo) => ({
-            id: photo.id as string,
-            uploaderName: (photo.uploader_name as string | null) ?? null,
-          })),
-        },
+        gallery: { ...base, guests: groupByGuest(photos.rows) },
       };
     });
   }
@@ -363,7 +358,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
       if (!row) return null;
 
       const photos = await tx.execute<Row>(
-        sql`select id, uploader_name, created_at, byte_size, published_at, discarded_at
+        sql`select id, uploader_name, guest_message, created_at, byte_size, published_at, discarded_at
               from public.guest_photos
              where event_id = ${eventId}::uuid
              order by created_at desc`,
@@ -385,6 +380,7 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
         photos: photos.rows.map((photo) => ({
           id: photo.id as string,
           uploaderName: (photo.uploader_name as string | null) ?? null,
+          guestMessage: (photo.guest_message as string | null) ?? null,
           createdAt: new Date(photo.created_at as string),
           byteSize: Number(photo.byte_size),
           publishedAt: photo.published_at ? new Date(photo.published_at as string) : null,
@@ -447,4 +443,23 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
       return result.rows.map((row) => ({ full: row.storage_key as string, thumb: row.thumb_key as string }));
     });
   }
+}
+
+/**
+ * Junta las fotos publicadas por teléfono. Llegan en orden de publicación, así que cada invitado
+ * queda donde se publicó su primera foto, y su mensaje es el último que dejó.
+ */
+function groupByGuest(rows: readonly Row[]): GalleryGuest[] {
+  const byDevice = new Map<string, { photos: { id: string }[]; message: string | null }>();
+
+  for (const row of rows) {
+    const device = row.device_id as string;
+    const guest = byDevice.get(device) ?? { photos: [], message: null };
+    guest.photos.push({ id: row.id as string });
+    const message = (row.guest_message as string | null) ?? null;
+    if (message !== null) guest.message = message;
+    byDevice.set(device, guest);
+  }
+
+  return [...byDevice.values()];
 }

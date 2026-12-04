@@ -10,7 +10,7 @@ import {
   generatePhotoCode,
   isGuestPhotoKey,
   normalizePhotoCode,
-  uploaderNameSchema,
+  guestMessageSchema,
   type GalleryOpenMode,
   type GuestGalleryResult,
   type GuestPhotoAlbum,
@@ -82,7 +82,7 @@ export class UploadGuestPhoto {
     readonly code: string;
     readonly clientIp: string | null;
     readonly deviceId: string;
-    readonly uploaderName: string;
+    readonly guestMessage: string;
     readonly full: File;
     readonly thumb: File;
   }): Promise<GuestPhotoUploadResult> {
@@ -97,9 +97,9 @@ export class UploadGuestPhoto {
       return { outcome: 'invalid', reason: 'La foto es demasiado pesada. Vuelve a elegirla.' };
     }
 
-    const name = uploaderNameSchema.safeParse(input.uploaderName);
-    if (!name.success) {
-      return { outcome: 'invalid', reason: name.error.issues.at(0)?.message ?? 'Revisa tu nombre.' };
+    const message = guestMessageSchema.safeParse(input.guestMessage);
+    if (!message.success) {
+      return { outcome: 'invalid', reason: message.error.issues.at(0)?.message ?? 'Revisa tu mensaje.' };
     }
 
     const [full, thumb] = await Promise.all([toJpeg(input.full), toJpeg(input.thumb)]);
@@ -109,7 +109,7 @@ export class UploadGuestPhoto {
 
     return this.photos.upload(
       { ...access, clientIp: input.clientIp, deviceId: input.deviceId },
-      { uploaderName: name.data, byteSize: input.full.size },
+      { guestMessage: message.data, byteSize: input.full.size },
       async (keys) => {
         await this.storage.save(keys.full, full);
         try {

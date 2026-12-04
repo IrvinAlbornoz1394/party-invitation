@@ -91,7 +91,23 @@ export function guestAlbumUrl(siteUrl: string, slug: string, code: string): stri
   return `${siteUrl.replace(/\/+$/, '')}/${slug}/album/${code}`;
 }
 
-/** El nombre opcional de quien sube: para que el organizador sepa de quién es cada foto. */
+/** Lo más largo que puede ser el mensaje de un invitado: unas líneas, no una carta. */
+export const GUEST_MESSAGE_MAX = 280;
+
+/**
+ * El mensaje opcional que el invitado deja a los festejados al subir sus fotos. Sale en el álbum
+ * compartido debajo de sus fotos, sin su nombre.
+ */
+export const guestMessageSchema = z
+  .string()
+  .trim()
+  .max(GUEST_MESSAGE_MAX, `Tu mensaje admite hasta ${GUEST_MESSAGE_MAX} caracteres.`)
+  .transform((value) => (value.length === 0 ? null : value));
+
+/**
+ * El nombre opcional de quien sube. La página de fotos ya no lo pide —pide un mensaje—, pero las
+ * fotos que llegaron con nombre lo conservan.
+ */
 export const uploaderNameSchema = z
   .string()
   .trim()
@@ -120,6 +136,8 @@ export function isGuestPhotoKey(key: string): boolean {
 export interface GuestPhoto {
   readonly id: string;
   readonly uploaderName: string | null;
+  /** El mensaje que dejó con esa subida, si dejó uno. */
+  readonly guestMessage: string | null;
   readonly createdAt: Date;
   readonly byteSize: number;
   /** Puesta en el álbum. Solo estas salen en el álbum compartido. */
@@ -203,7 +221,16 @@ export type GuestPhotoUploadResult =
 /** Una foto del álbum compartido: lo que se enseña de ella a quien lo ve. */
 export interface GalleryPhoto {
   readonly id: string;
-  readonly uploaderName: string | null;
+}
+
+/**
+ * Las fotos publicadas de un invitado (un teléfono) y su mensaje. Sin nombre y sin el teléfono:
+ * en el álbum solo van las fotos y lo que escribió.
+ */
+export interface GalleryGuest {
+  readonly photos: readonly GalleryPhoto[];
+  /** El más reciente que dejó en sus fotos publicadas, o `null`. */
+  readonly message: string | null;
 }
 
 /** El álbum compartido, para la página animada. */
@@ -216,8 +243,8 @@ export interface GuestGallery {
   readonly themeTokens: unknown;
   readonly paletteKey: string | null;
   readonly customColors: unknown;
-  /** En el orden en que llegaron. */
-  readonly photos: readonly GalleryPhoto[];
+  /** Por invitado, en el orden en que se publicó su primera foto. */
+  readonly guests: readonly GalleryGuest[];
 }
 
 export type GuestGalleryResult =

@@ -493,7 +493,7 @@ function PhotoReview({
                     {/* eslint-disable-next-line @next/next/no-img-element -- foto privada servida por el panel */}
                     <img src={photoUrl(eventId, photo.id, 'thumb')} alt="" loading="lazy" decoding="async" />
                     <span className="photo-review__meta">
-                      <span>{photo.uploaderName ?? 'Sin nombre'}</span>
+                      <span>{photo.guestMessage ? `“${photo.guestMessage}”` : (photo.uploaderName ?? '')}</span>
                       <span>{formatDate(photo.createdAt)}</span>
                     </span>
                     {selecting && (
@@ -654,6 +654,11 @@ function PhotoViewer({
         <div className="photo-viewer">
           {/* eslint-disable-next-line @next/next/no-img-element -- foto privada servida por el panel */}
           <img src={photoUrl(eventId, photo.id, 'full')} alt="" />
+          {photo.guestMessage && (
+            <p className="photo-viewer__message">
+              <span>Su mensaje, que sale en el álbum con sus fotos</span>“{photo.guestMessage}”
+            </p>
+          )}
           <div className="photo-viewer__bar">
             <span className="photo-viewer__info">
               Llegó el {formatDate(photo.createdAt)} · {pile === 'published' ? 'en el álbum' : pile === 'discarded' ? 'descartada' : 'por revisar'}
