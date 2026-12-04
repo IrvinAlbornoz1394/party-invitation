@@ -19,6 +19,8 @@ export const guestPhotos = pgTable(
     /** El teléfono que la subió: un uuid aleatorio en una cookie de la página de fotos. */
     deviceId: uuid('device_id').notNull(),
     uploaderName: text('uploader_name'),
+    /** Lo que el invitado les escribe a los festejados, opcional. Incremento `2026-12-07_mensaje_del_invitado`. */
+    guestMessage: text('guest_message'),
     byteSize: integer('byte_size').notNull(),
     clientIp: inet('client_ip'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

@@ -38,7 +38,7 @@ export async function POST(
 
   const full = form.get('full');
   const thumb = form.get('thumb');
-  const name = form.get('name');
+  const message = form.get('message');
 
   if (!(full instanceof File) || !(thumb instanceof File)) {
     return reply({ status: 'error', reason: 'invalid', message: 'Falta la foto. Vuelve a elegirla.' });
@@ -54,7 +54,7 @@ export async function POST(
       code,
       clientIp: clientIpFromHeaders(requestHeaders),
       deviceId,
-      uploaderName: typeof name === 'string' ? name : '',
+      guestMessage: typeof message === 'string' ? message : '',
       full,
       thumb,
     });

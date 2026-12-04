@@ -317,7 +317,12 @@ function DeckCard({
         </>
       )}
       <span className="photo-deck__caption">
-        <strong>{photo.uploaderName ?? 'Sin nombre'}</strong>
+        {photo.guestMessage ? (
+          /* Sale en el álbum con sus fotos: el anfitrión lo lee al decidir. */
+          <strong className="photo-deck__message">“{photo.guestMessage}”</strong>
+        ) : (
+          <strong>{photo.uploaderName ?? 'Sin mensaje'}</strong>
+        )}
         <span>{formatDate(photo.createdAt)}</span>
       </span>
     </div>

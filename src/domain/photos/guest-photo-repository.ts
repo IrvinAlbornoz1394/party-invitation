@@ -26,7 +26,7 @@ export interface GuestPhotoRepository {
    */
   upload(
     access: GuestPhotoAccess & { readonly deviceId: string },
-    photo: { readonly uploaderName: string | null; readonly byteSize: number },
+    photo: { readonly guestMessage: string | null; readonly byteSize: number },
     store: (keys: { readonly full: string; readonly thumb: string }) => Promise<void>,
   ): Promise<GuestPhotoUploadResult>;
 

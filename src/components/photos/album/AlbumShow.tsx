@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import gsap from 'gsap';
 import { ChevronLeft, ChevronRight, Download, Lock, Music2, Pause, X } from 'lucide-react';
 import { useBackgroundMusic } from '@/hooks/useBackgroundMusic';
@@ -14,15 +14,21 @@ export interface AlbumPhoto {
   readonly full: string;
 }
 
-type Mode = 'intro' | 'grid';
+/** Lo que subió un invitado: sus fotos publicadas y, si dejó uno, su mensaje. */
+export interface AlbumGuest {
+  readonly photos: readonly AlbumPhoto[];
+  readonly message: string | null;
+}
+
+type Mode = 'intro' | 'guests';
 
 /**
  * El álbum compartido.
  *
  * Una portada sobre papel crema con el nombre del festejado y unas fotos del álbum que **entran**
  * —volando, cayendo como una hoja o desenrollándose desde un rollo de papel— y luego se quedan
- * flotando. Un solo botón, «Ver el álbum», lleva a todas las fotos en una cuadrícula desfasada;
- * de ahí se abre cada una en grande para verla o descargarla.
+ * flotando. Un solo botón, «Ver el álbum», lleva a las fotos invitado por invitado: cada uno con
+ * sus fotos flotando y su mensaje abajo. De ahí se abre cada una en grande para verla o descargarla.
  *
  * La música es la de la invitación, con el mismo reproductor: intenta sonar desde que carga y se
  * activa con el primer toque.
@@ -34,14 +40,16 @@ export function AlbumShow({
   subtitle,
   musicUrl,
   musicVolume,
-  photos,
+  guests,
 }: {
   readonly celebrantName: string;
   readonly subtitle: string;
   readonly musicUrl: string | null;
   readonly musicVolume: number | null;
-  readonly photos: readonly AlbumPhoto[];
+  readonly guests: readonly AlbumGuest[];
 }) {
+  /* La portada y la foto en grande recorren todas las fotos seguidas, invitado tras invitado. */
+  const photos = useMemo(() => guests.flatMap((guest) => guest.photos), [guests]);
   const [mode, setMode] = useState<Mode>('intro');
   const [lightbox, setLightbox] = useState<number | null>(null);
   const introRef = useRef<HTMLDivElement>(null);
@@ -49,17 +57,17 @@ export function AlbumShow({
   const open = () => {
     const intro = introRef.current;
     if (!intro || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setMode('grid');
+      setMode('guests');
       return;
     }
 
-    /* La portada se va hacia la cámara y se desvanece mientras sube la cuadrícula. */
+    /* La portada se va hacia la cámara y se desvanece mientras suben los invitados. */
     gsap.to(intro, {
       autoAlpha: 0,
       scale: 1.12,
       duration: 0.7,
       ease: 'power2.in',
-      onComplete: () => setMode('grid'),
+      onComplete: () => setMode('guests'),
     });
   };
 
@@ -96,8 +104,13 @@ export function AlbumShow({
         </div>
       )}
 
-      {mode === 'grid' && (
-        <AlbumGrid celebrantName={celebrantName} photos={photos} onOpen={(index) => setLightbox(index)} />
+      {mode === 'guests' && (
+        <AlbumGuests
+          celebrantName={celebrantName}
+          subtitle={subtitle}
+          guests={guests}
+          photos={photos}
+          active={lightbox} onOpen={(index) => setLightbox(index)} />
       )}
 
       {musicUrl && (
@@ -105,7 +118,13 @@ export function AlbumShow({
       )}
 
       {lightbox !== null && (
-        <Lightbox photos={photos} index={lightbox} onIndex={setLightbox} onClose={() => setLightbox(null)} />
+        <Lightbox
+          photos={photos}
+          index={lightbox}
+          onIndex={setLightbox}
+          onClose={() => setLightbox(null)}
+          findPrint={(index) => document.querySelector<HTMLImageElement>(`[data-photo="${index}"] img`)}
+        />
       )}
     </div>
   );
@@ -277,36 +296,135 @@ function enter(element: HTMLElement, entrance: Entrance, side: number): gsap.cor
   return tl;
 }
 
-/** Todas las fotos, en columnas desfasadas. Solo las fotos: sin nombres. */
-function AlbumGrid({
+/**
+ * El álbum, invitado por invitado, en un solo recorrido continuo. Cada invitado trae su primera
+ * foto oscurecida de fondo, sus fotos impresas encima —ladeadas, encimadas un poco, flotando— y
+ * debajo su mensaje escrito a mano. Sin nombres: solo las fotos y lo que escribió.
+ *
+ * El zigzag es uno solo de principio a fin: si un invitado termina con una foto a la izquierda, el
+ * siguiente empieza a la derecha. Cada foto y cada mensaje entran cuando aparecen al bajar.
+ */
+function AlbumGuests({
   celebrantName,
+  subtitle,
+  guests,
   photos,
+  active,
   onOpen,
 }: {
+  /** El titular de la invitación, igual que en su bienvenida: la ocasión y, en grande, el nombre. */
   readonly celebrantName: string;
+  readonly subtitle: string;
+  readonly guests: readonly AlbumGuest[];
   readonly photos: readonly AlbumPhoto[];
+  /** La que está en grande: su lugar queda vacío mientras tanto, como si se hubiera levantado. */
+  readonly active: number | null;
   readonly onOpen: (index: number) => void;
 }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const items = root.querySelectorAll<HTMLElement>('[data-reveal]');
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      items.forEach((item) => item.classList.add('is-shown'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-shown');
+          observer.unobserve(entry.target);
+        }
+      },
+      { root, rootMargin: '0px 0px -12% 0px', threshold: 0.15 },
+    );
+    items.forEach((item) => observer.observe(item));
+    return () => observer.disconnect();
+  }, [guests]);
+
+  /* El lugar de cada foto en la lista completa: decide su lado del zigzag y es el que recorre la
+     foto en grande. */
+  let offset = 0;
+
   return (
-    <section className="album-grid" aria-label="Todas las fotos">
-      <header className="album-grid__head">
-        <h2 className="album-grid__title">{celebrantName}</h2>
-      </header>
-      <ul className="album-grid__list">
-        {photos.map((photo, index) => (
-          <li key={photo.id} className="album-grid__item" style={{ animationDelay: `${Math.min(index, 24) * 40}ms` }}>
-            <button type="button" onClick={() => onOpen(index)} aria-label={`Ver la foto ${index + 1}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- miniatura del álbum */}
-              <img src={photo.thumb} alt="" loading="lazy" decoding="async" />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <AlbumBackdrop photos={photos} />
+      <section ref={ref} className="album-guests" aria-label="Las fotos de los invitados">
+        <header className="album-guests__title">
+          {subtitle && <p className="album-guests__occasion">{subtitle}</p>}
+          <h1 className="album-guests__name">{celebrantName}</h1>
+        </header>
+        {guests.map((guest, g) => {
+          const first = offset;
+          offset += guest.photos.length;
+          return <GuestScene key={guest.photos[0]?.id ?? g} guest={guest} first={first} active={active} onOpen={onOpen} />;
+        })}
+      </section>
+    </>
   );
 }
 
-/** Destellos de luz y polvo: corren siempre, también en la portada y en la cuadrícula. */
+/** Inclinación de cada foto, en ciclo: ninguna queda igual que su vecina. */
+const TILTS = [-5, 4, -3, 6, -4, 3, -6, 5, -2, 4, -5, 3] as const;
+
+function GuestScene({
+  guest,
+  first,
+  active,
+  onOpen,
+}: {
+  readonly guest: AlbumGuest;
+  readonly first: number;
+  readonly active: number | null;
+  readonly onOpen: (index: number) => void;
+}) {
+  return (
+    <article className="album-scene">
+
+      <ul className="album-scene__prints">
+        {guest.photos.map((photo, i) => {
+          const index = first + i;
+          return (
+            <li
+              key={photo.id}
+              data-reveal
+              data-photo={index}
+              /* Como atributo y no como clase: la clase de entrada (`is-shown`) la pone el observador
+                 directo en el DOM, y cambiar `className` aquí se la borraría. */
+              data-away={index === active || undefined}
+              className={`album-scene__print${index % 2 === 1 ? ' is-right' : ''}`}
+              style={
+                {
+                  '--r': `${TILTS[index % TILTS.length]}deg`,
+                  '--float': `${7 + (index % 3) * 1.5}s`,
+                  '--float-delay': `${-index * 1.7}s`,
+                } as CSSProperties
+              }
+            >
+              <button type="button" onClick={() => onOpen(index)} aria-label={`Ver la foto ${index + 1}`}>
+                <span className="album-scene__paper">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- foto del álbum */}
+                  <img src={photo.thumb} alt="" loading="lazy" decoding="async" />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {guest.message && (
+        <p data-reveal className="album-scene__message">
+          {guest.message}
+        </p>
+      )}
+    </article>
+  );
+}
+
+/** Destellos de luz y polvo: corren siempre, también en la portada y entre los invitados. */
 function Atmosphere() {
   const [motes, setMotes] = useState<readonly CSSProperties[]>([]);
 
@@ -400,56 +518,191 @@ export function AlbumLocked({
   );
 }
 
+/** Lo que tarda la foto en volar de su lugar a la pantalla completa, y de regreso. */
+const FLIGHT_S = 0.55;
+/** Cuánto hay que arrastrar (fracción del ancho) para pasar de foto; menos regresa a su lugar. */
+const SWIPE_FRACTION = 0.18;
+/** Un arrastre rápido pasa de foto aunque sea corto (px por ms). */
+const SWIPE_VELOCITY = 0.5;
+
+type Phase = 'opening' | 'open' | 'closing';
+
+/**
+ * Una foto en grande, como carrusel.
+ *
+ * - **Entra volando**: la foto sale de su lugar en el álbum —con su inclinación— y crece hasta la
+ *   pantalla completa mientras el fondo se oscurece. Al cerrar regresa a su lugar.
+ * - **Se arrastra**: la foto sigue al dedo, asomando la anterior o la siguiente. Al soltar, si se
+ *   arrastró lo suficiente (o rápido), pasa a esa; si no, vuelve a su sitio. Las flechas y el
+ *   teclado hacen el mismo deslizamiento.
+ *
+ * Mientras carga la foto completa se ve su miniatura, así que nunca queda un hueco negro.
+ */
 function Lightbox({
   photos,
   index,
   onIndex,
   onClose,
+  findPrint,
 }: {
   readonly photos: readonly AlbumPhoto[];
   readonly index: number;
   readonly onIndex: (index: number) => void;
   readonly onClose: () => void;
+  /** La foto impresa en el álbum, para volar desde ella y regresar a ella. */
+  readonly findPrint: (index: number) => HTMLImageElement | null;
 }) {
+  const count = photos.length;
   const photo = photos[index];
-  const touch = useRef<number | null>(null);
-  const go = useCallback(
-    (delta: number) => onIndex((index + delta + photos.length) % photos.length),
-    [index, onIndex, photos.length],
+  const [phase, setPhase] = useState<Phase>('opening');
+  const [dx, setDx] = useState(0);
+  /* Hacia dónde se está deslizando con animación: -1 a la siguiente, 1 a la anterior, 0 de regreso. */
+  const [settling, setSettling] = useState<null | -1 | 0 | 1>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const flyer = useRef<HTMLImageElement>(null);
+  const drag = useRef<{ x: number; at: number; id: number } | null>(null);
+
+  const wrap = useCallback((i: number) => (i + count) % count, [count]);
+
+  /* El lugar exacto donde se ve la foto completa: ajustada al escenario sin deformarse. */
+  const target = useCallback(
+    (ratio: number) => {
+      const box = stage.current?.getBoundingClientRect();
+      if (!box) return null;
+      const width = box.width - 24;
+      const height = box.height;
+      const w = Math.min(width, height * ratio);
+      const h = w / ratio;
+      return { left: box.left + 12 + (width - w) / 2, top: box.top + (height - h) / 2, width: w, height: h };
+    },
+    [],
+  );
+
+  /* Vuela de un rectángulo (con inclinación) a otro. El volador mide lo que mide el destino y se
+     escala desde el origen: solo transform, nada de layout por cuadro. */
+  const fly = useCallback(
+    (
+      src: string,
+      from: { cx: number; cy: number; width: number; rotation: number },
+      to: { left: number; top: number; width: number; height: number },
+      reverse: boolean,
+      onDone: () => void,
+    ) => {
+      const el = flyer.current;
+      if (!el) return onDone();
+      el.src = src;
+      Object.assign(el.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, display: 'block' });
+      const away = {
+        x: from.cx - (to.left + to.width / 2),
+        y: from.cy - (to.top + to.height / 2),
+        scale: from.width / to.width,
+        rotation: from.rotation,
+      };
+      const home = { x: 0, y: 0, scale: 1, rotation: 0 };
+      gsap.fromTo(el, reverse ? home : away, {
+        ...(reverse ? away : home),
+        duration: FLIGHT_S,
+        ease: reverse ? 'power3.inOut' : 'power3.out',
+        onComplete: () => {
+          el.style.display = 'none';
+          onDone();
+        },
+      });
+    },
+    [],
+  );
+
+  const measure = (print: HTMLImageElement) => {
+    const box = print.getBoundingClientRect();
+    const tilt = Number.parseFloat(print.closest<HTMLElement>('[data-photo]')?.style.getPropertyValue('--r') ?? '0') || 0;
+    return { cx: box.left + box.width / 2, cy: box.top + box.height / 2, width: print.offsetWidth, rotation: tilt };
+  };
+
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* La entrada: de la foto impresa a la pantalla completa. */
+  useLayoutEffect(() => {
+    const print = findPrint(index);
+    const ratio = print && print.naturalWidth ? print.naturalWidth / print.naturalHeight : 0;
+    const to = ratio ? target(ratio) : null;
+    gsap.fromTo(root.current, { '--veil': 0 }, { '--veil': 1, duration: reduced() ? 0 : 0.4, ease: 'power1.out' });
+    if (!print || !to || reduced()) {
+      setPhase('open');
+      return;
+    }
+    fly(print.currentSrc || print.src, measure(print), to, false, () => setPhase('open'));
+    // Solo al abrir: después, la foto cambia por el carrusel.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const close = useCallback(() => {
+    if (phase !== 'open') return;
+    const current = photos[index];
+    let print = findPrint(index);
+    /* Si su foto impresa quedó fuera de la vista (se pasó a otras), la lista se recorre para que
+       regrese a ella. Solo la lista: `scrollIntoView` movería también el álbum, que no se desplaza. */
+    const list = print?.closest<HTMLElement>('.album-guests');
+    if (print && list) {
+      const box = print.getBoundingClientRect();
+      const view = list.getBoundingClientRect();
+      if (box.bottom < view.top || box.top > view.bottom) {
+        list.scrollTop += box.top + box.height / 2 - (view.top + view.height / 2);
+        print = findPrint(index);
+      }
+    }
+    const ratio = print && print.naturalWidth ? print.naturalWidth / print.naturalHeight : 0;
+    const from = ratio ? target(ratio) : null;
+    gsap.to(root.current, { '--veil': 0, duration: reduced() ? 0 : FLIGHT_S, ease: 'power2.inOut' });
+    if (!print || !from || !current || reduced()) {
+      onClose();
+      return;
+    }
+    setPhase('closing');
+    fly(current.thumb, measure(print), from, true, onClose);
+  }, [phase, photos, index, findPrint, target, fly, onClose]);
+
+  /* Deslizar con animación a la anterior (1) o la siguiente (-1). */
+  const slide = useCallback(
+    (direction: -1 | 1) => {
+      if (count < 2 || settling !== null || phase !== 'open') return;
+      if (reduced()) {
+        onIndex(wrap(index - direction));
+        return;
+      }
+      setSettling(direction);
+    },
+    [count, settling, phase, onIndex, wrap, index],
   );
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowRight') go(1);
-      if (event.key === 'ArrowLeft') go(-1);
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowRight') slide(-1);
+      if (event.key === 'ArrowLeft') slide(1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, onClose]);
+  }, [close, slide]);
 
-  /* Las vecinas, cargadas de antemano: deslizar no deja una pantalla negra. */
+  /* Las vecinas, cargadas de antemano: deslizar no deja un hueco. */
   useEffect(() => {
-    void preload([photos[(index + 1) % photos.length].full, photos[(index - 1 + photos.length) % photos.length].full]);
-  }, [index, photos]);
+    if (count > 1) void preload([photos[wrap(index + 1)].full, photos[wrap(index - 1)].full]);
+  }, [index, photos, count, wrap]);
 
   if (!photo) return null;
 
+  const width = stage.current?.clientWidth ?? 1;
+  const offset = settling === null ? dx : settling * width;
+  const slides = count > 1 ? [-1, 0, 1] : [0];
+
   return (
     <div
-      className="album-lightbox"
+      ref={root}
+      className={`album-lightbox is-${phase}`}
       role="dialog"
       aria-modal="true"
       aria-label="Foto"
-      onPointerDown={(event) => {
-        touch.current = event.clientX;
-      }}
-      onPointerUp={(event) => {
-        if (touch.current === null) return;
-        const delta = event.clientX - touch.current;
-        touch.current = null;
-        if (Math.abs(delta) > 50) go(delta < 0 ? 1 : -1);
-      }}
     >
       <div className="album-lightbox__bar">
         <span className="album-lightbox__caption" />
@@ -457,28 +710,149 @@ function Lightbox({
           <a className="album__control" href={`${photo.full}${photo.full.includes('?') ? '&' : '?'}descargar=1`} aria-label="Descargar la foto">
             <Download size={20} />
           </a>
-          <button type="button" className="album__control" onClick={onClose} aria-label="Cerrar">
+          <button type="button" className="album__control" onClick={close} aria-label="Cerrar">
             <X size={22} />
           </button>
         </div>
       </div>
-      <div className="album-lightbox__stage">
-        {/* eslint-disable-next-line @next/next/no-img-element -- foto del álbum */}
-        <img key={photo.id} src={photo.full} alt="" draggable={false} />
-        {photos.length > 1 && (
+
+      <div
+        ref={stage}
+        className="album-lightbox__stage"
+        onPointerDown={(event) => {
+          if (phase !== 'open' || settling !== null || count < 2) return;
+          drag.current = { x: event.clientX, at: performance.now(), id: event.pointerId };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          if (drag.current?.id !== event.pointerId) return;
+          setDx(event.clientX - drag.current.x);
+        }}
+        onPointerUp={(event) => {
+          const start = drag.current;
+          if (start?.id !== event.pointerId) return;
+          drag.current = null;
+          const moved = event.clientX - start.x;
+          /* Un toque sin arrastre no mueve nada: no hay transición que esperar. */
+          if (Math.abs(moved) < 3) {
+            setDx(0);
+            return;
+          }
+          const speed = Math.abs(moved) / Math.max(1, performance.now() - start.at);
+          const passes = Math.abs(moved) > width * SWIPE_FRACTION || (speed > SWIPE_VELOCITY && Math.abs(moved) > 20);
+          setSettling(passes ? (moved < 0 ? -1 : 1) : 0);
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+          if (dx !== 0) setSettling(0);
+        }}
+      >
+        <div
+          className={`album-lightbox__track${settling !== null ? ' is-settling' : ''}`}
+          style={{ transform: `translate3d(${offset}px, 0, 0)` }}
+          onTransitionEnd={(event) => {
+            if (event.target !== event.currentTarget || settling === null) return;
+            if (settling !== 0) onIndex(wrap(index - settling));
+            setSettling(null);
+            setDx(0);
+          }}
+        >
+          {slides.map((slot) => {
+            const item = photos[wrap(index + slot)];
+            return (
+              /* Con tres o más, la clave es la foto: al pasar de una a otra no se vuelve a montar. */
+              <div key={count > 2 ? item.id : `${slot}-${item.id}`} className="album-lightbox__slide" style={{ left: `${slot * 100}%` }} aria-hidden={slot !== 0}>
+                {/* La miniatura debajo, la completa encima en cuanto carga. */}
+                {/* eslint-disable-next-line @next/next/no-img-element -- miniatura de respaldo */}
+                <img className="album-lightbox__thumb" src={item.thumb} alt="" draggable={false} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- foto del álbum */}
+                <img className="album-lightbox__full" src={item.full} alt="" draggable={false} />
+              </div>
+            );
+          })}
+        </div>
+
+        {count > 1 && (
           <>
-            <button type="button" className="album-lightbox__nav album-lightbox__nav--prev" onClick={() => go(-1)} aria-label="Anterior">
+            <button type="button" className="album-lightbox__nav album-lightbox__nav--prev" onPointerDown={(event) => event.stopPropagation()} onClick={() => slide(1)} aria-label="Anterior">
               <ChevronLeft size={24} />
             </button>
-            <button type="button" className="album-lightbox__nav album-lightbox__nav--next" onClick={() => go(1)} aria-label="Siguiente">
+            <button type="button" className="album-lightbox__nav album-lightbox__nav--next" onPointerDown={(event) => event.stopPropagation()} onClick={() => slide(-1)} aria-label="Siguiente">
               <ChevronRight size={24} />
             </button>
           </>
         )}
       </div>
+
       <p className="album-lightbox__count">
-        {index + 1} de {photos.length}
+        {index + 1} de {count}
       </p>
+
+      {/* eslint-disable-next-line @next/next/no-img-element -- la foto en vuelo */}
+      <img ref={flyer} className="album-lightbox__flyer" alt="" aria-hidden />
+    </div>
+  );
+}
+
+/** Cada cuánto cambia el fondo del álbum. */
+const BACKDROP_MS = 7000;
+
+/**
+ * El fondo del álbum: una foto oscurecida que cada tanto se funde con otra, en orden aleatorio y
+ * sin repetir hasta haberlas pasado todas. La que llega entra desenfocada y se aclara; la que se va
+ * se desenfoca y se apaga. Va quieto detrás de todo el recorrido.
+ */
+function AlbumBackdrop({ photos }: { readonly photos: readonly AlbumPhoto[] }) {
+  const [layers, setLayers] = useState<[string | null, string | null]>(() => [photos[0]?.thumb ?? null, null]);
+  const [front, setFront] = useState<0 | 1>(0);
+  const frontRef = useRef<0 | 1>(0);
+
+  useEffect(() => {
+    if (photos.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let bag: number[] = [];
+    let last = 0;
+    let alive = true;
+    /* Una bolsa barajada: salen todas antes de repetir, y nunca la misma dos veces seguidas. */
+    const next = () => {
+      if (bag.length === 0) {
+        bag = photos.map((_, i) => i).filter((i) => i !== last);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      last = bag.pop() ?? 0;
+      return photos[last];
+    };
+
+    const timer = window.setInterval(() => {
+      const photo = next();
+      if (!photo) return;
+      /* Se cambia hasta que la nueva ya cargó: el fundido nunca va a un hueco. */
+      void preload([photo.thumb]).then(() => {
+        if (!alive) return;
+        const incoming = frontRef.current === 0 ? 1 : 0;
+        frontRef.current = incoming;
+        setLayers((now) => (incoming === 0 ? [photo.thumb, now[1]] : [now[0], photo.thumb]));
+        setFront(incoming);
+      });
+    }, BACKDROP_MS);
+
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, [photos]);
+
+  return (
+    <div className="album-backdrop" aria-hidden>
+      {layers.map((src, i) =>
+        src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- fondo del álbum
+          <img key={i} src={src} alt="" className={i === front ? 'is-front' : undefined} />
+        ) : null,
+      )}
     </div>
   );
 }
