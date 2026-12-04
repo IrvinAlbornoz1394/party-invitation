@@ -118,6 +118,7 @@ import {
   PublishGuestPhotos,
   ReadGalleryPhoto,
   ReadGuestPhoto,
+  ExportGuestPhotos,
   SetGuestGalleryCode,
   SetGuestGalleryMode,
   SetGuestPhotoCode,
@@ -471,6 +472,7 @@ export const loadGuestPhotoAlbum = new LoadGuestPhotoAlbum(guestPhotoRepository,
 export const setGuestPhotoCode = new SetGuestPhotoCode(guestPhotoRepository, eventRepository);
 export const manageGuestPhotoQrForPlatform = new ManageGuestPhotoQrForPlatform(guestPhotoRepository, eventRepository);
 export const readGuestPhoto = new ReadGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
+export const exportGuestPhotos = new ExportGuestPhotos(guestPhotoRepository, eventRepository, imageStorage);
 export const deleteGuestPhotos = new DeleteGuestPhotos(guestPhotoRepository, eventRepository, imageStorage);
 export const publishGuestPhotos = new PublishGuestPhotos(guestPhotoRepository, eventRepository);
 export const setGuestGalleryMode = new SetGuestGalleryMode(guestPhotoRepository, eventRepository);

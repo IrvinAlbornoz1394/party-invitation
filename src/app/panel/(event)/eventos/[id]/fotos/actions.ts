@@ -31,7 +31,7 @@ export async function setGuestPhotoCodeAction(
 
   if (result === false) notFound();
 
-  revalidatePath(`/panel/eventos/${eventId}/fotos`);
+  revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
   return {
     status: 'success',
@@ -52,7 +52,7 @@ export async function deleteGuestPhotosAction(eventId: string, photoIds: string[
 
   if (removed === false) notFound();
 
-  revalidatePath(`/panel/eventos/${eventId}/fotos`);
+  revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
   return { status: 'success', message: removed === 1 ? 'Quitamos la foto.' : `Quitamos ${photos(removed)}.` };
 }
@@ -71,7 +71,7 @@ export async function publishGuestPhotosAction(
 
   if (changed === false) notFound();
 
-  revalidatePath(`/panel/eventos/${eventId}/fotos`);
+  revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
   return {
     status: 'success',
@@ -92,7 +92,7 @@ export async function setGuestGalleryModeAction(eventId: string, mode: GalleryOp
 
   if (!(await setGuestGalleryMode.execute(scope, eventId, mode))) notFound();
 
-  revalidatePath(`/panel/eventos/${eventId}/fotos`);
+  revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
   return { status: 'success', message: MODE_MESSAGES[mode] };
 }
@@ -105,7 +105,7 @@ export async function renewGuestGalleryCodeAction(eventId: string): Promise<Acti
 
   if ((await setGuestGalleryCode.execute(scope, eventId)) === false) notFound();
 
-  revalidatePath(`/panel/eventos/${eventId}/fotos`);
+  revalidatePath(`/panel/eventos/${eventId}/fotos`, 'layout');
 
   return { status: 'success', message: 'Listo: el álbum tiene un enlace nuevo; el anterior ya no abre.' };
 }

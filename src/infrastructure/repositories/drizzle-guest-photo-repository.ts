@@ -413,6 +413,23 @@ export class DrizzleGuestPhotoRepository implements GuestPhotoRepository {
     });
   }
 
+  async listPhotoFiles(scope: TenantScope, eventId: string, which: 'all' | 'published') {
+    return withTenant(scope, async (tx) => {
+      const result = await tx.execute<Row>(
+        sql`select id, storage_key, created_at from public.guest_photos
+             where event_id = ${eventId}::uuid
+               and (${which === 'all'} or published_at is not null)
+             order by created_at, id`,
+      );
+
+      return result.rows.map((row) => ({
+        id: row.id as string,
+        key: row.storage_key as string,
+        createdAt: new Date(row.created_at as string),
+      }));
+    });
+  }
+
   async deletePhotos(scope: TenantScope, eventId: string, photoIds: readonly string[]) {
     if (photoIds.length === 0) return [];
 

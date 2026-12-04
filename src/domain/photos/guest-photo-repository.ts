@@ -48,6 +48,12 @@ export interface GuestPhotoRepository {
     eventId: string,
     photoId: string,
   ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+  /** Las fotos a descargar en ZIP —todas o solo las publicadas—, de la más vieja a la más nueva. */
+  listPhotoFiles(
+    scope: TenantScope,
+    eventId: string,
+    which: 'all' | 'published',
+  ): Promise<readonly { readonly id: string; readonly key: string; readonly createdAt: Date }[]>;
   /** Borra los registros y devuelve las claves para quitar los archivos. */
   deletePhotos(
     scope: TenantScope,

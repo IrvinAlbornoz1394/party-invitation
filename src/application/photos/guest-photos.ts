@@ -266,6 +266,66 @@ export class ReadGuestPhoto {
   }
 }
 
+/** Un archivo del ZIP de fotos. */
+export interface GuestPhotoFile {
+  readonly name: string;
+  readonly bytes: Uint8Array;
+  readonly date: Date;
+}
+
+/**
+ * Las fotos de los invitados para descargarlas en un ZIP: todas, o solo las publicadas.
+ *
+ * Devuelve el nombre del archivo y las fotos como una secuencia que se va leyendo del almacenamiento
+ * mientras se envía —unas cuantas por adelantado, no todas en memoria—. Una foto que ya no está en
+ * el almacenamiento se salta. `null` si el evento no está en el alcance o su plan no trae el álbum.
+ */
+export class ExportGuestPhotos {
+  constructor(
+    private readonly photos: GuestPhotoRepository,
+    private readonly events: EventRepository,
+    private readonly storage: ImageStorage,
+  ) {}
+
+  async execute(
+    scope: TenantScope,
+    eventId: string,
+    which: 'all' | 'published',
+  ): Promise<{ readonly fileName: string; readonly count: number; readonly files: AsyncIterable<GuestPhotoFile> } | null> {
+    if (!isUuid(eventId)) return null;
+    if (!(await planIncludes(this.events, scope, eventId))) return null;
+
+    const album = await this.photos.loadAlbum(scope, eventId);
+    if (album === null) return null;
+
+    const list = (await this.photos.listPhotoFiles(scope, eventId, which)).filter((file) => isGuestPhotoKey(file.key));
+    const storage = this.storage;
+    const AHEAD = 4;
+
+    async function* files(): AsyncIterable<GuestPhotoFile> {
+      const reads = list.map(() => null as Promise<StoredImage | null> | null);
+      const start = (index: number) => {
+        if (index < list.length && reads[index] === null) reads[index] = storage.read(list[index].key).catch(() => null);
+      };
+
+      for (let index = 0; index < list.length; index++) {
+        for (let ahead = index; ahead < index + AHEAD; ahead++) start(ahead);
+        const image = await reads[index];
+        reads[index] = null;
+        if (image === null || image === undefined) continue;
+
+        yield { name: `foto-${String(index + 1).padStart(3, '0')}.jpg`, bytes: image.bytes, date: list[index].createdAt };
+      }
+    }
+
+    return {
+      fileName: `fotos-${album.slug}${which === 'published' ? '-publicadas' : ''}.zip`,
+      count: list.length,
+      files: files(),
+    };
+  }
+}
+
 /** Cuántas fotos se pueden tocar de una vez: el álbum entero cabe con holgura. */
 const MAX_BATCH = 2000;
 
