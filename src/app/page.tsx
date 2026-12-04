@@ -19,6 +19,7 @@ import { TemplatesShowcase } from '@/components/home/TemplatesShowcase';
 import type { ShowcaseTemplate } from '@/components/home/types';
 import '@/components/home/home.css';
 import { browseShowcase } from '@/infrastructure/container';
+import { BRAND_OG_IMAGE } from '@/lib/og';
 
 export const metadata: Metadata = {
   title: 'MiEvento · Invitaciones digitales que además organizan tu fiesta',
@@ -29,6 +30,8 @@ export const metadata: Metadata = {
     locale: 'es_MX',
     title: 'MiEvento · Invitaciones digitales',
     description: 'Tu invitación sabe quién va: diseño de invitación y panel de confirmaciones.',
+    siteName: 'MiEvento',
+    images: [BRAND_OG_IMAGE],
   },
 };
 

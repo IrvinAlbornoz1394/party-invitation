@@ -16,6 +16,7 @@ import {
   Sacramento,
 } from 'next/font/google';
 import './globals.css';
+import { BRAND_OG_IMAGE } from '@/lib/og';
 
 /**
  * Las fuentes se descargan EN EL BUILD y se sirven desde este dominio.
@@ -263,7 +264,12 @@ const fontVariables = [
  * Base para resolver las URLs absolutas que exige Open Graph. Sin esto, las
  * imágenes de preview salen relativas y WhatsApp no las carga.
  */
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3001';
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  // En Vercel, si falta la variable, el dominio de producción que Vercel expone por su cuenta.
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : 'http://localhost:3001');
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -272,6 +278,19 @@ export const metadata: Metadata = {
     // Cada invitación define su propio título; esto solo da el sufijo de marca.
     template: '%s',
   },
+  /*
+   * La vista previa por defecto de cualquier enlace del sitio. Una página que declara su propio
+   * `openGraph` reemplaza este entero (Next no los mezcla), así que debe volver a poner la imagen.
+   */
+  openGraph: {
+    type: 'website',
+    locale: 'es_MX',
+    siteName: 'MiEvento',
+    title: 'MiEvento · Invitaciones digitales',
+    description: 'Invitaciones digitales para bodas y XV años.',
+    images: [BRAND_OG_IMAGE],
+  },
+  twitter: { card: 'summary_large_image', images: [BRAND_OG_IMAGE.url] },
   formatDetection: {
     // Evita que iOS convierta fechas y direcciones en enlaces azules dentro del diseño.
     telephone: false,

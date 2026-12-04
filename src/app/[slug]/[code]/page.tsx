@@ -12,6 +12,7 @@ import { assembleInvitation } from '@/domain/invitation/event-content';
 import { resolveInvitationTheme } from '@/domain/invitation/palettes';
 import { resolveInvitation } from '@/infrastructure/container';
 import { clientIpFromHeaders } from '@/lib/request-ip';
+import { BRAND_OG_IMAGE } from '@/lib/og';
 
 interface PageProps {
   params: Promise<{ slug: string; code: string }>;
@@ -66,9 +67,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       locale: 'es_MX',
       title: `${fullName} ${invitation.celebrantLastName ?? ''}`.trim(),
       description,
-      images: invitation.storyImageUrl ? [{ url: invitation.storyImageUrl }] : undefined,
+      siteName: 'MiEvento',
+      // La foto del festejado si la hay; si no, el logo, para que el enlace nunca llegue sin imagen.
+      images: invitation.storyImageUrl ? [{ url: invitation.storyImageUrl }] : [BRAND_OG_IMAGE],
     },
-    twitter: { card: 'summary_large_image' },
+    twitter: {
+      card: 'summary_large_image',
+      images: [invitation.storyImageUrl ?? BRAND_OG_IMAGE.url],
+    },
   };
 }
 

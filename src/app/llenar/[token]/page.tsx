@@ -1,11 +1,21 @@
 import type { Metadata } from 'next';
 import { MiEventoWordmark } from '@/components/brand/MiEventoWordmark';
 import { enterWithContentLink } from './actions';
+import { BRAND_OG_IMAGE } from '@/lib/og';
 
 export const metadata: Metadata = {
   title: 'Llena tu invitación · MiEvento',
   description: 'Captura los datos de tu evento para armar tu invitación.',
   robots: { index: false, follow: false, nocache: true },
+  // Este enlace se manda por WhatsApp: que llegue con el logo y diciendo para qué es.
+  openGraph: {
+    type: 'website',
+    locale: 'es_MX',
+    siteName: 'MiEvento',
+    title: 'Llena tu invitación · MiEvento',
+    description: 'Captura los datos de tu evento para armar tu invitación.',
+    images: [BRAND_OG_IMAGE],
+  },
 };
 
 /**
