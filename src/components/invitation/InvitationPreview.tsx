@@ -61,6 +61,7 @@ export function InvitationPreview({
         musicUrl={musicUrl}
         musicTitle={musicTitle}
         musicVolume={musicVolume}
+        signature
       />
     );
   }
@@ -84,6 +85,7 @@ export function InvitationPreview({
         musicUrl={musicUrl}
         musicTitle={musicTitle}
         musicVolume={musicVolume}
+        signature
       />
     );
   }

@@ -149,6 +149,7 @@ export default async function InvitationPage({ params }: PageProps) {
         musicTitle={content.musicTitle}
         musicVolume={content.musicVolume}
         eventDay={phase}
+        signature
       />
     </InvitationVisitor>
   );

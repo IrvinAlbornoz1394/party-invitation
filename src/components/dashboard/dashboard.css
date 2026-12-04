@@ -116,9 +116,8 @@
 }
 
 /* ── Marca ────────────────────────────────────────────────────────────────── */
-/* La marca la dibuja `MiEventoWordmark`; aquí solo se coloca y se le cuelga el distintivo.
-   Es `flex-direction: column` porque el logotipo ya trae su bajada: puesto el distintivo al
-   lado, competiría con ella y se leerían como dos bajadas. */
+/* El logotipo de la landing (`SidebarBrand`); aquí solo se coloca y se le cuelga el distintivo,
+   debajo y no al lado, para no ensanchar una barra que ya va justa. */
 .dash__brand {
   display: flex;
   flex-direction: column;
@@ -128,14 +127,19 @@
   padding: 2px 6px 6px;
   text-decoration: none;
 }
+.dash__brand-logo {
+  display: block;
+  width: 176px;
+  height: auto;
+}
 /* El distintivo que separa la herramienta interna del producto del cliente. Su único trabajo
    es responder "¿en cuál estoy?", y por eso va en lo primero que se mira al llegar.
    Enmarcado y no suelto: junto a una bajada que ya va en versalitas espaciadas, sin marco se
    confundiría con ella. */
 .dash__brand-badge {
-  /* Alineado con el nombre y no con el monograma: es una nota del nombre, no un tercer
-     elemento suelto. 36 del monograma + 10 de separación (`.mievento`). */
-  margin-left: 46px;
+  /* Alineado con la palabra «miEvento» y no con los anillos: es una nota del nombre. Los
+     anillos y la barra ocupan el 34 % del ancho del logotipo (176px). */
+  margin-left: 60px;
   padding: 2px 7px;
   border: 1px solid #ffffff2e;
   border-radius: 3px;

@@ -1,9 +1,10 @@
 import type { AssembledBlock } from '@/domain/invitation/event-content';
 import type { EventDayPhase } from '@/domain/invitation/event-day';
-import type { InvitationTheme } from '@/domain/invitation/theme';
+import { contrastRatio, type InvitationTheme } from '@/domain/invitation/theme';
 import { InvitationBlock } from './InvitationBlock';
 import { EventDayRibbon } from './EventDayRibbon';
 import { InvitationChrome } from './InvitationChrome';
+import { PlatformSignature } from './PlatformSignature';
 import { ThemeScope } from './theme/ThemeScope';
 
 /**
@@ -42,6 +43,7 @@ export function InvitationRenderer({
   musicTitle = null,
   musicVolume = null,
   eventDay = 'before',
+  signature = false,
 }: {
   /** El tema del evento, ya leído con `parseInvitationTheme`: sin huecos y con contraste válido. */
   readonly theme: InvitationTheme;
@@ -53,6 +55,11 @@ export function InvitationRenderer({
   readonly musicVolume?: number | null;
   /** En qué punto está el evento respecto a su día. Las vistas previas lo dejan en `before`. */
   readonly eventDay?: EventDayPhase;
+  /**
+   * La firma «Invitación creada con MiEvento» al final. Solo en la invitación entera —la real y
+   * la vista previa completa—; una sección suelta en el panel no la lleva.
+   */
+  readonly signature?: boolean;
 }) {
   const gate = blocks.find((block) => block.blockKey === 'welcome');
   const sections = blocks.filter((block) => block.blockKey !== 'welcome');
@@ -70,7 +77,19 @@ export function InvitationRenderer({
         ))}
       </main>
 
+      {signature ? <PlatformSignature dark={isDarkBackground(theme.colors.background)} /> : null}
+
       <InvitationChrome musicUrl={musicUrl} musicTitle={musicTitle} musicVolume={musicVolume} />
     </ThemeScope>
   );
+}
+
+/**
+ * Si el papel del tema es oscuro: se lee mejor el blanco que el negro encima. Un valor que no es
+ * un color simple (un degradado, una variable) cuenta como claro, que es lo normal.
+ */
+function isDarkBackground(background: string): boolean {
+  const onWhite = contrastRatio('#ffffff', background);
+  const onBlack = contrastRatio('#000000', background);
+  return onWhite !== null && onBlack !== null && onWhite > onBlack;
 }

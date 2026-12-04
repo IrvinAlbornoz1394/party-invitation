@@ -47,10 +47,8 @@
   margin-top: 14px;
 }
 
-/* El logotipo, centrado. `--dash-mark` da el oro del monograma; fuera del panel esa variable
-   no existe, así que se declara aquí el mismo valor de la marca. */
+/* El logotipo de la landing, centrado. */
 .access__brand {
-  --dash-mark: #c9a96a;
   display: flex;
   justify-content: center;
 }

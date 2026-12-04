@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { MiEventoWordmark } from '@/components/brand/MiEventoWordmark';
+import Image from 'next/image';
 import { enterWithContentLink } from './actions';
 import { BRAND_OG_IMAGE } from '@/lib/og';
 
@@ -62,7 +62,15 @@ export default async function ContentLinkPage({
     <main className="flex min-h-svh flex-col items-center justify-center bg-[#f7f2ec] px-5 py-12 text-[#2b1a20]">
       <div className="w-full max-w-sm text-center">
         <div className="mx-auto mb-10 flex justify-center">
-          <MiEventoWordmark tone="light" />
+          <Image
+            src="/brand/logo.png"
+            alt="MiEvento"
+            width={2022}
+            height={487}
+            priority
+            sizes="220px"
+            className="h-auto w-[220px]"
+          />
         </div>
 
         {problem ? (

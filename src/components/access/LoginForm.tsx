@@ -1,11 +1,11 @@
 'use client';
 
+import Image from 'next/image';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import { Alert, Button, ConfigProvider, Input, Segmented, Typography } from 'antd';
 import esES from 'antd/locale/es_ES';
 import { KeyRound, Mail, MessageCircle } from 'lucide-react';
-import { MiEventoWordmark } from '@/components/brand/MiEventoWordmark';
 import type { OtpChannel } from '@/domain/auth/otp-channel';
 import { OTP_CODE_LENGTH } from '@/domain/auth/otp-code';
 import { submitLogin } from '@/app/acceso/actions';
@@ -54,7 +54,15 @@ export function LoginForm({
           <div className="access__brand">
             {/* Aquí el logotipo SÍ se anuncia: es lo único que identifica de quién es esta
                 pantalla, y no hay ningún otro texto que diga «MiEvento». */}
-            <MiEventoWordmark size="md" tone="light" title="MiEvento, invitaciones digitales" />
+            <Image
+              src="/brand/logo.png"
+              alt="MiEvento, invitaciones digitales"
+              width={2022}
+              height={487}
+              priority
+              sizes="220px"
+              className="h-auto w-[220px]"
+            />
           </div>
 
           {state.step === 'email' ? (
