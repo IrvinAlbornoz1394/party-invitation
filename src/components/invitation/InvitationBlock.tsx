@@ -10,6 +10,7 @@ import {
   resolveHeroVariant,
   resolveLocationVariant,
   resolveProtagonistsVariant,
+  resolveAlbumVariant,
   resolveGiftsVariant,
   resolveRsvpVariant,
   resolveScheduleVariant,
@@ -88,6 +89,12 @@ export function InvitationBlock({
 
     case 'gifts': {
       const Variant = resolveGiftsVariant(registryId);
+
+      return Variant ? <Variant content={block.content} /> : null;
+    }
+
+    case 'album': {
+      const Variant = resolveAlbumVariant(registryId);
 
       return Variant ? <Variant content={block.content} /> : null;
     }

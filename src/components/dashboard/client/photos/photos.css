@@ -1,0 +1,1470 @@
+/* ── Fotos de los invitados en el panel ─────────────────────────────────────
+   «Álbum de fotos» (`PhotoAlbumScreen.tsx`): una portada con el estado del álbum, las descargas y
+   las últimas fotos en abanico, y debajo la revisión. Se escribe primero para el teléfono. «QR y enlace» (`PhotoShareScreen.tsx`): dos pasos numerados,
+   recibir y ver. Todo con los tokens del panel; el acento es el de la paleta del cliente. */
+
+/* ── Portada del álbum ──────────────────────────────────────────────────────
+   Primero el teléfono: las fotos en abanico arriba, el título con el estado del álbum y las
+   descargas como filas grandes, fáciles de tocar. Desde 768px el abanico pasa a la derecha. */
+.photo-album {
+  display: grid;
+  gap: var(--dash-gap);
+}
+
+.photo-hero {
+  display: grid;
+  grid-template-areas: 'fan' 'copy' 'actions';
+  gap: 14px;
+  overflow: hidden;
+  padding: 18px 16px 16px;
+  border: 1px solid color-mix(in oklab, var(--dash-accent) 18%, var(--dash-border));
+  border-radius: calc(var(--dash-radius) + 4px);
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in oklab, var(--dash-accent) 15%, transparent) 0%, transparent 70%),
+    var(--dash-surface);
+  box-shadow: var(--dash-shadow-lifted);
+}
+.photo-hero__copy {
+  grid-area: copy;
+  text-align: center;
+}
+.photo-hero__eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dash-accent);
+}
+.photo-hero__title {
+  margin: 0;
+  font: 400 34px/1.05 var(--font-display);
+  letter-spacing: -0.01em;
+  color: var(--dash-ink);
+}
+.photo-hero__lead {
+  max-width: 46ch;
+  margin: 8px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dash-ink-soft);
+}
+
+/* El estado del álbum, en una píldora: lo que el anfitrión necesita saber de un vistazo. */
+.photo-hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+}
+.photo-hero__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.photo-hero__status--on {
+  background: #e8f5ec;
+  color: #1f7a45;
+}
+.photo-hero__status--on .photo-hero__dot {
+  animation: photo-dot 2s ease-out infinite;
+}
+.photo-hero__status--wait {
+  background: #fdf3e2;
+  color: #92600e;
+}
+.photo-hero__status--off {
+  background: var(--dash-border);
+  color: var(--dash-ink-soft);
+}
+@keyframes photo-dot {
+  0% {
+    box-shadow: 0 0 0 0 rgb(31 122 69 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgb(31 122 69 / 0);
+  }
+}
+
+.photo-hero__actions {
+  grid-area: actions;
+  display: grid;
+  gap: 8px;
+}
+.photo-hero__actions > .ant-btn-primary {
+  width: 100%;
+}
+
+/* Cada descarga es una fila con ícono, qué baja y cuánto: se entiende sin abrir menús. */
+.photo-hero__download {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 10px 14px;
+  border-radius: var(--dash-radius);
+  background: var(--dash-accent);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 22px -14px color-mix(in oklab, var(--dash-accent) 80%, #000);
+  transition: transform 160ms ease-out, box-shadow 200ms ease-out, background-color 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-hero__download:hover,
+.photo-hero__download:focus-visible {
+  color: #fff;
+  background: color-mix(in oklab, var(--dash-accent) 88%, #000);
+}
+.photo-hero__download:active {
+  transform: scale(0.98);
+}
+.photo-hero__download:focus-visible {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: 3px;
+}
+.photo-hero__download-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.18);
+}
+.photo-hero__download-text {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+}
+.photo-hero__download-text strong {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.photo-hero__download-text small {
+  font-size: 12.5px;
+  opacity: 0.82;
+}
+.photo-hero__download.is-soft {
+  border: 1px solid color-mix(in oklab, var(--dash-accent) 30%, var(--dash-border));
+  background: color-mix(in oklab, var(--dash-accent) 6%, #fff);
+  color: var(--dash-ink);
+  box-shadow: none;
+}
+.photo-hero__download.is-soft:hover,
+.photo-hero__download.is-soft:focus-visible {
+  color: var(--dash-ink);
+  background: color-mix(in oklab, var(--dash-accent) 11%, #fff);
+}
+.photo-hero__download.is-soft .photo-hero__download-icon {
+  background: color-mix(in oklab, var(--dash-accent) 14%, #fff);
+  color: var(--dash-accent);
+}
+.photo-hero__download.is-soft small {
+  color: var(--dash-muted);
+  opacity: 1;
+}
+.photo-hero__guest.ant-btn {
+  justify-self: center;
+  color: var(--dash-accent);
+}
+
+/* Las últimas fotos (hasta cinco) en abanico, como impresas sobre la mesa: la más nueva al centro
+   (`--o` es su lugar: 0, ±1, ±2). El paso entre tarjetas sale del ancho del abanico (`cqw`), así
+   que con cinco se cierran y con tres se abren, sin desbordarse nunca. Entran una tras otra. */
+.photo-hero__fan {
+  --n: 5;
+  grid-area: fan;
+  position: relative;
+  height: 150px;
+  container-type: inline-size;
+}
+.photo-hero__card {
+  --i: 0;
+  --o: 0;
+  --w: clamp(80px, 28cqw, 146px);
+  --step: min(calc(var(--w) * 0.62), calc((86cqw - var(--w)) / max(var(--n) - 1, 1)));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--w);
+  aspect-ratio: 4 / 5;
+  /* Sin esto, una foto alta estira la tarjeta: el mínimo automático es su contenido. */
+  min-height: 0;
+  overflow: hidden;
+  padding: 5px 5px 18px;
+  border-radius: 4px;
+  background: #fff;
+  color: color-mix(in oklab, var(--dash-accent) 55%, #fff);
+  box-shadow: 0 18px 32px -18px rgb(44 34 42 / 0.55), 0 2px 6px rgb(44 34 42 / 0.08);
+  translate: calc(-50% + var(--o) * var(--step)) calc(-50% + var(--o) * var(--o) * 4px);
+  rotate: calc(var(--o) * 7deg);
+  animation: photo-card-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(120ms + var(--i) * 90ms);
+  transition: rotate 300ms ease-out, translate 300ms ease-out;
+}
+.photo-hero__card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--dash-border);
+}
+.photo-hero__fan.is-empty .photo-hero__card {
+  background: color-mix(in oklab, var(--dash-accent) 6%, #fff);
+  border: 1px dashed color-mix(in oklab, var(--dash-accent) 35%, transparent);
+  box-shadow: none;
+}
+@keyframes photo-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.92);
+  }
+}
+
+@media (min-width: 768px) {
+  .photo-album {
+    gap: var(--dash-gap-lg);
+  }
+  .photo-hero {
+    grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr);
+    grid-template-areas: 'copy fan' 'actions fan';
+    align-items: center;
+    gap: 18px var(--dash-gap-lg);
+    padding: clamp(24px, 3vw, 36px);
+    background:
+      radial-gradient(90% 120% at 100% 0%, color-mix(in oklab, var(--dash-accent) 16%, transparent) 0%, transparent 60%),
+      var(--dash-surface);
+  }
+  .photo-hero__copy {
+    align-self: end;
+    text-align: left;
+  }
+  .photo-hero__title {
+    font-size: clamp(36px, 3.6vw, 44px);
+  }
+  .photo-hero__lead {
+    margin-inline: 0;
+  }
+  .photo-hero__actions {
+    align-self: start;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    max-width: 520px;
+  }
+  .photo-hero__actions > .ant-btn-primary {
+    width: auto;
+    justify-self: start;
+  }
+  .photo-hero__guest.ant-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-inline: 0;
+  }
+  .photo-hero__fan {
+    height: clamp(230px, 24vw, 280px);
+  }
+  .photo-hero__card {
+    padding: 7px 7px 24px;
+  }
+}
+@media (hover: hover) {
+  .photo-hero:hover .photo-hero__card {
+    rotate: calc(var(--o) * 10deg);
+    translate: calc(-50% + var(--o) * var(--step) * 1.08) calc(-50% + var(--o) * var(--o) * 7px);
+  }
+}
+
+/* ── Revisión ───────────────────────────────────────────────────────────────
+   Dos tarjetas-pestaña que dicen qué es cada montón («Nadie las ve todavía» / «Tus invitados las
+   ven»), una línea de ayuda y la cuadrícula. Para varias fotos, «Seleccionar» y una barra pegada
+   abajo con las acciones. */
+.photo-review {
+  padding: 12px;
+}
+
+.photo-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.photo-tab {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px;
+  border: 1.5px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: var(--dash-surface);
+  color: var(--dash-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms ease-out, background-color 200ms ease-out, box-shadow 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-tab:focus-visible {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: 2px;
+}
+.photo-tab__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.photo-tab__icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--dash-border);
+  color: var(--dash-ink-soft);
+  transition: background-color 200ms ease-out, color 200ms ease-out;
+}
+.photo-tab__count {
+  font: 400 26px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--dash-ink);
+}
+.photo-tab__label {
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo-tab__hint {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--dash-muted);
+}
+.photo-tab.is-active {
+  border-color: var(--dash-accent);
+  background: color-mix(in oklab, var(--dash-accent) 7%, #fff);
+  box-shadow: 0 8px 20px -14px color-mix(in oklab, var(--dash-accent) 70%, #000);
+}
+.photo-tab.is-active .photo-tab__icon {
+  background: var(--dash-accent);
+  color: #fff;
+}
+/* Hay fotos esperando: el número se pinta del acento aunque la pestaña no esté abierta. */
+.photo-tab--review.is-hot .photo-tab__count {
+  color: var(--dash-accent);
+}
+.photo-tab--discarded.is-active {
+  border-color: #c2413f;
+  background: #fdf1f0;
+  box-shadow: 0 8px 20px -14px rgb(194 65 63 / 0.7);
+}
+.photo-tab--discarded.is-active .photo-tab__icon {
+  background: #c2413f;
+}
+@media (hover: hover) {
+  .photo-tab:not(.is-active):hover {
+    border-color: color-mix(in oklab, var(--dash-accent) 35%, var(--dash-border));
+  }
+}
+
+.photo-review__bar {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+.photo-review__help {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--dash-ink-soft);
+}
+.photo-review__bar {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.photo-review__select.ant-btn {
+  height: 38px;
+}
+/* Las descartadas se ven apagadas: nadie las ve y esperan su destino. */
+.photo-review__grid.is-discarded .photo-review__tile img {
+  filter: grayscale(0.7);
+  opacity: 0.8;
+}
+
+/* ── La invitación a revisar deslizando ─────────────────────────────────── */
+.photo-invite {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px 16px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: var(--dash-radius);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in oklab, var(--dash-accent) 22%, transparent) 0%, transparent 60%),
+    color-mix(in oklab, var(--dash-accent) 7%, #fff);
+  border: 1px solid color-mix(in oklab, var(--dash-accent) 22%, var(--dash-border));
+}
+.photo-invite--discarded {
+  background: #fdf3f2;
+  border-color: #f2d3d0;
+}
+.photo-invite__stack {
+  position: relative;
+  width: 74px;
+  height: 84px;
+}
+.photo-invite__stack > span {
+  --i: 0;
+  position: absolute;
+  inset: 0 8px 0 8px;
+  overflow: hidden;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  background: var(--dash-border);
+  box-shadow: 0 8px 18px -10px rgb(44 34 42 / 0.6);
+  rotate: calc(var(--i) * -7deg + 4deg);
+  translate: calc(var(--i) * -5px) 0;
+  z-index: calc(3 - var(--i));
+}
+.photo-invite__stack > span:first-child {
+  animation: photo-invite-nudge 3.2s ease-in-out 1s infinite;
+}
+@keyframes photo-invite-nudge {
+  0%, 70%, 100% {
+    transform: none;
+  }
+  78% {
+    transform: translateX(9px) rotate(5deg);
+  }
+  88% {
+    transform: translateX(-7px) rotate(-4deg);
+  }
+}
+.photo-invite__stack img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-invite__copy {
+  min-width: 0;
+}
+.photo-invite__title {
+  margin: 0;
+  font: 400 22px/1.15 var(--font-display);
+  color: var(--dash-ink);
+}
+.photo-invite__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--dash-ink-soft);
+}
+.photo-invite__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.photo-invite__legend .is-left {
+  background: #fbe6e5;
+  color: #b23a38;
+}
+.photo-invite__legend .is-right {
+  background: #e3f3e8;
+  color: #1f7a45;
+}
+.photo-invite__actions {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+.photo-invite__actions > .ant-btn-primary {
+  height: 48px;
+  font-weight: 600;
+}
+@media (min-width: 768px) {
+  .photo-invite {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 18px 22px;
+  }
+  .photo-invite__actions {
+    grid-column: auto;
+    justify-items: end;
+  }
+  .photo-invite__actions > .ant-btn-primary {
+    padding-inline: 22px;
+  }
+}
+
+.photo-review__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.photo-review__grid > li {
+  --i: 0;
+  position: relative;
+  animation: photo-tile-in 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 28ms);
+}
+@keyframes photo-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.photo-review__tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dash-border);
+  cursor: zoom-in;
+  transition: box-shadow 200ms ease-out, transform 200ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-review__grid.is-selecting .photo-review__tile {
+  cursor: pointer;
+}
+.photo-review__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 200ms ease-out;
+}
+.photo-review__tile:active img {
+  transform: scale(0.97);
+}
+.photo-review__tile:focus-visible {
+  outline: 2px solid var(--dash-accent);
+  outline-offset: 2px;
+}
+.photo-review__meta {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 20px 7px 5px;
+  background: linear-gradient(transparent, rgb(20 14 18 / 0.62));
+  color: #fff;
+  font-size: 11px;
+  text-align: left;
+}
+.photo-review__meta > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.photo-review__meta > span:last-child {
+  display: none;
+  flex: none;
+  opacity: 0.75;
+}
+
+/* Modo «Seleccionar»: un círculo en cada foto; elegida, se llena con el acento. */
+.photo-review__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.25);
+  color: transparent;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  transition: background-color 150ms ease-out, color 150ms ease-out, transform 150ms ease-out;
+}
+.photo-review__grid > li.is-selected .photo-review__check {
+  background: var(--dash-accent);
+  color: #fff;
+  transform: scale(1.08);
+}
+.photo-review__grid > li.is-selected .photo-review__tile {
+  outline: 3px solid var(--dash-accent);
+  outline-offset: -3px;
+}
+.photo-review__grid > li.is-selected .photo-review__tile img {
+  opacity: 0.78;
+  transform: scale(0.94);
+}
+
+/* La barra de las elegidas se queda pegada abajo, al alcance del pulgar, mientras se recorre. */
+.photo-review__selbar {
+  position: sticky;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px;
+  border-radius: calc(var(--dash-radius) + 2px);
+  background: var(--dash-ink);
+  color: #fff;
+  box-shadow: 0 16px 36px -12px rgb(28 16 26 / 0.55);
+  animation: photo-selbar-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes photo-selbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.photo-review__selinfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.photo-review__selclose,
+.photo-review__selall {
+  border: 0;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-review__selclose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.photo-review__selall {
+  margin-left: auto;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.photo-review__selclose:focus-visible,
+.photo-review__selall:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.photo-review__selcount {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.photo-review__selactions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.photo-review__selactions > .ant-btn {
+  height: 42px;
+}
+.photo-review__selactions > .ant-btn:not(.ant-btn-primary):not(.ant-btn-dangerous) {
+  border-color: transparent;
+  background: #fff;
+}
+.photo-review__selactions > .ant-btn-primary:disabled,
+.photo-review__selactions > .ant-btn:disabled {
+  border-color: transparent;
+  background: rgb(255 255 255 / 0.14);
+  color: rgb(255 255 255 / 0.45);
+}
+
+@media (min-width: 560px) {
+  .photo-review__grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  .photo-review__tile {
+    border-radius: var(--dash-radius-sm);
+  }
+  .photo-review__meta {
+    padding: 26px 9px 7px;
+    font-size: 11.5px;
+  }
+  .photo-review__meta > span:last-child {
+    display: inline;
+  }
+  .photo-review__selbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 768px) {
+  .photo-review {
+    padding: var(--dash-gap-lg);
+  }
+  .photo-tabs {
+    gap: 12px;
+    max-width: 860px;
+  }
+  .photo-tab {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'icon label count' 'icon hint count';
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 16px;
+  }
+  .photo-tab__top {
+    display: contents;
+  }
+  .photo-tab__icon {
+    grid-area: icon;
+    width: 38px;
+    height: 38px;
+  }
+  .photo-tab__count {
+    grid-area: count;
+  }
+  .photo-tab__label {
+    grid-area: label;
+  }
+  .photo-tab__hint {
+    grid-area: hint;
+  }
+  .photo-review__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin: 20px 0 16px;
+  }
+  .photo-review__selbar {
+    width: fit-content;
+    min-width: 460px;
+    margin-inline: auto;
+  }
+}
+@media (hover: hover) {
+  .photo-review__tile:hover {
+    box-shadow: 0 14px 28px -16px rgb(44 34 42 / 0.55);
+    transform: translateY(-2px);
+  }
+  .photo-review__grid:not(.is-selecting) .photo-review__tile:hover img {
+    transform: scale(1.05);
+  }
+}
+
+.photo-viewer img {
+  display: block;
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: var(--dash-radius-sm);
+  background: #111;
+}
+.photo-viewer__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+.photo-viewer__info {
+  font-size: 13.5px;
+  color: var(--dash-muted);
+}
+.photo-viewer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── QR y enlace: dos pasos ─────────────────────────────────────────────── */
+.photo-share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--dash-gap-lg);
+  align-items: start;
+}
+@media (min-width: 1180px) {
+  .photo-share {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.photo-step {
+  overflow: hidden;
+  border: 1px solid var(--dash-border);
+  border-radius: calc(var(--dash-radius) + 4px);
+  background: var(--dash-surface);
+  box-shadow: var(--dash-shadow);
+  animation: photo-tile-in 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.photo-step--view {
+  animation-delay: 90ms;
+}
+.photo-step__band {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--dash-border);
+  background:
+    radial-gradient(120% 160% at 100% 0%, color-mix(in oklab, var(--dash-accent) 14%, transparent), transparent 65%),
+    color-mix(in oklab, var(--dash-accent) 4%, #fff);
+}
+.photo-step__number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--dash-accent);
+  color: #fff;
+  font: 600 17px/1 var(--font-body);
+  font-variant-numeric: lining-nums;
+  box-shadow: 0 8px 18px -8px color-mix(in oklab, var(--dash-accent) 80%, transparent);
+}
+.photo-step__heading {
+  flex: 1;
+  min-width: 0;
+}
+.photo-step__eyebrow {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--dash-accent);
+}
+.photo-step__title {
+  margin: 2px 0 0;
+  font: 400 23px/1.15 var(--font-display);
+  color: var(--dash-ink);
+}
+.photo-step__more {
+  flex: none;
+}
+.photo-step__body {
+  padding: 22px 20px 24px;
+}
+.photo-step__body--empty {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+.photo-step__glyph {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: color-mix(in oklab, var(--dash-accent) 10%, #fff);
+  color: var(--dash-accent);
+}
+.photo-step__text {
+  max-width: 60ch;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--dash-ink-soft);
+}
+.photo-step__alert {
+  margin-bottom: 14px;
+}
+.photo-step__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+.photo-step__link {
+  max-width: 560px;
+}
+
+.photo-howto {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: howto;
+}
+.photo-howto li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--dash-ink);
+}
+.photo-howto svg {
+  flex: none;
+  color: var(--dash-accent);
+}
+
+/* El QR como un boleto: blanco, con su leyenda, ligeramente levantado. */
+.photo-qr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.photo-qr__ticket {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--dash-border);
+  border-radius: var(--dash-radius);
+  background: #fff;
+  box-shadow: 0 18px 36px -24px rgb(44 34 42 / 0.5);
+  rotate: -1.5deg;
+  transition: rotate 300ms ease-out;
+}
+.photo-qr__ticket:hover {
+  rotate: 0deg;
+}
+.photo-qr__ticket img,
+.photo-qr__placeholder {
+  display: block;
+  width: 190px;
+  height: 190px;
+}
+.photo-qr__placeholder {
+  border-radius: 8px;
+  background: var(--dash-border);
+}
+.photo-qr__caption {
+  font: italic 400 15px/1.2 var(--font-display);
+  color: var(--dash-ink-soft);
+}
+
+/* Las fechas del álbum, como una línea de tiempo corta. */
+.photo-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.photo-timeline li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--dash-border);
+  border-radius: 999px;
+  background: #fff;
+}
+.photo-timeline__date {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--dash-accent) 10%, #fff);
+  color: var(--dash-accent);
+  font-size: 10.5px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.photo-timeline__date b {
+  font: 400 18px/1 var(--font-display);
+}
+.photo-timeline__label {
+  font-size: 13px;
+  color: var(--dash-ink);
+}
+.photo-timeline li.is-done {
+  opacity: 0.6;
+}
+
+.photo-note {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  max-width: 62ch;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: var(--dash-radius-sm);
+  background: var(--dash-border);
+  color: var(--dash-ink);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.photo-note svg {
+  flex: none;
+  margin-top: 3px;
+}
+.photo-note--on {
+  background: rgb(46 160 90 / 0.12);
+}
+.photo-note--off {
+  background: rgb(200 60 60 / 0.1);
+}
+
+.photo-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--dash-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dash-ink-soft);
+  white-space: nowrap;
+}
+.photo-pill__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.photo-pill--on {
+  color: #237a45;
+}
+.photo-pill--on .photo-pill__dot {
+  box-shadow: 0 0 0 0 rgb(35 122 69 / 0.5);
+  animation: photo-pulse 1.8s ease-out infinite;
+}
+.photo-pill--wait {
+  color: #9a7738;
+}
+.photo-pill--off {
+  color: #b2423e;
+}
+.photo-pill--muted {
+  color: var(--dash-muted);
+}
+@keyframes photo-pulse {
+  to {
+    box-shadow: 0 0 0 7px rgb(35 122 69 / 0);
+  }
+}
+
+/* ── Revisar deslizando: el mazo ────────────────────────────────────────────
+   A pantalla completa y oscuro, para que solo exista la foto. La tarjeta de arriba se arrastra;
+   `--swipe` (−1 a 1) dice hacia dónde va y de ahí salen los sellos y el brillo de los botones. */
+.photo-deck {
+  --swipe: 0;
+  --deck-left: #e5534b;
+  --deck-right: #2fa765;
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
+  background:
+    radial-gradient(80% 50% at 50% 0%, color-mix(in oklab, var(--dash-accent) 40%, transparent) 0%, transparent 70%),
+    #171015;
+  color: #fff;
+  overscroll-behavior: contain;
+  animation: photo-deck-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes photo-deck-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+.photo-deck__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.photo-deck__round {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 160ms ease-out, opacity 160ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-deck__round:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.photo-deck__round:focus-visible,
+.photo-deck__choice:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.photo-deck__progress {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.photo-deck__title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.photo-deck__count {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.photo-deck__bar {
+  width: 100%;
+  max-width: 220px;
+  height: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.14);
+}
+.photo-deck__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transition: width 300ms ease-out;
+}
+
+.photo-deck__stage {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 520px;
+  min-height: 0;
+  margin: 14px auto 0;
+}
+.photo-deck__card {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #2a2027;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  will-change: transform;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 300ms ease-out, filter 300ms ease-out;
+}
+.photo-deck__card:active {
+  cursor: grabbing;
+}
+/* La que sigue espera debajo, un poco más chica; al irse la de arriba, crece a su lugar. */
+.photo-deck__card.is-behind {
+  transform: translateY(14px) scale(0.93);
+  filter: brightness(0.6);
+  pointer-events: none;
+}
+.photo-deck__card.is-returning-left {
+  animation: photo-deck-return-left 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.photo-deck__card.is-returning-right {
+  animation: photo-deck-return-right 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes photo-deck-return-left {
+  from {
+    transform: translateX(-110vw) rotate(-22deg);
+  }
+}
+@keyframes photo-deck-return-right {
+  from {
+    transform: translateX(110vw) rotate(22deg);
+  }
+}
+.photo-deck__backdrop {
+  position: absolute;
+  inset: -30px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(26px) brightness(0.55);
+}
+.photo-deck__card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.photo-deck__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 1px;
+  padding: 40px 18px 16px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.65));
+  font-size: 12.5px;
+}
+.photo-deck__caption strong {
+  font-size: 16px;
+}
+.photo-deck__caption span {
+  opacity: 0.75;
+}
+
+/* Los sellos aparecen según hacia dónde se arrastra. */
+.photo-deck__stamp {
+  position: absolute;
+  top: 26px;
+  padding: 6px 14px;
+  border: 3px solid #fff;
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.photo-deck__stamp--right {
+  left: 20px;
+  background: var(--deck-right);
+  rotate: -14deg;
+  opacity: clamp(0, var(--swipe) * 1.6, 1);
+}
+.photo-deck__stamp--left {
+  right: 20px;
+  background: var(--deck-left);
+  rotate: 14deg;
+  opacity: clamp(0, var(--swipe) * -1.6, 1);
+}
+
+.photo-deck__controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+  margin: 16px auto 0;
+}
+.photo-deck__hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0.55;
+}
+.photo-deck__keys {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-deck__keys {
+    display: inline;
+  }
+}
+.photo-deck__choice {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 84px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.photo-deck__choice-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.06);
+  transition: transform 160ms ease-out, background-color 160ms ease-out, color 160ms ease-out;
+}
+.photo-deck__choice--left {
+  color: #ff8a80;
+}
+.photo-deck__choice--right {
+  color: #5fe39a;
+}
+.photo-deck__choice > span:last-child {
+  color: #fff;
+}
+.photo-deck__choice:active .photo-deck__choice-icon {
+  transform: scale(0.9);
+}
+/* Al arrastrar, el botón del lado al que va se enciende: dice qué va a pasar al soltar. */
+.photo-deck__choice--right .photo-deck__choice-icon {
+  border-color: #5fe39a;
+  color: color-mix(in oklab, #fff calc(clamp(0, var(--swipe), 1) * 100%), #5fe39a);
+  scale: calc(1 + clamp(0, var(--swipe), 1) * 0.14);
+  background: color-mix(in oklab, var(--deck-right) calc(clamp(0, var(--swipe), 1) * 100%), rgb(255 255 255 / 0.06));
+}
+.photo-deck__choice--left .photo-deck__choice-icon {
+  border-color: #ff8a80;
+  color: color-mix(in oklab, #fff calc(clamp(0, var(--swipe) * -1, 1) * 100%), #ff8a80);
+  scale: calc(1 + clamp(0, var(--swipe) * -1, 1) * 0.14);
+  background: color-mix(in oklab, var(--deck-left) calc(clamp(0, var(--swipe) * -1, 1) * 100%), rgb(255 255 255 / 0.06));
+}
+.photo-deck__choice:disabled {
+  cursor: default;
+}
+
+.photo-deck__summary {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
+  animation: photo-deck-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.photo-deck__summary h2 {
+  margin: 0;
+  font: 400 30px/1.1 var(--font-display);
+  color: #fff;
+}
+.photo-deck__summary p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  opacity: 0.75;
+}
+.photo-deck__summary-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--deck-right);
+}
+.photo-deck__summary-icon.is-warning {
+  background: var(--deck-left);
+}
+.photo-deck__tally {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.photo-deck__tally > span {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+}
+.photo-deck__tally strong {
+  font-size: 16px;
+}
+.photo-deck__tally .is-right {
+  background: rgb(47 167 101 / 0.2);
+  color: #7ee8ad;
+}
+.photo-deck__tally .is-left {
+  background: rgb(229 83 75 / 0.2);
+  color: #ffa49c;
+}
+.photo-deck__summary-actions {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+.photo-deck__summary-actions > .ant-btn {
+  height: 48px;
+  font-weight: 600;
+}
+.photo-deck__summary-actions > .ant-btn-default {
+  border-color: rgb(255 255 255 / 0.25);
+  background: transparent;
+  color: #fff;
+}
+.photo-deck__summary-actions > .ant-btn-text {
+  height: 36px;
+  color: rgb(255 255 255 / 0.7);
+}
+@media (min-width: 768px) {
+  .photo-deck__stage {
+    max-height: 640px;
+    margin-top: 24px;
+  }
+}
+
+/* ── Teléfono ───────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .photo-step__band {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .photo-step__heading {
+    flex: 1 1 calc(100% - 104px);
+  }
+  .photo-step__band .photo-pill {
+    order: 3;
+    margin-left: 54px;
+  }
+  .photo-step__body {
+    padding: 18px 16px 20px;
+  }
+  .photo-qr {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .photo-qr__side {
+    width: 100%;
+  }
+  .photo-step__actions .ant-btn {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-hero__card,
+  .photo-hero__status--on .photo-hero__dot,
+  .photo-review__grid > li,
+  .photo-review__selbar,
+  .photo-invite__stack > span,
+  .photo-deck,
+  .photo-deck__card,
+  .photo-deck__summary,
+  .photo-step,
+  .photo-pill--on .photo-pill__dot {
+    animation: none;
+  }
+  .photo-hero__card,
+  .photo-qr__ticket,
+  .photo-review__tile,
+  .photo-review__tile img,
+  .photo-review__check,
+  .photo-deck__card,
+  .photo-hero__download,
+  .photo-tab {
+    transition: none;
+  }
+}

@@ -193,6 +193,8 @@ import { ScheduleDoodle } from '../blocks/schedule/ScheduleDoodle';
 import { GallerySquircle } from '../blocks/gallery/GallerySquircle';
 import { DetailsBlobs } from '../blocks/details/DetailsBlobs';
 import { DresscodeBlobs } from '../blocks/dresscode/DresscodeBlobs';
+import { AlbumPolaroids } from '../blocks/album/AlbumPolaroids';
+import type { AlbumVariant } from '../blocks/album/album-variant';
 import { GiftsCard } from '../blocks/gifts/GiftsCard';
 import type { GiftsVariant } from '../blocks/gifts/gifts-variant';
 import { RsvpBalloons } from '../blocks/rsvp/RsvpBalloons';
@@ -262,6 +264,7 @@ export type RegisteredComponent =
   | { readonly blockKey: 'hero'; readonly component: HeroVariant }
   | { readonly blockKey: 'protagonists'; readonly component: ProtagonistsVariant }
   | { readonly blockKey: 'gifts'; readonly component: GiftsVariant }
+  | { readonly blockKey: 'album'; readonly component: AlbumVariant }
   | { readonly blockKey: 'story'; readonly component: StoryVariant }
   | { readonly blockKey: 'calendar'; readonly component: CalendarVariant }
   | { readonly blockKey: 'details'; readonly component: DetailsVariant }
@@ -666,6 +669,7 @@ const REGISTRY: Readonly<Record<string, RegisteredComponent>> = {
   'dresscode.blobs': { blockKey: 'dresscode', component: DresscodeBlobs },
   /* La mesa de regalos: el bloque nació con terracota. */
   'gifts.card': { blockKey: 'gifts', component: GiftsCard },
+  'album.polaroids': { blockKey: 'album', component: AlbumPolaroids },
   'rsvp.balloons': { blockKey: 'rsvp', component: RsvpBalloons },
   'closing.hashtag': { blockKey: 'closing', component: ClosingHashtag },
   'footer.bouquet': { blockKey: 'footer', component: FooterBouquet },
@@ -753,6 +757,13 @@ export function resolveGiftsVariant(registryId: string): GiftsVariant | null {
   const entry = resolveComponent(registryId);
 
   return entry?.blockKey === 'gifts' ? entry.component : null;
+}
+
+/** El componente del álbum de los invitados, o `null` si el identificador no es uno de ellos. */
+export function resolveAlbumVariant(registryId: string): AlbumVariant | null {
+  const entry = resolveComponent(registryId);
+
+  return entry?.blockKey === 'album' ? entry.component : null;
 }
 
 /** El componente de un código de vestimenta, o `null` si el identificador no lo es. */

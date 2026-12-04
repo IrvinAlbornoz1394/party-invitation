@@ -327,6 +327,9 @@ const BLOCKS = [
   /* La mesa de regalos nació con `terracota` y cuelga de su funcionalidad, que ya estaba en el
      catálogo esperando un bloque. */
   { key: 'gifts', name: 'Mesa de regalos', featureKey: 'mesa_regalos' },
+  /* El anuncio del álbum de los invitados (el QR de las mesas). Cuelga de la funcionalidad que
+     abre la página de fotos: sin ella no hay QR que anunciar. */
+  { key: 'album', name: 'Álbum de los invitados', featureKey: 'album_colaborativo' },
   { key: 'rsvp', name: 'Confirmación de asistencia', featureKey: 'plantilla' },
   { key: 'closing', name: 'Mensaje final', featureKey: 'plantilla' },
   { key: 'footer', name: 'Pie de página', featureKey: 'plantilla' },
@@ -766,6 +769,12 @@ const VARIANTS: {
   { blockKey: 'rsvp', variantKey: 'reel', name: 'Admisión', description: 'Confirmación en un boleto de admisión sobre una escena' },
   { blockKey: 'closing', variantKey: 'reel', name: 'Fin', description: 'Cierre «Fin» con el iris cerrándose sobre la última escena' },
   { blockKey: 'footer', variantKey: 'reel', name: 'Créditos', description: 'Créditos finales con la tira de película en los bordes' },
+  /*
+   * El álbum de los invitados tiene una sola variante y la comparten todas las plantillas (ver
+   * `assertTemplateVariantsAreExclusive`): sus instantáneas son ilustraciones que toman el color
+   * del tema, así que se ven propias en cualquiera.
+   */
+  { blockKey: 'album', variantKey: 'polaroids', name: 'Instantáneas', description: 'Anuncio del álbum con tres instantáneas que caen sobre la mesa' },
 ];
 
 /**
@@ -841,6 +850,14 @@ const BASE_BLOCK_CONFIG: Readonly<Record<string, Record<string, unknown>>> = {
     confirmLabel: 'Confirmar por WhatsApp',
   },
   closing: { eyebrow: 'Con cariño', title: 'Tu presencia hará este día aún más especial.' },
+  /* El botón al álbum arranca apagado: publicarlo en la invitación lo decide el anfitrión. */
+  album: {
+    eyebrow: 'Tus fotos, nuestro álbum',
+    title: 'Tú también eres parte de esta historia',
+    message:
+      'Esa noche encontrarás un código en tu mesa: escanéalo y comparte tus fotos favoritas. Días después, todas juntas se convertirán en nuestro álbum.',
+    showAlbumLink: false,
+  },
 };
 
 const TEMPLATES: {
@@ -898,6 +915,7 @@ const TEMPLATES: {
       /* Iglesia y salón, una al lado de la otra: la composición esperada de una boda, y la que
          hace que esta sea la estructura por defecto. */
       { blockKey: 'location', variantKey: 'dual-venue' },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'card', isRequired: true },
       { blockKey: 'closing', variantKey: 'split' },
       { blockKey: 'footer', variantKey: 'centered', isRequired: true },
@@ -926,6 +944,7 @@ const TEMPLATES: {
       { blockKey: 'dresscode', variantKey: 'chart' },
       { blockKey: 'schedule', variantKey: 'agenda' },
       { blockKey: 'location', variantKey: 'single-split' },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'reply-card', isRequired: true },
       { blockKey: 'closing', variantKey: 'letter' },
       /* El colofón: doble filete, mancheta y corondeles. `footer.ribbon` —la franja de color— es
@@ -958,6 +977,7 @@ const TEMPLATES: {
          `dual-stacked` dicen lo mismo sin secuencia, y son las que encajan en una estructura que
          reparte por franjas y no por relato. */
       { blockKey: 'location', variantKey: 'dual-journey' },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'postcard', isRequired: true },
       /* La página final del álbum: la foto montada con esquineras y la despedida escrita al pie.
          Es donde termina un relato contado con instantáneas y cerrado con una postal; el cierre a
@@ -991,6 +1011,7 @@ const TEMPLATES: {
       { blockKey: 'details', variantKey: 'panel' },
       { blockKey: 'dresscode', variantKey: 'bands' },
       { blockKey: 'location', variantKey: 'single' },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'panel', isRequired: true },
       { blockKey: 'closing', variantKey: 'horizon' },
       { blockKey: 'footer', variantKey: 'ribbon', isRequired: true },
@@ -1049,6 +1070,7 @@ const TEMPLATES: {
          se consultan junto al lugar y no junto a la fecha. */
       { blockKey: 'details', variantKey: 'program', config: { eyebrow: 'Detalles', title: 'Lo que hay que saber' } },
       { blockKey: 'dresscode', variantKey: 'palette', config: { eyebrow: 'Dress code', title: 'Etiqueta' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'torn', isRequired: true },
       { blockKey: 'closing', variantKey: 'envelope' },
       /* La última hoja de la papelería: otra hoja, de un tono distinto y rasgada por el canto de
@@ -1126,6 +1148,7 @@ const TEMPLATES: {
          sobre el fondo, cada una con su sombra— y por eso sustituyó al mosaico, que repartía en
          una cuadrícula con una foto destacada. */
       { blockKey: 'gallery', variantKey: 'offset' },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'raised', isRequired: true },
       { blockKey: 'closing', variantKey: 'note' },
       { blockKey: 'footer', variantKey: 'seal', isRequired: true },
@@ -1195,6 +1218,7 @@ const TEMPLATES: {
        * título en caligrafía **es** el encabezado, que es como está en la referencia: una palabra
        * escrita a mano y debajo el contenido.
        */
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'hairline', isRequired: true },
       { blockKey: 'closing', variantKey: 'script' },
       { blockKey: 'footer', variantKey: 'rule', isRequired: true },
@@ -1252,6 +1276,7 @@ const TEMPLATES: {
       { blockKey: 'details', variantKey: 'stickers', config: { eyebrow: null, title: 'Detalles' } },
       /* El pase troquelado: es la única confirmación del catálogo con una forma recortada, y en
          una invitación dibujada se lee como el ticket que acompaña a la tarjeta. */
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'ticket', isRequired: true },
       { blockKey: 'closing', variantKey: 'bouquet' },
       { blockKey: 'footer', variantKey: 'wave', isRequired: true },
@@ -1307,6 +1332,7 @@ const TEMPLATES: {
          barra de bebidas van juntas y antes de la vestimenta. */
       { blockKey: 'details', variantKey: 'column', config: { eyebrow: null, title: 'Detalles' } },
       { blockKey: 'dresscode', variantKey: 'label', config: { eyebrow: null, title: 'Vestimenta' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'engraved', isRequired: true },
       { blockKey: 'closing', variantKey: 'wreath' },
       { blockKey: 'footer', variantKey: 'frame', isRequired: true },
@@ -1359,6 +1385,7 @@ const TEMPLATES: {
       { blockKey: 'gallery', variantKey: 'arch', config: { eyebrow: null, title: 'Recuerdos' } },
       { blockKey: 'details', variantKey: 'script', config: { eyebrow: null, title: 'Detalles' } },
       { blockKey: 'dresscode', variantKey: 'arches', config: { eyebrow: null, title: 'Código de vestimenta' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'arch', isRequired: true, config: { eyebrow: null, title: '¿Asistirás?' } },
       { blockKey: 'closing', variantKey: 'canopy' },
       { blockKey: 'footer', variantKey: 'arch', isRequired: true },
@@ -1402,6 +1429,7 @@ const TEMPLATES: {
       { blockKey: 'story', variantKey: 'quote', config: { eyebrow: null, title: 'Mis XV años' } },
       { blockKey: 'gallery', variantKey: 'stack', config: { eyebrow: null, title: 'Recuerdos' } },
       { blockKey: 'dresscode', variantKey: 'petals', config: { eyebrow: null, title: 'Código de vestimenta' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'bow', isRequired: true, config: { eyebrow: 'Por favor', title: '¿Asistirás?' } },
       { blockKey: 'closing', variantKey: 'bloom', config: { eyebrow: null, title: '¡A celebrar!' } },
       { blockKey: 'footer', variantKey: 'band', isRequired: true },
@@ -1446,6 +1474,7 @@ const TEMPLATES: {
       { blockKey: 'schedule', variantKey: 'hearts', config: { eyebrow: null, title: 'Itinerario' } },
       { blockKey: 'details', variantKey: 'ribbons', config: { eyebrow: null, title: 'Para tomar en cuenta' } },
       { blockKey: 'dresscode', variantKey: 'atelier', config: { eyebrow: null, title: 'Código de vestimenta' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'envelope', isRequired: true, config: { eyebrow: null, title: 'Confirmar asistencia' } },
       { blockKey: 'closing', variantKey: 'tiara', config: { eyebrow: null, title: '¡Te espero!' } },
       { blockKey: 'footer', variantKey: 'numeral', isRequired: true },
@@ -1489,6 +1518,7 @@ const TEMPLATES: {
       { blockKey: 'dresscode', variantKey: 'taped', config: { eyebrow: null, title: 'Código de vestimenta' } },
       { blockKey: 'gallery', variantKey: 'taped', config: { eyebrow: null, title: 'Nuestros momentos' } },
       { blockKey: 'details', variantKey: 'column', config: { eyebrow: null, title: 'Detalles' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'lined', isRequired: true, config: { eyebrow: null, title: 'Confirma tu asistencia' } },
       { blockKey: 'closing', variantKey: 'signed', config: { eyebrow: null, title: 'Con amor' } },
       { blockKey: 'footer', variantKey: 'band', isRequired: true },
@@ -1536,6 +1566,7 @@ const TEMPLATES: {
       { blockKey: 'gallery', variantKey: 'inset', config: { eyebrow: 'Galería', title: 'Recuerdos' } },
       { blockKey: 'details', variantKey: 'framed', config: { eyebrow: null, title: 'Para tomar en cuenta' } },
       { blockKey: 'dresscode', variantKey: 'hexagons', config: { eyebrow: null, title: 'Código de vestimenta' } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'celebration', isRequired: true, config: { eyebrow: '¡Te esperamos!', title: '¿Nos acompañas?' } },
       { blockKey: 'closing', variantKey: 'watermark', config: { eyebrow: 'Gracias', title: 'Gracias por ser parte de este día' } },
       { blockKey: 'footer', variantKey: 'midnight', isRequired: true },
@@ -1596,6 +1627,7 @@ const TEMPLATES: {
           registries: [],
         },
       },
+      { blockKey: 'album', variantKey: 'polaroids' },
       {
         blockKey: 'rsvp',
         variantKey: 'balloons',
@@ -1651,6 +1683,7 @@ const TEMPLATES: {
       { blockKey: 'dresscode', variantKey: 'depth', config: { eyebrow: null, title: 'Código de vestimenta' } },
       { blockKey: 'details', variantKey: 'depth', config: { eyebrow: null, title: 'Para tomar en cuenta' } },
       { blockKey: 'gifts', variantKey: 'depth', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo', registries: [] } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'depth', isRequired: true, config: { eyebrow: 'R. S. V. P.', title: '¿Nos acompañas?' } },
       { blockKey: 'closing', variantKey: 'depth', config: { eyebrow: 'Gracias', title: 'Gracias por ser parte de este día' } },
       { blockKey: 'footer', variantKey: 'depth', isRequired: true },
@@ -1689,6 +1722,7 @@ const TEMPLATES: {
       { blockKey: 'dresscode', variantKey: 'reel', config: { eyebrow: 'Vestuario', title: 'Código de vestimenta' } },
       { blockKey: 'details', variantKey: 'reel', config: { eyebrow: 'Notas de producción', title: 'Para tomar en cuenta' } },
       { blockKey: 'gifts', variantKey: 'reel', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo', registries: [] } },
+      { blockKey: 'album', variantKey: 'polaroids' },
       { blockKey: 'rsvp', variantKey: 'reel', isRequired: true, config: { eyebrow: 'Taquilla', title: 'Reserva tu lugar' } },
       { blockKey: 'closing', variantKey: 'reel', config: { eyebrow: 'Gracias', title: 'Gracias por ser parte de nuestra película' } },
       { blockKey: 'footer', variantKey: 'reel', isRequired: true },
@@ -1728,6 +1762,9 @@ const TEMPLATES: {
  * vende, y cualquier plantilla puede acabar con cualquier variante del bloque: lo que se protege
  * es la composición **de partida** del catálogo.
  */
+/** Los bloques que todas las plantillas comparten a propósito, con una sola variante. */
+const SHARED_BLOCKS: ReadonlySet<string> = new Set(['album']);
+
 function assertTemplateVariantsAreExclusive(): void {
   /* Por tipo de evento, qué plantilla reclamó cada `registry_id`. */
   const claimedByEventType = new Map<string, Map<string, string>>();
@@ -1743,6 +1780,10 @@ function assertTemplateVariantsAreExclusive(): void {
       }
 
       for (const block of template.blocks) {
+        /* El álbum de los invitados es la excepción: una sola variante para todas, que toma el
+           color del tema. Ver su entrada en `VARIANTS`. */
+        if (SHARED_BLOCKS.has(block.blockKey)) continue;
+
         const registryId = `${block.blockKey}.${block.variantKey}`;
         const owner = claimed.get(registryId);
 

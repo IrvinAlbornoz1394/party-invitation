@@ -110,10 +110,17 @@ import { LocalImageStorage } from './media/local-image-storage';
 import { SupabaseImageStorage } from './media/supabase-image-storage';
 import { DrizzleGuestPhotoRepository } from './repositories/drizzle-guest-photo-repository';
 import {
-  DeleteGuestPhoto,
+  DeleteGuestPhotos,
   LoadGuestPhotoAlbum,
+  ManageGuestPhotoQrForPlatform,
+  OpenGuestGallery,
   OpenGuestPhotoPage,
+  ReviewGuestPhotos,
+  ReadGalleryPhoto,
   ReadGuestPhoto,
+  ExportGuestPhotos,
+  SetGuestGalleryCode,
+  SetGuestGalleryMode,
   SetGuestPhotoCode,
   UploadGuestPhoto,
 } from '@/application/photos/guest-photos';
@@ -463,5 +470,12 @@ export const openGuestPhotoPage = new OpenGuestPhotoPage(guestPhotoRepository);
 export const uploadGuestPhoto = new UploadGuestPhoto(guestPhotoRepository, imageStorage);
 export const loadGuestPhotoAlbum = new LoadGuestPhotoAlbum(guestPhotoRepository, eventRepository);
 export const setGuestPhotoCode = new SetGuestPhotoCode(guestPhotoRepository, eventRepository);
+export const manageGuestPhotoQrForPlatform = new ManageGuestPhotoQrForPlatform(guestPhotoRepository, eventRepository);
 export const readGuestPhoto = new ReadGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
-export const deleteGuestPhoto = new DeleteGuestPhoto(guestPhotoRepository, eventRepository, imageStorage);
+export const exportGuestPhotos = new ExportGuestPhotos(guestPhotoRepository, eventRepository, imageStorage);
+export const deleteGuestPhotos = new DeleteGuestPhotos(guestPhotoRepository, eventRepository, imageStorage);
+export const reviewGuestPhotos = new ReviewGuestPhotos(guestPhotoRepository, eventRepository);
+export const setGuestGalleryMode = new SetGuestGalleryMode(guestPhotoRepository, eventRepository);
+export const openGuestGallery = new OpenGuestGallery(guestPhotoRepository);
+export const readGalleryPhoto = new ReadGalleryPhoto(guestPhotoRepository, imageStorage);
+export const setGuestGalleryCode = new SetGuestGalleryCode(guestPhotoRepository, eventRepository);

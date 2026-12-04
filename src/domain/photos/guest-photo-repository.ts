@@ -1,6 +1,9 @@
 import type { TenantScope } from '@/domain/auth/actor';
 import type {
+  GalleryOpenMode,
+  GuestGalleryResult,
   GuestPhotoAlbum,
+  GuestPhotoPile,
   GuestPhotoPageResult,
   GuestPhotoUploadResult,
 } from './guest-photo';
@@ -27,6 +30,18 @@ export interface GuestPhotoRepository {
     store: (keys: { readonly full: string; readonly thumb: string }) => Promise<void>,
   ): Promise<GuestPhotoUploadResult>;
 
+  /** El álbum compartido: si el código abre, sus fotos. */
+  openGallery(access: Omit<GuestPhotoAccess, 'deviceId'>): Promise<GuestGalleryResult>;
+  /** Las claves de una foto del álbum compartido, comprobando el código de nuevo. */
+  findGalleryPhotoKeys(
+    access: Omit<GuestPhotoAccess, 'deviceId'>,
+    photoId: string,
+  ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+  setGalleryCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
+  setGalleryMode(scope: TenantScope, eventId: string, mode: GalleryOpenMode): Promise<boolean>;
+  /** Pasa las fotos a un montón: por revisar, el álbum o descartadas. Devuelve cuántas cambiaron. */
+  setPhotosPile(scope: TenantScope, eventId: string, photoIds: readonly string[], pile: GuestPhotoPile): Promise<number>;
+
   loadAlbum(scope: TenantScope, eventId: string): Promise<GuestPhotoAlbum | null>;
   setPhotoCode(scope: TenantScope, eventId: string, code: string | null): Promise<boolean>;
   findPhotoKeys(
@@ -34,10 +49,19 @@ export interface GuestPhotoRepository {
     eventId: string,
     photoId: string,
   ): Promise<{ readonly full: string; readonly thumb: string } | null>;
-  /** Borra el registro y devuelve las claves para quitar los archivos. */
-  deletePhoto(
+  /**
+   * Las fotos a descargar en ZIP —todas menos las descartadas, o solo las del álbum—, de la más
+   * vieja a la más nueva.
+   */
+  listPhotoFiles(
     scope: TenantScope,
     eventId: string,
-    photoId: string,
-  ): Promise<{ readonly full: string; readonly thumb: string } | null>;
+    which: 'all' | 'published',
+  ): Promise<readonly { readonly id: string; readonly key: string; readonly createdAt: Date }[]>;
+  /** Borra los registros y devuelve las claves para quitar los archivos. */
+  deletePhotos(
+    scope: TenantScope,
+    eventId: string,
+    photoIds: readonly string[],
+  ): Promise<readonly { readonly full: string; readonly thumb: string }[]>;
 }

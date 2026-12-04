@@ -207,6 +207,7 @@ export function ClientContentForm({
       missing: [],
       hideable: false,
       hidden: false,
+      inPreview: false,
     }),
     [presentEventFields],
   );
@@ -224,6 +225,7 @@ export function ClientContentForm({
       missing: [],
       hideable: false,
       hidden: false,
+      inPreview: false,
     }),
     [presentEventFields],
   );

@@ -1,4 +1,5 @@
 import type { RegisteredBlockKey } from '../registry/component-registry';
+import { ALBUM_SAMPLES } from './album-samples';
 import { CALENDAR_SAMPLES } from './calendar-samples';
 import { CLOSING_SAMPLES } from './closing-samples';
 import { DETAILS_SAMPLES } from './details-samples';
@@ -31,6 +32,7 @@ const SAMPLES: Readonly<Record<RegisteredBlockKey, readonly DemoSample<unknown>[
   hero: HERO_SAMPLES,
   protagonists: PROTAGONISTS_SAMPLES,
   gifts: GIFTS_SAMPLES,
+  album: ALBUM_SAMPLES,
   story: STORY_SAMPLES,
   calendar: CALENDAR_SAMPLES,
   details: DETAILS_SAMPLES,

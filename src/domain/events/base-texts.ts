@@ -56,6 +56,12 @@ const WEDDING: BaseTexts = {
       message: 'Si además quieres tener un detalle con nosotros, te dejamos algunas opciones.',
       note: 'Tu cariño es lo más importante; cualquier detalle es bienvenido.',
     },
+    album: {
+      eyebrow: 'Tus fotos, nuestro álbum',
+      title: 'Tú también eres parte de esta historia',
+      message:
+        'Esa noche encontrarás un código en tu mesa: escanéalo y comparte tus fotos favoritas. Días después, todas juntas se convertirán en nuestro álbum.',
+    },
     schedule: {
       eyebrow: 'Cómo será el día',
       title: 'El orden del día',
@@ -113,6 +119,12 @@ const QUINCE: BaseTexts = {
       title: 'Tu presencia es mi mejor regalo',
       message: 'Si además quieres tener un detalle conmigo, te dejo algunas opciones.',
       note: 'Tu cariño es lo más importante; cualquier detalle es bienvenido.',
+    },
+    album: {
+      eyebrow: 'Tus fotos, mi álbum',
+      title: 'Quiero ver mi noche con tus ojos',
+      message:
+        'Esa noche encontrarás un código en tu mesa: escanéalo y comparte tus fotos favoritas. Días después, todas juntas se convertirán en el álbum de mis XV.',
     },
     schedule: {
       eyebrow: 'Cómo será la noche',

@@ -190,6 +190,7 @@ export const BLOCK_LABELS: Readonly<Record<string, string>> = {
   details: 'Detalles',
   dresscode: 'Vestimenta',
   gifts: 'Mesa de regalos',
+  album: 'Álbum de los invitados',
   schedule: 'Programa',
   gallery: 'Galería',
   location: 'Ubicación',

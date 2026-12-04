@@ -1,3 +1,4 @@
+import type { AlbumContent } from './album';
 import type { CalendarContent } from './calendar';
 import type { ClosingContent } from './closing';
 import type { DetailsContent } from './details';
@@ -30,6 +31,7 @@ export type BlockContent =
   | { readonly blockKey: 'hero'; readonly content: HeroContent }
   | { readonly blockKey: 'protagonists'; readonly content: ProtagonistsContent }
   | { readonly blockKey: 'gifts'; readonly content: GiftsContent }
+  | { readonly blockKey: 'album'; readonly content: AlbumContent }
   | { readonly blockKey: 'story'; readonly content: StoryContent }
   | { readonly blockKey: 'calendar'; readonly content: CalendarContent }
   | { readonly blockKey: 'details'; readonly content: DetailsContent }

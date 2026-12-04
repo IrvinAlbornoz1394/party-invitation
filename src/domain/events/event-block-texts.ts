@@ -77,6 +77,11 @@ export interface BlockTextField {
    */
   readonly kind?: 'text' | 'toggle' | 'color' | 'percent';
   /**
+   * Cuánto vale un sí/no que nunca se guardó. Casi todos arrancan en «sí» (los efectos de la
+   * portada); el enlace del álbum arranca en «no», porque publicarlo es decisión del anfitrión.
+   */
+  readonly toggleDefault?: boolean;
+  /**
    * Solo lo ve y lo guarda el admin de la plataforma. El enlace del cliente no lo recibe y, si lo
    * manda igual, se descarta al guardar.
    */
@@ -235,6 +240,24 @@ const TEXT_FIELDS: TextFieldTable = {
       multiline: true,
     },
     { name: 'note', label: 'Nota al pie', placeholder: 'Habrá una caja para sobres en la recepción.' },
+  ],
+  album: [
+    { name: 'eyebrow', label: 'Pre-título', placeholder: 'Tus fotos, nuestro álbum' },
+    { name: 'title', label: 'Título', placeholder: 'Tú también eres parte de esta historia' },
+    {
+      name: 'message',
+      label: 'Mensaje',
+      placeholder:
+        'Esa noche encontrarás un código en tu mesa: escanéalo y comparte tus fotos favoritas. Días después, todas juntas se convertirán en nuestro álbum.',
+      multiline: true,
+    },
+    {
+      name: 'showAlbumLink',
+      kind: 'toggle',
+      toggleDefault: false,
+      label: 'Cuando se abra el álbum, poner el botón para verlo',
+      help: 'Después de la fiesta, la invitación dirá «¡El álbum ya está listo!» con un botón al álbum. Quien tenga la invitación podrá verlo. Apagado, solo agradece las fotos y el álbum lo compartes tú.',
+    },
   ],
   story: [
     { name: 'eyebrow', label: 'Pre-título', placeholder: 'Cómo empezó todo' },
@@ -457,10 +480,10 @@ export function editableBlockTexts(
     for (const field of fields) {
       const stored = block.config[field.name];
 
-      /* Un sí/no sin guardar vale lo que diga su esquema por defecto, que en todos es «sí». */
+      /* Un sí/no sin guardar vale lo que diga su esquema por defecto (`toggleDefault`). */
       values[field.name] =
         field.kind === 'toggle'
-          ? String(stored !== false)
+          ? String(typeof stored === 'boolean' ? stored : (field.toggleDefault ?? true))
           : typeof stored === 'string' || typeof stored === 'number'
             ? String(stored)
             : '';

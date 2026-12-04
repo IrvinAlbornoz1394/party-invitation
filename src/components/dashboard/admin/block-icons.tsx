@@ -6,6 +6,7 @@ import {
   CircleCheck,
   Component,
   Gift,
+  ImagePlus,
   DoorOpen,
   Heart,
   Images,
@@ -44,6 +45,7 @@ const ICONS: Readonly<Record<string, IconComponent>> = {
   /* Dos personas: es la sección que presenta a quien celebra, uno a uno. */
   protagonists: UsersRound,
   gifts: Gift,
+  album: ImagePlus,
   story: BookOpen,
   /* Un calendario con corazón, no el mismo reloj del cronograma: los dos bloques hablan de tiempo
      y son lo más fácil de confundir en la lista de pestañas. */

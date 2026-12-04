@@ -1705,6 +1705,83 @@ begin
 end;
 $$;
 
+-- ── El álbum compartido de las fotos de los invitados ─────────────────────────
+--
+-- Igual que `resolve_photo_access`, con el código del álbum (`events.gallery_code`, incremento
+-- `2026-12-05_album_compartido`) y el mismo límite de fallos por IP.
+--
+-- Solo responde `event_id` si la invitación está publicada y vigente. Si el código es bueno pero
+-- no está disponible, responde `code_matched = true` sin evento: la página dice «ya no recibe fotos» y
+-- no carga nada más. Un código que no casa responde `code_matched = false`.
+drop function if exists app.resolve_gallery_access(text, text, inet);
+
+create or replace function app.resolve_gallery_access(
+  p_slug      text,
+  p_code      text,
+  p_client_ip inet default null
+)
+returns table (
+  event_id     uuid,
+  client_id    uuid,
+  rate_limited boolean,
+  code_matched boolean
+)
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+declare
+  v_window       constant interval := interval '15 minutes';
+  v_max_failures constant integer  := 20;
+  v_failures     integer;
+  v_event_id     uuid;
+  v_org_id       uuid;
+  v_status       text;
+  v_expired      boolean;
+begin
+  if p_client_ip is not null then
+    select count(*) into v_failures
+    from public.invitation_access_attempts a
+    where a.client_ip = p_client_ip
+      and a.succeeded = false
+      and a.created_at > now() - v_window;
+
+    if v_failures >= v_max_failures then
+      insert into public.invitation_access_attempts (slug, client_ip, succeeded)
+      values (p_slug, p_client_ip, false);
+
+      return query select null::uuid, null::uuid, true, false;
+      return;
+    end if;
+  end if;
+
+  select e.id, e.client_id, e.status::text,
+         e.expires_at is not null and e.expires_at <= now()
+    into v_event_id, v_org_id, v_status, v_expired
+  from public.events e
+  where e.slug = p_slug
+    and e.gallery_code = p_code
+    and e.deleted_at is null
+  limit 1;
+
+  -- Solo los fallos cuentan: un álbum de cien fotos pide cien veces y no debe gastar el límite.
+  if v_event_id is null then
+    insert into public.invitation_access_attempts (slug, client_ip, succeeded)
+    values (p_slug, p_client_ip, false);
+
+    return query select null::uuid, null::uuid, false, false;
+    return;
+  end if;
+
+  if v_status <> 'published' or v_expired then
+    return query select null::uuid, null::uuid, false, true;
+    return;
+  end if;
+
+  return query select v_event_id, v_org_id, false, true;
+end;
+$$;
+
 -- ── A quién avisar de lo que pasa en la plataforma ────────────────────────────
 --
 -- Devuelve el correo de cada cuenta de plataforma activa. Hoy la usa un solo aviso: el que
@@ -2789,6 +2866,7 @@ grant execute on function app.update_client(text, uuid, text, text, text, inet) 
 grant execute on function app.revoke_user_sessions(uuid, uuid, uuid) to mievento_app;
 grant execute on function app.resolve_invitation_access(text, text, inet) to mievento_app;
 grant execute on function app.resolve_photo_access(text, text, inet) to mievento_app;
+grant execute on function app.resolve_gallery_access(text, text, inet) to mievento_app;
 grant execute on function app.current_client_id() to mievento_app;
 grant execute on function app.current_event_id() to mievento_app;
 grant execute on function app.submit_prospect(text, text, text, text, date, text, text, text, text, inet) to mievento_app;

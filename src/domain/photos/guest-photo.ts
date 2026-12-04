@@ -33,6 +33,13 @@ export const MAX_PHOTOS_PER_IP_HOUR = 150;
  */
 export const PHOTO_UPLOAD_DAYS_AFTER = 7;
 
+/**
+ * Cuántos días después del día del evento se abre solo el álbum compartido, a las 00:00 en la hora
+ * del evento. Dos: la fiesta del 15 termina de madrugada el 16, el 16 entero queda para subir las
+ * que faltaron, y el 17 se abre. El anfitrión puede abrirlo antes o cerrarlo desde su panel.
+ */
+export const GALLERY_OPENS_DAYS_AFTER = 2;
+
 /** Lo más que puede pesar una foto ya achicada en el teléfono. Una sin achicar no pasa. */
 export const MAX_GUEST_PHOTO_BYTES = 4 * 1024 * 1024;
 export const MAX_GUEST_THUMB_BYTES = 400 * 1024;
@@ -75,6 +82,15 @@ export function guestPhotosUrl(siteUrl: string, slug: string, code: string): str
   return `${siteUrl.replace(/\/+$/, '')}/${slug}/fotos/${code}`;
 }
 
+/**
+ * La dirección del álbum compartido: la página animada para ver todas las fotos. Su código tiene la
+ * misma forma que el del QR (`generatePhotoCode`, `normalizePhotoCode`) pero es otro, y es `null`
+ * mientras el anfitrión no la comparte. Ver el incremento `2026-12-05_album_compartido`.
+ */
+export function guestAlbumUrl(siteUrl: string, slug: string, code: string): string {
+  return `${siteUrl.replace(/\/+$/, '')}/${slug}/album/${code}`;
+}
+
 /** El nombre opcional de quien sube: para que el organizador sepa de quién es cada foto. */
 export const uploaderNameSchema = z
   .string()
@@ -106,7 +122,27 @@ export interface GuestPhoto {
   readonly uploaderName: string | null;
   readonly createdAt: Date;
   readonly byteSize: number;
+  /** Puesta en el álbum. Solo estas salen en el álbum compartido. */
+  readonly publishedAt: Date | null;
+  /** Descartada al revisar: espera a que la rescaten o la borren para siempre. */
+  readonly discardedAt: Date | null;
 }
+
+/**
+ * Los tres montones de la revisión. Lo que llega cae en `pending`; deslizar a la derecha lo pasa a
+ * `published` (el álbum) y a la izquierda a `discarded`, que no borra: es una preconfirmación, y
+ * desde ahí se rescata o se borra para siempre.
+ */
+export type GuestPhotoPile = 'pending' | 'published' | 'discarded';
+
+export function photoPile(photo: Pick<GuestPhoto, 'publishedAt' | 'discardedAt'>): GuestPhotoPile {
+  if (photo.publishedAt !== null) return 'published';
+  if (photo.discardedAt !== null) return 'discarded';
+  return 'pending';
+}
+
+/** Cómo se decide si el álbum compartido se ve: por fecha, o como lo dejó el anfitrión. */
+export type GalleryOpenMode = 'auto' | 'open' | 'closed';
 
 /** El estado del QR y el álbum de un evento, para el panel. */
 export interface GuestPhotoAlbum {
@@ -116,6 +152,13 @@ export interface GuestPhotoAlbum {
   readonly celebrantName: string;
   /** `null`: el QR está apagado (o nunca se generó). */
   readonly photoCode: string | null;
+  /** El código del álbum compartido. Se crea solo la primera vez que se abre el panel. */
+  readonly galleryCode: string | null;
+  readonly galleryMode: GalleryOpenMode;
+  /** El día en que se abre solo (AAAA-MM-DD, hora del evento), o `null` sin fecha. */
+  readonly galleryOpensOn: string | null;
+  /** Si hoy se ve, contando el modo y la fecha. */
+  readonly galleryIsOpen: boolean;
   readonly published: boolean;
   /** El último día en que el QR recibe fotos (AAAA-MM-DD, hora del evento), o `null` sin fecha. */
   readonly closesOn: string | null;
@@ -153,6 +196,40 @@ export type GuestPhotoUploadResult =
   | { readonly outcome: 'limit' }
   | { readonly outcome: 'full' }
   | { readonly outcome: 'invalid'; readonly reason: string }
+  | { readonly outcome: 'closed' }
+  | { readonly outcome: 'rate-limited' }
+  | { readonly outcome: 'denied' };
+
+/** Una foto del álbum compartido: lo que se enseña de ella a quien lo ve. */
+export interface GalleryPhoto {
+  readonly id: string;
+  readonly uploaderName: string | null;
+}
+
+/** El álbum compartido, para la página animada. */
+export interface GuestGallery {
+  readonly title: string;
+  readonly celebrantName: string;
+  readonly eventTypeLabel: string | null;
+  readonly musicUrl: string | null;
+  readonly musicVolume: number | null;
+  readonly themeTokens: unknown;
+  readonly paletteKey: string | null;
+  readonly customColors: unknown;
+  /** En el orden en que llegaron. */
+  readonly photos: readonly GalleryPhoto[];
+}
+
+export type GuestGalleryResult =
+  | { readonly outcome: 'open'; readonly gallery: GuestGallery }
+  /** Todavía no se abre: se enseña la portada con la fecha. `photos` va vacío. */
+  | {
+      readonly outcome: 'locked';
+      readonly gallery: GuestGallery;
+      readonly opensOn: string | null;
+      /** Cuántos días faltan, en la hora del evento. */
+      readonly daysLeft: number | null;
+    }
   | { readonly outcome: 'closed' }
   | { readonly outcome: 'rate-limited' }
   | { readonly outcome: 'denied' };
