@@ -113,7 +113,19 @@ export interface ContentStep {
    * no cuenta como pendiente, aunque le falte algo.
    */
   readonly hidden: boolean;
+  /**
+   * Si la sección se arregla en la vista previa y no en un paso propio. Ver `IN_PREVIEW`.
+   * La tira de pasos no la enseña; sus controles van debajo de la invitación entera.
+   */
+  readonly inPreview: boolean;
 }
+
+/**
+ * Las secciones cuyos controles van en la vista previa: avisos que no piden datos, y que se
+ * deciden mejor viendo la invitación entera. Hoy, el álbum de los invitados: si se enseña, qué dice
+ * y si llevará el botón al álbum cuando se abra.
+ */
+const IN_PREVIEW: ReadonlySet<string> = new Set(['album']);
 
 /**
  * Qué se pregunta en cada sección, y en qué orden.
@@ -254,6 +266,7 @@ export function contentSteps(
         missing: source && !block.hidden ? missingOf(source, block) : [],
         hideable: canHideSection(blockKey),
         hidden: block.hidden === true,
+        inPreview: IN_PREVIEW.has(blockKey),
       };
     });
 
@@ -269,6 +282,7 @@ export function contentSteps(
       missing: [],
       hideable: false,
       hidden: false,
+      inPreview: false,
     },
   ];
 }

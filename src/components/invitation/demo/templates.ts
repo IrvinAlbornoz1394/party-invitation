@@ -10,6 +10,7 @@ import { FOOTER_SAMPLES } from './footer-samples';
 import { GALLERY_SAMPLES } from './gallery-samples';
 import { HERO_SAMPLES } from './hero-samples';
 import { LOCATION_SAMPLES } from './location-samples';
+import { ALBUM_SAMPLES } from './album-samples';
 import { GIFTS_SAMPLES } from './gifts-samples';
 import { PROTAGONISTS_SAMPLES } from './protagonists-samples';
 import { RSVP_SAMPLES } from './rsvp-samples';
@@ -244,6 +245,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
          filete central, que es la retícula que no hacía ninguna de las otras cuatro. */
       { blockKey: 'details', registryId: 'details.program' },
       { blockKey: 'dresscode', registryId: 'dresscode.palette' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.torn' },
       { blockKey: 'closing', registryId: 'closing.envelope' },
       /* La última hoja de la papelería: rasgada por arriba, con el monograma entre dos ramitas.
@@ -280,6 +282,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'dresscode', registryId: 'dresscode.chart' },
       { blockKey: 'schedule', registryId: 'schedule.agenda' },
       { blockKey: 'location', registryId: 'location.single-split' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.reply-card' },
       { blockKey: 'closing', registryId: 'closing.letter' },
       /* El colofón: doble filete, mancheta y corondeles. La cinta de color es interfaz, no papel
@@ -310,6 +313,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'details', registryId: 'details.panel' },
       { blockKey: 'dresscode', registryId: 'dresscode.bands' },
       { blockKey: 'location', registryId: 'location.single' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.panel' },
       { blockKey: 'closing', registryId: 'closing.horizon' },
       { blockKey: 'footer', registryId: 'footer.ribbon' },
@@ -356,6 +360,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'gallery', registryId: 'gallery.offset' },
       /* La confirmación va antes del cierre, como en las otras seis: la nota del final es el
          remate de la carta y no puede quedar debajo de una petición. */
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.raised' },
       { blockKey: 'closing', registryId: 'closing.note' },
       { blockKey: 'footer', registryId: 'footer.seal' },
@@ -395,6 +400,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'location', registryId: 'location.single-open' },
       { blockKey: 'dresscode', registryId: 'dresscode.discs' },
       { blockKey: 'details', registryId: 'details.notes' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.hairline' },
       { blockKey: 'closing', registryId: 'closing.script' },
       { blockKey: 'footer', registryId: 'footer.rule' },
@@ -432,6 +438,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'location', registryId: 'location.single-scene' },
       { blockKey: 'dresscode', registryId: 'dresscode.drops' },
       { blockKey: 'details', registryId: 'details.stickers' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.ticket' },
       { blockKey: 'closing', registryId: 'closing.bouquet' },
       { blockKey: 'footer', registryId: 'footer.wave' },
@@ -474,6 +481,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
          filete central, que es la retícula que no hacía ninguna de las otras cuatro. */
       { blockKey: 'details', registryId: 'details.program' },
       { blockKey: 'dresscode', registryId: 'dresscode.palette' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.torn' },
       { blockKey: 'closing', registryId: 'closing.envelope' },
       { blockKey: 'footer', registryId: 'footer.sprig' },
@@ -502,6 +510,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'schedule', registryId: 'schedule.vertical' },
       { blockKey: 'gallery', registryId: 'gallery.grid' },
       { blockKey: 'location', registryId: 'location.dual-venue' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.card' },
       { blockKey: 'closing', registryId: 'closing.split' },
       { blockKey: 'footer', registryId: 'footer.centered' },
@@ -538,6 +547,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'dresscode', registryId: 'dresscode.thread' },
       /* «Primero aquí, después allá»: un orden que narra, que es lo que hace esta estructura. */
       { blockKey: 'location', registryId: 'location.dual-journey' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.postcard' },
       /* La página final del álbum, que es donde termina un relato contado con instantáneas. */
       { blockKey: 'closing', registryId: 'closing.album' },
@@ -576,6 +586,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'gallery', registryId: 'gallery.parallax' },
       { blockKey: 'details', registryId: 'details.column' },
       { blockKey: 'dresscode', registryId: 'dresscode.label' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.engraved' },
       { blockKey: 'closing', registryId: 'closing.wreath' },
       { blockKey: 'footer', registryId: 'footer.frame' },
@@ -632,6 +643,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         registryId: 'dresscode.arches',
         config: { eyebrow: null, title: 'Código de vestimenta' },
       },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       { blockKey: 'rsvp', registryId: 'rsvp.arch', config: { eyebrow: null, title: '¿Asistirás?' } },
       { blockKey: 'closing', registryId: 'closing.canopy' },
       { blockKey: 'footer', registryId: 'footer.arch' },
@@ -681,6 +693,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         registryId: 'dresscode.petals',
         config: { eyebrow: null, title: 'Código de vestimenta' },
       },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.bow',
@@ -741,6 +754,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         registryId: 'dresscode.atelier',
         config: { eyebrow: null, title: 'Código de vestimenta' },
       },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.envelope',
@@ -798,6 +812,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         config: { eyebrow: null, title: 'Nuestros momentos' },
       },
       { blockKey: 'details', registryId: 'details.column', config: { eyebrow: null, title: 'Detalles' } },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.lined',
@@ -851,6 +866,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         registryId: 'dresscode.hexagons',
         config: { eyebrow: null, title: 'Código de vestimenta' },
       },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.celebration',
@@ -903,6 +919,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         registryId: 'dresscode.hexagons',
         config: { eyebrow: null, title: 'Código de vestimenta' },
       },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.celebration',
@@ -952,6 +969,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
       { blockKey: 'details', registryId: 'details.blobs', config: { eyebrow: null, title: 'Para tomar en cuenta' } },
       { blockKey: 'dresscode', registryId: 'dresscode.blobs', config: { eyebrow: null, title: 'Código de vestimenta' } },
       { blockKey: 'gifts', registryId: 'gifts.card' },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.balloons',
@@ -1012,6 +1030,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         config: { eyebrow: null, title: 'Para tomar en cuenta', image: demoImage(WEDDING_PHOTOS.venue, 1200, 1600) },
       },
       { blockKey: 'gifts', registryId: 'gifts.depth', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo' } },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.depth',
@@ -1065,6 +1084,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         config: { eyebrow: null, title: 'Para tomar en cuenta', image: demoImage(QUINCE_PHOTOS.venue, 1200, 1600) },
       },
       { blockKey: 'gifts', registryId: 'gifts.depth', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo' } },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.depth',
@@ -1116,6 +1136,7 @@ const DEFINITIONS: readonly TemplateDefinition[] = [
         },
       },
       { blockKey: 'gifts', registryId: 'gifts.reel', config: { eyebrow: 'Regalos', title: 'Su presencia es nuestro regalo' } },
+      { blockKey: 'album', registryId: 'album.polaroids' },
       {
         blockKey: 'rsvp',
         registryId: 'rsvp.reel',
@@ -1213,6 +1234,11 @@ function contentFor(blockKey: RegisteredBlockKey, sampleKey: string): TemplateBl
     }
     case 'gifts': {
       const sample = pickSample(GIFTS_SAMPLES, sampleKey);
+
+      return sample ? { blockKey, content: sample.content } : null;
+    }
+    case 'album': {
+      const sample = pickSample(ALBUM_SAMPLES, sampleKey);
 
       return sample ? { blockKey, content: sample.content } : null;
     }

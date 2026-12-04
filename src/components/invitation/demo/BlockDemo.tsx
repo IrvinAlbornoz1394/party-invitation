@@ -8,6 +8,7 @@ import { FOOTER_SAMPLES } from './footer-samples';
 import { GALLERY_SAMPLES } from './gallery-samples';
 import { HERO_SAMPLES } from './hero-samples';
 import { LOCATION_SAMPLES } from './location-samples';
+import { ALBUM_SAMPLES } from './album-samples';
 import { GIFTS_SAMPLES } from './gifts-samples';
 import { PROTAGONISTS_SAMPLES } from './protagonists-samples';
 import { RsvpDemoGateway } from './RsvpDemoGateway';
@@ -100,6 +101,13 @@ export function BlockDemo({
     case 'gifts': {
       const Variant = entry.component;
       const sample = pickSample(GIFTS_SAMPLES, sampleKey);
+
+      return sample ? <Variant content={sample.content} /> : null;
+    }
+
+    case 'album': {
+      const Variant = entry.component;
+      const sample = pickSample(ALBUM_SAMPLES, sampleKey);
 
       return sample ? <Variant content={sample.content} /> : null;
     }

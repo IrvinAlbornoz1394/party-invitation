@@ -1,3 +1,5 @@
+import type { z } from 'zod';
+import { albumContentSchema } from './blocks/album';
 import type { BlockContent, ContentBlockKey } from './blocks/block-content';
 import { calendarContentSchema } from './blocks/calendar';
 import { closingContentSchema } from './blocks/closing';
@@ -114,6 +116,23 @@ export interface EventContentSource {
   readonly venues: readonly EventVenueRecord[];
   readonly schedule: readonly EventScheduleRecord[];
   readonly gallery: readonly EventGalleryRecord[];
+  /**
+   * Cómo va el álbum de los invitados, para su sección. `undefined` cuando quien arma el evento no
+   * lo sabe (un evento escrito a mano, la demo): la sección se queda en el anuncio.
+   */
+  readonly photoAlbum?: EventPhotoAlbumState;
+}
+
+/** El álbum de los invitados visto desde la invitación. Ver `domain/invitation/blocks/album.ts`. */
+export interface EventPhotoAlbumState {
+  /** Ya terminó el día del evento, en su zona horaria. */
+  readonly eventIsOver: boolean;
+  /** El álbum compartido se ve hoy (abierto a mano, o llegó su fecha). */
+  readonly isOpen: boolean;
+  /** «jueves 17 de diciembre», el día en que se abre solo, si se sabe. */
+  readonly opensOnLabel: string | null;
+  /** El enlace del álbum compartido, si tiene código. */
+  readonly url: string | null;
 }
 
 /** Un bloque configurado del evento: qué es, con qué se pinta, dónde va y qué guarda. */
@@ -381,6 +400,19 @@ function projectFromEvent(
     case 'gifts':
       return {};
 
+    /* El álbum de los invitados: en qué momento está. El enlace sale como candidato; solo se
+       queda si el anfitrión encendió `showAlbumLink` (ver `settleAlbum`). */
+    case 'album': {
+      const album = source.photoAlbum;
+      const phase = !album || !album.eventIsOver ? 'before' : album.isOpen && album.url ? 'ready' : 'after';
+
+      return {
+        phase,
+        albumUrl: phase === 'ready' ? album?.url ?? null : null,
+        opensOnLabel: album && !album.isOpen ? album.opensOnLabel : null,
+      };
+    }
+
     default: {
       const unhandled: never = blockKey;
 
@@ -408,6 +440,7 @@ export const BLOCK_CONTENT_SCHEMAS = {
   hero: heroContentSchema,
   protagonists: protagonistsContentSchema,
   gifts: giftsContentSchema,
+  album: albumContentSchema,
   story: storyContentSchema,
   calendar: calendarContentSchema,
   details: detailsContentSchema,
@@ -463,7 +496,7 @@ export function assembleBlockContent(
 
   return {
     blockKey: block.blockKey,
-    content: parsed.data,
+    content: block.blockKey === 'album' ? settleAlbum(parsed.data as z.output<typeof albumContentSchema>) : parsed.data,
     registryId: block.registryId,
     position: block.position,
   } as AssembledBlock;
@@ -512,4 +545,15 @@ export function assembleInvitation(
     .map((block) => assembleBlockContent(source, block))
     .filter((block): block is AssembledBlock => block !== null)
     .sort((a, b) => a.position - b.position);
+}
+
+/**
+ * El álbum con la decisión del anfitrión aplicada: sin `showAlbumLink`, el enlace no sale del
+ * servidor y la sección no pasa de «gracias por tus fotos». Va aquí y no en la proyección porque
+ * la proyección no ve la configuración del bloque.
+ */
+function settleAlbum(content: z.output<typeof albumContentSchema>): z.output<typeof albumContentSchema> {
+  if (content.showAlbumLink || content.phase !== 'ready') return content;
+
+  return { ...content, phase: 'after', albumUrl: null };
 }

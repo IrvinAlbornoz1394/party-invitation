@@ -114,7 +114,7 @@ export function ContentWizard({
   eventId,
   draft,
   eventTypeKey,
-  steps,
+  steps: allSteps,
   collections: initialCollections,
   blockTexts,
   blockLists,
@@ -171,6 +171,11 @@ export function ContentWizard({
   readonly variants?: readonly BlockVariantChoices[] | null;
 }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
+
+  /* Las secciones que se arreglan en la vista previa (`ContentStep.inPreview`) no son pasos de la
+     tira: van debajo de la invitación entera. Para guardar cuentan como cualquier otra. */
+  const steps = useMemo(() => allSteps.filter((candidate) => !candidate.inPreview), [allSteps]);
+  const previewSections = useMemo(() => allSteps.filter((candidate) => candidate.inPreview), [allSteps]);
 
   const [collections, setCollections] = useState<EditableCollections>(initialCollections);
   const [texts, setTexts] = useState<Record<string, Record<string, string>>>(() =>
@@ -298,9 +303,9 @@ export function ContentWizard({
 
   /* Las secciones apagadas. Cambiar una cuenta como edición: el guardado automático la escribe y
      la vista previa deja de pintarla. Ver `hidden-sections.ts`. */
-  const { hidden: hiddenSections, toggle: toggleSection } = useHiddenSections(steps, markEdited);
+  const { hidden: hiddenSections, toggle: toggleSection } = useHiddenSections(allSteps, markEdited);
   const payload = submittedPayload({
-    steps,
+    steps: allSteps,
     hidden: hiddenSections,
     texts,
     lists,
@@ -394,6 +399,56 @@ export function ContentWizard({
   const examples = eventFieldExamples(eventTypeKey);
   /* Los dos o tres rótulos que cambian con lo que se celebra. Ver `content-hints.ts`. */
   const labels = eventFieldLabels(eventTypeKey);
+
+  /* La tarjeta de una sección: su interruptor, su aviso y sus campos. La usan los pasos y las
+     secciones que viven en la vista previa. */
+  const renderSection = (candidate: ContentStep) => (
+    <SectionCard
+      title={candidate.label}
+      extra={
+        candidate.hideable && (
+          <SectionSwitch
+            label={candidate.label}
+            shown={!isStepHidden(candidate, hiddenSections)}
+            onChange={(shown) => toggleSection(candidate.blockKey as string, shown)}
+          />
+        )
+      }
+    >
+      {isStepHidden(candidate, hiddenSections) ? <HiddenSectionNote /> : <StepNotice step={candidate} />}
+      {/* Apagada, sus campos no se envían: el `fieldset` deshabilitado los deja fuera
+          del formulario y van los originales. */}
+      <fieldset
+        className="section-switch__body"
+        disabled={isStepHidden(candidate, hiddenSections)}
+      >
+      <StepFields
+        step={candidate}
+        draft={draft}
+        errors={state.errors}
+        examples={examples}
+        labels={labels}
+        singleCelebrant={singleCelebrant}
+        timeZone={timeZone}
+        collections={collections}
+        setCollections={changeCollections}
+        blockTexts={blockTexts}
+        texts={texts}
+        onTextChange={changeText}
+        lists={lists}
+        setLists={changeLists}
+        uploadImage={uploadImage}
+        onEdit={markEdited}
+        dateTime={dateTime}
+        pendingExamples={pendingExamples}
+        dismissExample={dismissExample}
+        registryId={
+          candidate.blockKey ? currentRegistryId(candidate.blockKey, variantChoice, undefined) : undefined
+        }
+      />
+      </fieldset>
+    </SectionCard>
+  );
 
   return (
     <>
@@ -499,15 +554,16 @@ export function ContentWizard({
             <input type="hidden" name="blocks" value={JSON.stringify(payload.texts)} />
             <input type="hidden" name="lists" value={JSON.stringify(payload.lists)} />
             <input type="hidden" name="hidden" value={JSON.stringify(payload.hidden)} />
-            <HiddenOriginalFields steps={steps} hidden={hiddenSections} draft={draft} />
+            <HiddenOriginalFields steps={allSteps} hidden={hiddenSections} draft={draft} />
             {variants && <input type="hidden" name="variants" value={JSON.stringify(variantChoice)} />}
 
             {steps.map((candidate, index) =>
               candidate.blockKey === null ? (
                 /* La vista previa no es una sección, pero ahí va la música: se sube y se ajusta
                    oyéndola con la invitación entera al lado. Ver `MUSIC_FIELDS`. */
-                candidate.fields.length > 0 && (
-                  <div key={candidate.label} hidden={index !== step}>
+                (candidate.fields.length > 0 || previewSections.length > 0) && (
+                  <div key={candidate.label} hidden={index !== step} className="content-editor__preview-sections">
+                    {candidate.fields.length > 0 && (
                     <SectionCard title="Música de fondo">
                       <StepFields
                         step={candidate}
@@ -531,6 +587,10 @@ export function ContentWizard({
                         onQuietEdit={markQuietEdit}
                       />
                     </SectionCard>
+                    )}
+                    {previewSections.map((section) => (
+                      <div key={section.label}>{renderSection(section)}</div>
+                    ))}
                   </div>
                 )
               ) : (
@@ -540,51 +600,7 @@ export function ContentWizard({
                   igual los lectores de pantalla.
                 */
                 <div key={candidate.label} hidden={index !== step}>
-                  <SectionCard
-                    title={candidate.label}
-                    extra={
-                      candidate.hideable && (
-                        <SectionSwitch
-                          label={candidate.label}
-                          shown={!isStepHidden(candidate, hiddenSections)}
-                          onChange={(shown) => toggleSection(candidate.blockKey as string, shown)}
-                        />
-                      )
-                    }
-                  >
-                    {isStepHidden(candidate, hiddenSections) ? <HiddenSectionNote /> : <StepNotice step={candidate} />}
-                    {/* Apagada, sus campos no se envían: el `fieldset` deshabilitado los deja fuera
-                        del formulario y van los originales. */}
-                    <fieldset
-                      className="section-switch__body"
-                      disabled={isStepHidden(candidate, hiddenSections)}
-                    >
-                    <StepFields
-                      step={candidate}
-                      draft={draft}
-                      errors={state.errors}
-                      examples={examples}
-                      labels={labels}
-                      singleCelebrant={singleCelebrant}
-                      timeZone={timeZone}
-                      collections={collections}
-                      setCollections={changeCollections}
-                      blockTexts={blockTexts}
-                      texts={texts}
-                      onTextChange={changeText}
-                      lists={lists}
-                      setLists={changeLists}
-                      uploadImage={uploadImage}
-                      onEdit={markEdited}
-                      dateTime={dateTime}
-                      pendingExamples={pendingExamples}
-                      dismissExample={dismissExample}
-                      registryId={
-                        candidate.blockKey ? currentRegistryId(candidate.blockKey, variantChoice, undefined) : undefined
-                      }
-                    />
-                    </fieldset>
-                  </SectionCard>
+                  {renderSection(candidate)}
                 </div>
               ),
             )}

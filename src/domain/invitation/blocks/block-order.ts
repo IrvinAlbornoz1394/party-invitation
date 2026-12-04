@@ -47,6 +47,9 @@ export const BLOCK_READING_ORDER: readonly string[] = [
   /* La mesa de regalos, justo antes de confirmar: es lo último práctico que se pregunta, y
      nadie quiere leerla antes de saber dónde y cuándo. */
   'gifts',
+  /* El álbum de los invitados, justo antes de confirmar: «y esa noche, toma fotos». Va después de
+     lo práctico porque es una invitación a participar, no un dato que haga falta para llegar. */
+  'album',
   'rsvp',
   'closing',
   'footer',

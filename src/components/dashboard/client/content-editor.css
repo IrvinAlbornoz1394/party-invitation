@@ -1320,3 +1320,10 @@
     text-align: center;
   }
 }
+
+/* La vista previa junta la música y las secciones que se arreglan ahí (el álbum de los invitados):
+   cada una en su tarjeta, con aire entre ellas. */
+.content-editor__preview-sections:not([hidden]) {
+  display: grid;
+  gap: var(--dash-gap);
+}

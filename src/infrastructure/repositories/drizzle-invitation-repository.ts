@@ -9,6 +9,7 @@ import type {
 } from '@/domain/events/invitation';
 import type { InvitationRepository } from '@/domain/events/invitation-repository';
 import { zonedIsoInstant } from '@/domain/invitation/event-date';
+import { GALLERY_OPENS_DAYS_AFTER } from '@/domain/photos/guest-photo';
 import { hashSessionToken } from '../auth/credential-hashing';
 import { db } from '../db/client';
 import { withAuthorizedClientContext, withTenant, type TenantTransaction } from '../db/tenant';
@@ -77,6 +78,13 @@ type AccessRow = {
  * No autoriza nada, y por eso pide la transacción en lugar de abrirla: quien llama ya fijó el
  * contexto, y sin contexto RLS no devuelve ni una fila. Falla cerrado.
  */
+/** «AAAA-MM-DD» (ya en la hora del evento) como «jueves 17 de diciembre». */
+function dayLabel(isoDate: string): string {
+  return new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
+    .format(new Date(`${isoDate}T12:00:00Z`))
+    .replace(',', '');
+}
+
 async function loadInvitationContent(
   tx: TenantTransaction,
   eventId: string,
@@ -109,6 +117,13 @@ const [row] = await tx
     themeTokens: themes.tokens,
     paletteKey: events.paletteKey,
     customColors: events.customColors,
+    /* El álbum de los invitados, para su sección. Las mismas reglas que la página del álbum
+       (`drizzle-guest-photo-repository.ts`): se abre solo dos días después del evento, salvo que
+       el anfitrión lo abra o lo cierre a mano. */
+    galleryCode: events.galleryCode,
+    albumEventIsOver: sql<boolean>`coalesce((now() at time zone ${events.timeZone})::date > (${events.startsAt} at time zone ${events.timeZone})::date, false)`,
+    albumIsOpen: sql<boolean>`coalesce(${events.galleryOpen}, coalesce((now() at time zone ${events.timeZone})::date >= (${events.startsAt} at time zone ${events.timeZone})::date + ${GALLERY_OPENS_DAYS_AFTER}::int, false))`,
+    albumOpensOn: sql<string | null>`to_char((${events.startsAt} at time zone ${events.timeZone})::date + ${GALLERY_OPENS_DAYS_AFTER}::int, 'YYYY-MM-DD')`,
   })
   .from(events)
   .innerJoin(themes, eq(themes.id, events.themeId))
@@ -230,6 +245,12 @@ const content: InvitationContent = {
     })),
     schedule,
     gallery,
+    photoAlbum: {
+      eventIsOver: row.albumEventIsOver === true,
+      isOpen: row.albumIsOpen === true,
+      opensOnLabel: row.albumOpensOn ? dayLabel(row.albumOpensOn) : null,
+      url: row.galleryCode ? `/${row.slug}/album/${row.galleryCode}` : null,
+    },
   },
 };
 
