@@ -362,79 +362,94 @@
   /* Las fotos entran desde los costados y ladeadas: sin recortar, la lista se podría correr de
      lado (el navegador la desplaza al enfocar la foto que se tocó). */
   overflow-x: clip;
-  padding: 6svh 0;
+  padding: 4svh 0;
 }
 
-/* Las fotos: una a la izquierda y la siguiente a la derecha, encimadas un poco. */
+/* El collage: marcos cuadrados iguales, tres por fila (cuatro en pantallas anchas), cada uno
+   ladeado y corrido de su lugar (`--r`, `--jx`, `--jy`, `--s`, ver `MESS`) y con margen negativo
+   para que se encimen un poco. Las filas incompletas quedan al centro. */
 .album-scene__prints {
   display: flex;
-  flex-direction: column;
-  width: min(100%, 460px);
+  flex-wrap: wrap;
+  justify-content: center;
+  width: min(100% - 44px, 520px);
   margin: 0 auto;
-  padding: 0 14px;
+  padding: 0;
   list-style: none;
+  --cell: 35%;
 }
+.album-scene__prints.is-two { --cell: 46%; }
+.album-scene__prints.is-one { --cell: 62%; }
 .album-scene__print {
-  display: flex;
-  justify-content: flex-start;
-  width: 66%;
-  align-self: flex-start;
+  position: relative;
+  z-index: var(--z);
+  flex: none;
+  width: var(--cell);
+  /* El encimado: cada marco se mete un poco en el de al lado y en la fila de arriba. */
+  margin: -1.6% -1.8%;
+  transform: translate(var(--jx), var(--jy)) scale(var(--s));
 }
-.album-scene__print.is-right {
-  align-self: flex-end;
-  justify-content: flex-end;
-}
-.album-scene__print + .album-scene__print {
-  margin-top: -7svh;
-}
-.album-scene__print:nth-child(even) {
-  z-index: 1;
+.album-scene__print:hover,
+.album-scene__print:focus-within {
+  z-index: 6;
 }
 .album-scene__print button {
   display: block;
-  max-width: 100%;
+  width: 100%;
   padding: 0;
   border: 0;
   background: none;
   cursor: zoom-in;
-  /* La entrada: llega desde su lado, más ladeada, y se posa. */
+  /* La entrada: cae desde su lado, más ladeada, y se posa en la mesa. */
   opacity: 0;
-  transform: translate3d(-40px, 60px, 0) rotate(calc(var(--r) * 2.4)) scale(0.92);
+  transform: translate3d(-30px, 50px, 0) rotate(calc(var(--r) * 2.4)) scale(0.9);
   transition:
-    opacity 700ms ease-out,
-    transform 1100ms cubic-bezier(0.18, 0.9, 0.2, 1.08);
+    opacity 700ms ease-out var(--enter-delay, 0ms),
+    transform 1000ms cubic-bezier(0.18, 0.9, 0.2, 1.08) var(--enter-delay, 0ms);
 }
 .album-scene__print.is-right button {
-  transform: translate3d(40px, 60px, 0) rotate(calc(var(--r) * 2.4)) scale(0.92);
+  transform: translate3d(30px, 50px, 0) rotate(calc(var(--r) * 2.4)) scale(0.9);
 }
 .album-scene__print.is-shown button {
   opacity: 1;
   transform: none;
 }
-/* Ya posada, flota: el vaivén va en el papel para no pisar la entrada. */
+/* Ya posada, flota apenas: el vaivén va en el papel para no pisar la entrada. */
 .album-scene__paper {
   display: block;
-  padding: 6px;
+  padding: 5px;
   background: #fbfaf7;
   box-shadow:
-    0 2px 4px rgb(0 0 0 / 0.25),
-    0 28px 44px -22px rgb(0 0 0 / 0.8);
+    0 1px 3px rgb(0 0 0 / 0.3),
+    0 18px 30px -16px rgb(0 0 0 / 0.75);
   transform: rotate(var(--r));
-  animation: album-float var(--float) ease-in-out var(--float-delay) infinite alternate;
+  animation: album-sway var(--float) ease-in-out var(--float-delay) infinite alternate;
 }
+/* Al pasar encima, la foto se levanta de la mesa. */
+.album-scene__print.is-shown button:hover {
+  transform: scale(1.05);
+  transition-delay: 0ms;
+}
+/* Un vaivén más corto que el de la portada: en el collage las fotos están juntas y un vaivén
+   grande las haría chocar. */
+@keyframes album-sway {
+  from { transform: translate3d(0, 0, 0) rotate(var(--r)); }
+  to { transform: translate3d(0, -5px, 0) rotate(calc(var(--r) + 1deg)); }
+}
+/* El marco es cuadrado y la foto lo llena: se recorta lo que sobre, centrada. Completa se ve al
+   abrirla. */
 .album-scene__paper img {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  max-height: 36svh;
-  min-width: 60px;
-  min-height: 60px;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
   background: #2a2624;
 }
 @media (min-width: 720px) {
-  .album-scene__prints { width: min(100%, 560px); }
-  .album-scene__paper { padding: 8px; }
+  .album-scene__prints { width: min(100% - 40px, 720px); --cell: 27%; }
+  .album-scene__prints.is-two { --cell: 38%; }
+  .album-scene__prints.is-one { --cell: 46%; }
+  .album-scene__paper { padding: 7px; }
 }
 
 /* El mensaje, escrito a mano, debajo de las fotos del invitado. */

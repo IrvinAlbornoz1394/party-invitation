@@ -297,12 +297,9 @@ function enter(element: HTMLElement, entrance: Entrance, side: number): gsap.cor
 }
 
 /**
- * El álbum, invitado por invitado, en un solo recorrido continuo. Cada invitado trae su primera
- * foto oscurecida de fondo, sus fotos impresas encima —ladeadas, encimadas un poco, flotando— y
- * debajo su mensaje escrito a mano. Sin nombres: solo las fotos y lo que escribió.
- *
- * El zigzag es uno solo de principio a fin: si un invitado termina con una foto a la izquierda, el
- * siguiente empieza a la derecha. Cada foto y cada mensaje entran cuando aparecen al bajar.
+ * El álbum, invitado por invitado, en un solo recorrido continuo: las fotos de cada uno en un
+ * collage de marcos cuadrados (ver `GuestScene`) y debajo su mensaje escrito a mano. Sin nombres:
+ * solo las fotos y lo que escribió. Cada foto y cada mensaje entran cuando aparecen al bajar.
  */
 function AlbumGuests({
   celebrantName,
@@ -367,9 +364,31 @@ function AlbumGuests({
   );
 }
 
-/** Inclinación de cada foto, en ciclo: ninguna queda igual que su vecina. */
-const TILTS = [-5, 4, -3, 6, -4, 3, -6, 5, -2, 4, -5, 3] as const;
+/**
+ * El desorden del collage, en ciclo: cuánto se ladea cada foto, cuánto se corre de su lugar (en %
+ * de su propio ancho) y si queda un poco más grande que las vecinas. Fijo y no al azar: el mismo
+ * álbum se ve igual cada vez que se abre, y en el servidor igual que en el teléfono.
+ */
+const MESS: readonly { readonly r: number; readonly x: number; readonly y: number; readonly s: number }[] = [
+  { r: -6, x: 4, y: 6, s: 1.06 },
+  { r: 4, x: -3, y: -4, s: 1 },
+  { r: -2, x: 2, y: 9, s: 1.1 },
+  { r: 7, x: -5, y: 2, s: 1.02 },
+  { r: -4, x: 6, y: -6, s: 1.08 },
+  { r: 3, x: -2, y: 5, s: 1 },
+  { r: -7, x: 3, y: -2, s: 1.04 },
+  { r: 5, x: -6, y: 7, s: 1.1 },
+  { r: -3, x: 5, y: 0, s: 1.02 },
+  { r: 6, x: 0, y: -5, s: 1.06 },
+  { r: -5, x: -4, y: 4, s: 1 },
+  { r: 2, x: 6, y: 8, s: 1.08 },
+];
 
+/**
+ * Las fotos de un invitado como un collage: marcos cuadrados del mismo tamaño, ladeados, corridos
+ * y encimados un poco, como fotos impresas regadas en una mesa. La foto llena su marco aunque no
+ * se vea entera; al abrirla en grande se ve completa.
+ */
 function GuestScene({
   guest,
   first,
@@ -381,12 +400,14 @@ function GuestScene({
   readonly active: number | null;
   readonly onOpen: (index: number) => void;
 }) {
+  const size = guest.photos.length === 1 ? ' is-one' : guest.photos.length === 2 ? ' is-two' : '';
+
   return (
     <article className="album-scene">
-
-      <ul className="album-scene__prints">
+      <ul className={`album-scene__prints${size}`}>
         {guest.photos.map((photo, i) => {
           const index = first + i;
+          const mess = MESS[index % MESS.length];
           return (
             <li
               key={photo.id}
@@ -398,9 +419,14 @@ function GuestScene({
               className={`album-scene__print${index % 2 === 1 ? ' is-right' : ''}`}
               style={
                 {
-                  '--r': `${TILTS[index % TILTS.length]}deg`,
+                  '--r': `${mess.r}deg`,
+                  '--jx': `${mess.x}%`,
+                  '--jy': `${mess.y}%`,
+                  '--s': mess.s,
+                  '--z': (index * 7) % 5,
                   '--float': `${7 + (index % 3) * 1.5}s`,
                   '--float-delay': `${-index * 1.7}s`,
+                  '--enter-delay': `${(i % 4) * 90}ms`,
                 } as CSSProperties
               }
             >
@@ -584,7 +610,7 @@ function Lightbox({
   const fly = useCallback(
     (
       src: string,
-      from: { cx: number; cy: number; width: number; rotation: number },
+      from: { cx: number; cy: number; width: number; height: number; rotation: number },
       to: { left: number; top: number; width: number; height: number },
       reverse: boolean,
       onDone: () => void,
@@ -593,19 +619,26 @@ function Lightbox({
       if (!el) return onDone();
       el.src = src;
       Object.assign(el.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, display: 'block' });
+      /* En el álbum la foto llena un marco cuadrado y se ve recortada: el volador sale con ese
+         mismo recorte (cubriendo el marco) y se va destapando hasta verse completa. */
+      const scale = Math.max(from.width / to.width, from.height / to.height);
+      const insetX = Math.max(0, (to.width - from.width / scale) / 2);
+      const insetY = Math.max(0, (to.height - from.height / scale) / 2);
       const away = {
         x: from.cx - (to.left + to.width / 2),
         y: from.cy - (to.top + to.height / 2),
-        scale: from.width / to.width,
+        scale,
         rotation: from.rotation,
+        clipPath: `inset(${insetY}px ${insetX}px ${insetY}px ${insetX}px)`,
       };
-      const home = { x: 0, y: 0, scale: 1, rotation: 0 };
+      const home = { x: 0, y: 0, scale: 1, rotation: 0, clipPath: 'inset(0px 0px 0px 0px)' };
       gsap.fromTo(el, reverse ? home : away, {
         ...(reverse ? away : home),
         duration: FLIGHT_S,
         ease: reverse ? 'power3.inOut' : 'power3.out',
         onComplete: () => {
           el.style.display = 'none';
+          el.style.clipPath = '';
           onDone();
         },
       });
@@ -616,7 +649,13 @@ function Lightbox({
   const measure = (print: HTMLImageElement) => {
     const box = print.getBoundingClientRect();
     const tilt = Number.parseFloat(print.closest<HTMLElement>('[data-photo]')?.style.getPropertyValue('--r') ?? '0') || 0;
-    return { cx: box.left + box.width / 2, cy: box.top + box.height / 2, width: print.offsetWidth, rotation: tilt };
+    return {
+      cx: box.left + box.width / 2,
+      cy: box.top + box.height / 2,
+      width: print.offsetWidth,
+      height: print.offsetHeight,
+      rotation: tilt,
+    };
   };
 
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
