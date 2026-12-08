@@ -159,7 +159,7 @@ ofrece activarlos):
 
 ```bash
 npx web-push generate-vapid-keys   # → VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY
-# VAPID_SUBJECT=mailto:contacto@tu-dominio  (contacto para los servicios de push)
+# VAPID_SUBJECT=mailto:contacto@tu-dominio  (contacto para los servicios de push; sin «mailto:» se agrega solo)
 openssl rand -base64 32            # → CRON_SECRET (Vercel Cron lo manda en Authorization)
 ```
 
