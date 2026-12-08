@@ -17,12 +17,12 @@ Branch: `feat/push-confirmaciones` (from `main`). Delivery: ask-on-risk. Runner:
 
 ## Tasks
 
-- T1 [S2,S3] DB: `push_subscriptions` table (sealed), SECURITY DEFINER functions save/delete/list-for-event, schema registration, `db:check`. Route: inline. Risk: item 2 (security definer, sealed table). Status: pending.
-- T2 [S1,S2] Domain port + `web-push` adapter + env vars + wire into `SubmitRsvp` (repository returns event/family data). Route: inline. Risk: item 5 (new dependency). Status: pending.
-- T3 [S7] PWA: manifest, icons, `/sw.js` (push + notificationclick), headers. Route: inline. Status: pending.
-- T4 [S3-S6] Panel onboarding: subscribe/unsubscribe actions, Android flow (notify → install), iOS flow (install → notify), dismissal memory, settings toggle. Route: inline. Status: pending.
-- T6 [S8,S9] Weekly summary job (Vercel Cron route, protected by secret): push + email per event to the same recipients. Route: inline. Risk: item 5 (cron/deploy config). Status: pending.
-- T5 [S1] `check:push` script and env docs. Route: inline. Status: pending.
+- T1 [S2,S3] DB: `push_subscriptions` table (sealed), SECURITY DEFINER functions save/delete/list-for-event, schema registration, `db:check`. Route: inline. Risk: item 2 (security definer, sealed table). Status: done, commit 1cdb930; `db:check` passed; app role denied direct select; inactive user save rejected.
+- T2 [S1,S2] Domain port + `web-push` adapter + env vars + wire into `SubmitRsvp` (repository returns event/family data). Route: inline. Risk: item 5 (new dependency). Status: done, commit 38b0e8f; typecheck + oxlint clean; npm audit findings pre-existing, none from web-push.
+- T3 [S7] PWA: manifest, icons, `/sw.js` (push + notificationclick), headers. Route: inline. Status: done, commit d66db59; /sw.js 200 with no-cache, manifest 200.
+- T4 [S3-S6] Panel onboarding: subscribe/unsubscribe actions, Android flow (notify → install), iOS flow (install → notify), dismissal memory, settings toggle. Route: inline. Status: done, commit fdc40d6; typecheck + lint clean; NOT visually verified (needs panel login + VAPID keys).
+- T6 [S8,S9] Weekly summary job (Vercel Cron route, protected by secret): push + email per event to the same recipients. Route: inline. Risk: item 5 (cron/deploy config). Status: done, commit a8bc3cb; unauthenticated call returns 401. Schedule Mondays 15:00 UTC (09:00 Mérida).
+- T5 [S1] `check:push` script and env docs. Route: inline. Status: done, commit 8abe7ac; check:push with temporary keys: 0 subscriptions, exit 0.
 
 ## Log
 
@@ -31,3 +31,4 @@ Branch: `feat/push-confirmaciones` (from `main`). Delivery: ask-on-risk. Runner:
 - L3 (2026-12-08, user, verbatim): «ok perfecto hazlo, con eso ya le llegaran las notificaciones al confirmar o rechazar?»
 - L4: Mapping done (explorer). Hook after `submitReply` in `SubmitRsvp` (outside the transaction). Recipients need a SECURITY DEFINER function because the RSVP path has no session. No test runner exists. Email per reply left out of scope (digest proposed, undecided).
 - L5 (2026-12-08, user, verbatim): «igual supongamos que semanalmente podriamos avisar con una notifiacion el resumen, de n confirmados, n no asitiran y n faltan, por cierto lo del correo de resumen igual ai estaria genial igual»
+- L6: All tasks implemented. Pending: independent verifier (high-risk items 2 and 5), native review (RDD on, review_due high_risk), visual check of panel onboarding, VAPID/CRON env in local and Vercel, production migration. Engram mirror pending: hook blocked mem_save under auto mode.
