@@ -154,6 +154,18 @@ acceso se imprime en la consola del servidor, en un recuadro, y el login se pued
 entero sin dar de alta un dominio. En producción son obligatorias y la aplicación no
 arranca sin ellas — mejor eso que un login que acepta el formulario y no manda nada.
 
+Avisos push y resumen semanal (opcionales; sin ellos los avisos salen por consola y el panel no
+ofrece activarlos):
+
+```bash
+npx web-push generate-vapid-keys   # → VAPID_PUBLIC_KEY y VAPID_PRIVATE_KEY
+# VAPID_SUBJECT=mailto:contacto@tu-dominio  (contacto para los servicios de push)
+openssl rand -base64 32            # → CRON_SECRET (Vercel Cron lo manda en Authorization)
+```
+
+Las claves VAPID no se cambian una vez en producción: los navegadores ya suscritos dejarían de
+recibir avisos hasta volver a activarlos. Para probar el envío: `npm run check:push -- <id-del-evento>`.
+
 ### 3. Aplicar el esquema
 
 ```bash

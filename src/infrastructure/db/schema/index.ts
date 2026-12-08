@@ -14,6 +14,7 @@ export * from './security';
 export * from './clients';
 export * from './content-links';
 export * from './photos';
+export * from './push';
 
 /**
  * Tablas con `client_id` que deben quedar sujetas a Row-Level Security.
@@ -97,6 +98,8 @@ export const AUTH_PLANE_TABLES = [
   /* El enlace del cliente guarda el hash de su token: va sellado como las sesiones, aunque
      también esté en TENANT_TABLES por su RLS. */
   'content_links',
+  /* Las claves de cifrado de cada navegador suscrito a los avisos push. */
+  'push_subscriptions',
 ] as const;
 
 /**

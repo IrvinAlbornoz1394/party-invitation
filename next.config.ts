@@ -80,7 +80,12 @@ const nextConfig: NextConfig = {
   // El header Server delata la infraestructura sin dar ningún beneficio.
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      /* El service worker del panel nunca se guarda en caché: si se quedara viejo, los avisos se
+         seguirían pintando con la versión anterior hasta que el navegador decidiera revisarlo. */
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' }] },
+    ];
   },
 };
 

@@ -7,6 +7,7 @@ import { CodeCell } from '../primitives/Cell';
 import { FactList } from '../primitives/FactList';
 import { PageHeader } from '../primitives/PageHeader';
 import { SectionCard } from '../primitives/SectionCard';
+import { PushSettingsCard } from '../push/PushSettingsCard';
 
 /**
  * Los ajustes de una cuenta de cliente.
@@ -24,9 +25,11 @@ import { SectionCard } from '../primitives/SectionCard';
 export function ClientSettingsScreen({
   actor,
   clientName,
+  vapidKey,
 }: {
   readonly actor: ClientActor;
   readonly clientName: string;
+  readonly vapidKey: string | null;
 }) {
   return (
     <>
@@ -57,6 +60,8 @@ export function ClientSettingsScreen({
               description="El correo es la credencial con la que pides tu código de acceso, así que no se edita desde el panel. Escríbenos y lo cambiamos nosotros."
             />
           </SectionCard>
+
+          <PushSettingsCard vapidKey={vapidKey} />
 
           <SectionCard title="Qué puede hacer tu rol">
             <p className="dash-block__description">{ROLE_HELP[actor.role]}</p>
