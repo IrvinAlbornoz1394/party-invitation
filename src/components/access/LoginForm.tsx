@@ -10,6 +10,7 @@ import type { OtpChannel } from '@/domain/auth/otp-channel';
 import { OTP_CODE_LENGTH } from '@/domain/auth/otp-code';
 import { submitLogin } from '@/app/acceso/actions';
 import { INITIAL_LOGIN_STATE, type LoginState } from '@/app/acceso/login-state';
+import { clearPushSnoozes } from '@/components/dashboard/push/snooze';
 import './access.css';
 
 const { Title, Text } = Typography;
@@ -40,6 +41,14 @@ export function LoginForm({
   readonly returnTo?: string | null;
 }) {
   const [state, formAction, isPending] = useActionState(submitLogin, INITIAL_LOGIN_STATE);
+
+  /*
+   * Whoever reaches this screen is about to start a new session: forget the "Ahora no" of the
+   * push welcome so the panel reminds them again until they accept.
+   */
+  useEffect(() => {
+    clearPushSnoozes();
+  }, []);
 
   return (
     <ConfigProvider

@@ -3,6 +3,7 @@
 import { Button, Modal } from 'antd';
 import { BellRing, Share, Smartphone, SquarePlus } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import { snooze, snoozed, type PushStep } from './snooze';
 import { isAndroid, usePush } from './usePush';
 
 /**
@@ -12,31 +13,12 @@ import { isAndroid, usePush } from './usePush';
  * - iPhone: primero «Agrégalo a tu pantalla de inicio» —sin eso iOS no tiene avisos—, y al abrirlo
  *   desde el ícono, «Activa los avisos».
  *
- * Si la cierra sin aceptar no vuelve en cada visita: cada paso descansa una semana. Siempre quedan
- * los controles en Ajustes (`PushSettingsCard`).
+ * Si la cierra sin aceptar no vuelve en cada visita: cada paso descansa una semana, pero al volver
+ * a iniciar sesión se le recuerda otra vez (`snooze.ts`). Siempre quedan los controles en Ajustes
+ * (`PushSettingsCard`).
  */
 
-type Step = 'notify' | 'install' | 'ios-install';
-
-const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
-const snoozeKey = (step: Step) => `mievento.push.snoozed.${step}`;
-
-function snoozed(step: Step): boolean {
-  try {
-    const at = Number(localStorage.getItem(snoozeKey(step)) ?? 0);
-    return Date.now() - at < SNOOZE_MS;
-  } catch {
-    return false;
-  }
-}
-
-function snooze(step: Step): void {
-  try {
-    localStorage.setItem(snoozeKey(step), String(Date.now()));
-  } catch {
-    /* Sin almacenamiento: volverá a salir, nada más. */
-  }
-}
+type Step = PushStep;
 
 export function PushOnboarding({ vapidKey }: { readonly vapidKey: string | null }) {
   const push = usePush(vapidKey);

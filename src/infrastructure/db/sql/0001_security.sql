@@ -1842,7 +1842,14 @@ as $$
     and e.deleted_at is null
     and m.status = 'active'
     and m.role <> 'viewer'
-    and u.status = 'active';
+    and u.status = 'active'
+    -- Plan rule: only events whose plan includes online RSVP (Premium) send notices. Checked here,
+    -- per event, so a client with a Premium and a Basic event only hears about the Premium one,
+    -- and a downgrade stops the notices without touching any subscription.
+    and exists (
+      select 1 from public.plan_features pf
+      where pf.plan_key = e.plan_key and pf.feature_key = 'rsvp'
+    );
 $$;
 
 create or replace function app.list_event_push_subscriptions(p_event_id uuid)
