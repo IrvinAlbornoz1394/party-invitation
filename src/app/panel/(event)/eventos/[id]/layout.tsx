@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { tenantScopeOf } from '@/domain/auth/actor';
 import { EventShell } from '@/components/dashboard/client/EventShell';
 import { PushOnboarding } from '@/components/dashboard/push/PushOnboarding';
+import { PUSH_NOTICES_FEATURE } from '@/domain/notifications/event-alerts';
 import { listClientEvents, loadPlanFeatures, vapidPublicKey } from '@/infrastructure/container';
 import { requireEventAccess } from '@/lib/auth/current-session';
 
@@ -73,8 +74,10 @@ export default async function EventLayout({
       onlyEvent={onlyEvent}
     >
       {children}
-      {/* Los visores no reciben avisos (solo dueño, admin y staff), así que no se les ofrecen. */}
-      {membership.role !== 'viewer' && <PushOnboarding vapidKey={vapidPublicKey()} />}
+      {/* Avisos solo de eventos cuyo plan los incluye, y nunca a visores: lo que no va a llegar no se ofrece. */}
+      {membership.role !== 'viewer' && planFeatures.has(PUSH_NOTICES_FEATURE) && (
+        <PushOnboarding vapidKey={vapidPublicKey()} />
+      )}
     </EventShell>
   );
 }

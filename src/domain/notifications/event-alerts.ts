@@ -136,3 +136,10 @@ export function weeklySummaryMessage(summary: RsvpWeeklySummary): PushMessage {
 export function confirmationsPath(eventId: string): string {
   return `/panel/eventos/${eventId}/confirmaciones`;
 }
+
+/**
+ * The plan feature that turns on RSVP notices for an event. Push and summaries only exist where
+ * replies are stored online, which is what `rsvp` grants (Premium today). The SQL recipient rule
+ * (`app.event_recipient_user_ids`) checks the same key.
+ */
+export const PUSH_NOTICES_FEATURE = 'rsvp';
