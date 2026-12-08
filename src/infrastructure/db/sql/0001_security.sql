@@ -335,6 +335,14 @@ to mievento_app;
 -- tuvo una versión anterior de este archivo con permisos.
 revoke all on public.content_links from mievento_app;
 
+-- Las suscripciones a avisos push guardan las claves con las que se cifra cada aviso para ese
+-- navegador: selladas, sin ningún permiso para la aplicación, que llega por
+-- app.save_push_subscription, app.delete_push_subscription, app.forget_push_subscription y
+-- app.list_event_push_subscriptions. RLS sin políticas como segunda defensa: aunque alguien
+-- devolviera un grant, no se vería ninguna fila.
+revoke all on public.push_subscriptions from mievento_app;
+alter table public.push_subscriptions enable row level security;
+
 -- El cliente se lee y se ajusta, pero no se crea ni se borra desde la app.
 grant select, update on public.clients to mievento_app;
 
@@ -1808,6 +1816,155 @@ as $$
   order by u.email;
 $$;
 
+-- ── Avisos push y resúmenes a quienes llevan un evento ─────────────────────────
+--
+-- Quién recibe los avisos de un evento: toda membresía activa que lo alcanza —la del cliente
+-- entero (`event_id` nulo) o la de ese evento— de una cuenta activa. Es la misma regla con la que
+-- el panel deja entrar, así que nadie recibe avisos de un evento que no puede abrir.
+--
+-- SECURITY DEFINER y **sin** sesión a propósito, como `list_platform_notice_emails`: quien dispara
+-- el aviso es una familia que responde desde su enlace, sin cuenta. Lo que sale de aquí lo
+-- consume el servidor para enviar; no llega al navegador de nadie.
+create or replace function app.event_recipient_user_ids(p_event_id uuid)
+returns table (user_id uuid)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  select distinct u.id
+  from public.events e
+  join public.memberships m
+    on m.client_id = e.client_id
+   and (m.event_id is null or m.event_id = e.id)
+  join public.users u on u.id = m.user_id
+  where e.id = p_event_id
+    and e.deleted_at is null
+    and m.status = 'active'
+    and u.status = 'active';
+$$;
+
+create or replace function app.list_event_push_subscriptions(p_event_id uuid)
+returns table (endpoint text, p256dh text, auth text)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  select s.endpoint, s.p256dh, s.auth
+  from public.push_subscriptions s
+  where s.user_id in (select r.user_id from app.event_recipient_user_ids(p_event_id) r);
+$$;
+
+create or replace function app.list_event_notice_emails(p_event_id uuid)
+returns table (email text)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  select u.email
+  from public.users u
+  where u.id in (select r.user_id from app.event_recipient_user_ids(p_event_id) r)
+  order by u.email;
+$$;
+
+-- Guardar la suscripción de la cuenta con sesión. El `endpoint` es único por navegador: si ese
+-- navegador ya estaba suscrito con otra cuenta (dos personas que comparten computadora), pasa a
+-- la cuenta que acaba de aceptar, que es quien está usando ese navegador.
+create or replace function app.save_push_subscription(
+  p_user_id    uuid,
+  p_endpoint   text,
+  p_p256dh     text,
+  p_auth       text,
+  p_user_agent text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = pg_catalog, public
+as $$
+begin
+  if not exists (select 1 from public.users u where u.id = p_user_id and u.status = 'active') then
+    raise exception 'cuenta inactiva' using errcode = '42501';
+  end if;
+  if p_endpoint !~ '^https://' or length(p_endpoint) > 2048
+     or length(p_p256dh) not between 1 and 200 or length(p_auth) not between 1 and 100 then
+    raise exception 'suscripción inválida' using errcode = '22023';
+  end if;
+
+  insert into public.push_subscriptions (user_id, endpoint, p256dh, auth, user_agent)
+  values (p_user_id, p_endpoint, p_p256dh, p_auth, left(p_user_agent, 500))
+  on conflict (endpoint) do update
+    set user_id = excluded.user_id,
+        p256dh = excluded.p256dh,
+        auth = excluded.auth,
+        user_agent = excluded.user_agent;
+end;
+$$;
+
+-- Desactivar los avisos en un navegador: solo la cuenta dueña de esa suscripción.
+create or replace function app.delete_push_subscription(p_user_id uuid, p_endpoint text)
+returns void
+language sql
+security definer
+set search_path = pg_catalog, public
+as $$
+  delete from public.push_subscriptions s
+  where s.user_id = p_user_id and s.endpoint = p_endpoint;
+$$;
+
+-- El servicio de push respondió que la suscripción ya no existe (404/410): se olvida. No pide
+-- cuenta porque la decisión no es de nadie, es del navegador que la dio de baja.
+create or replace function app.forget_push_subscription(p_endpoint text)
+returns void
+language sql
+security definer
+set search_path = pg_catalog, public
+as $$
+  delete from public.push_subscriptions s where s.endpoint = p_endpoint;
+$$;
+
+-- La cuenta de la semana de cada evento que la merece: publicado, con confirmación en línea en
+-- su plan, con al menos una familia y que todavía no pasa (o sin fecha). Las cifras son las del
+-- panel: personas confirmadas, familias que no van y familias que faltan por responder, contando
+-- la última respuesta de cada familia.
+create or replace function app.list_rsvp_weekly_summaries()
+returns table (
+  event_id          uuid,
+  title             text,
+  attendees         integer,
+  declined_families integer,
+  pending_families  integer
+)
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  with latest as (
+    select distinct on (r.guest_group_id) r.guest_group_id, r.status, r.adults_count
+    from public.rsvp_responses r
+    order by r.guest_group_id, r.created_at desc
+  )
+  select e.id,
+         e.title,
+         coalesce(sum(l.adults_count) filter (where l.status = 'confirmed'), 0)::integer,
+         (count(*) filter (where l.status = 'declined'))::integer,
+         (count(*) filter (where l.status is null or l.status = 'pending'))::integer
+  from public.events e
+  join public.guest_groups g on g.event_id = e.id
+  left join latest l on l.guest_group_id = g.id
+  where e.deleted_at is null
+    and e.status = 'published'
+    and (e.starts_at is null or e.starts_at > now())
+    and exists (
+      select 1 from public.plan_features pf
+      where pf.plan_key = e.plan_key and pf.feature_key = 'rsvp'
+    )
+  group by e.id, e.title;
+$$;
+
 -- ── Cortar las sesiones de una cuenta ─────────────────────────────────────────
 --
 -- La llama la aplicación al desactivar a alguien. Sin esto, quitarle el acceso a una
@@ -2877,6 +3034,12 @@ grant execute on function app.list_prospect_touches(text, uuid) to mievento_app;
 grant execute on function app.count_pending_prospects(text) to mievento_app;
 grant execute on function app.grant_membership(uuid, uuid, uuid, text, text, text, text, text) to mievento_app;
 grant execute on function app.list_platform_notice_emails() to mievento_app;
+grant execute on function app.list_event_push_subscriptions(uuid) to mievento_app;
+grant execute on function app.list_event_notice_emails(uuid) to mievento_app;
+grant execute on function app.save_push_subscription(uuid, text, text, text, text) to mievento_app;
+grant execute on function app.delete_push_subscription(uuid, text) to mievento_app;
+grant execute on function app.forget_push_subscription(text) to mievento_app;
+grant execute on function app.list_rsvp_weekly_summaries() to mievento_app;
 grant execute on function app.redeem_content_link(text, text, interval, inet, text) to mievento_app;
 grant execute on function app.active_content_link(text, uuid, uuid) to mievento_app;
 grant execute on function app.issue_content_link(text, uuid, uuid, uuid, text, interval, inet) to mievento_app;

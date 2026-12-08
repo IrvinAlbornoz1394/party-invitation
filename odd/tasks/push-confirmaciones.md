@@ -1,0 +1,33 @@
+# Push notifications for RSVP replies
+
+Objective: event managers get a Web Push on every online RSVP reply; the panel guides them to enable notifications and install it as an app.
+Branch: `feat/push-confirmaciones` (from `main`). Delivery: ask-on-risk. Runner: none (no test framework) — `npm run typecheck`, `npm run lint`, `npm run db:check`, `npm run check:push`, manual browser check.
+
+## Specs
+
+- S1. Push on every online RSVP reply, both confirm and decline: «Le llegará un aviso tanto cuando una familia confirma como cuando avisa que no va». Examples: «Familia Montes confirmó: van 4 de 4», «Tía Lupe y Beto no podrán ir». The RSVP save must succeed even if push fails.
+- S2. Recipients: «los que esten commo gestores o admins de un evento deben poder recibir esa notifiacion push». Every active membership that reaches the event (client scope or event scope) whose user enabled push on a device. Platform admins are not included (assumption).
+- S3. Consent is explicit and recorded: «algo que registre que el cliente ya acepto recibir notificaciones». A subscription is stored per user and device.
+- S4. Android/desktop flow: «la primera vez que entre le sale el aviso de activar notifiaciones, las activa y despues de ahi justamente le aparece lo de instalar o agregar al inicio».
+- S5. iPhone flow (install first, required by iOS): add to home screen guide → open from the icon → «Activa los avisos».
+- S6. Dismissal is not nagging: if closed without accepting, do not show the prompt on every visit; the option stays available in settings (assumption from the agreed proposal).
+- S8. Weekly summary push: «semanalmente podriamos avisar con una notifiacion el resumen, de n confirmados, n no asitiran y n faltan».
+- S9. Summary email: «lo del correo de resumen igual ai estaria genial igual». Frequency assumed weekly, same content as S8 (to confirm with the user).
+- S7. The panel is installable as a PWA (manifest + service worker) so the manager has a home-screen shortcut: «necesita tener un acceso directo en su telefono para no esta buscando siempre la pagina».
+
+## Tasks
+
+- T1 [S2,S3] DB: `push_subscriptions` table (sealed), SECURITY DEFINER functions save/delete/list-for-event, schema registration, `db:check`. Route: inline. Risk: item 2 (security definer, sealed table). Status: pending.
+- T2 [S1,S2] Domain port + `web-push` adapter + env vars + wire into `SubmitRsvp` (repository returns event/family data). Route: inline. Risk: item 5 (new dependency). Status: pending.
+- T3 [S7] PWA: manifest, icons, `/sw.js` (push + notificationclick), headers. Route: inline. Status: pending.
+- T4 [S3-S6] Panel onboarding: subscribe/unsubscribe actions, Android flow (notify → install), iOS flow (install → notify), dismissal memory, settings toggle. Route: inline. Status: pending.
+- T6 [S8,S9] Weekly summary job (Vercel Cron route, protected by secret): push + email per event to the same recipients. Route: inline. Risk: item 5 (cron/deploy config). Status: pending.
+- T5 [S1] `check:push` script and env docs. Route: inline. Status: pending.
+
+## Log
+
+- L1 (2026-12-08, user, verbatim): «mira es que mi idea es que el cliente pueda recibir push, la idea es que sienta que tiene el control, los que esten commo gestores o admins de un evento deben poder recibir esa notifiacion push, y si estaria bien ponerlo, aunque sea como dices en iphone solo podriaos agregar igual algo que registre que el cliente ya acepto recibir notificaciones y que ahi mismo le indique que debe agregarlo a su pantalla de inicio o instalarlo asi como dices, a fin de cuentas esto como es para el admin si necesita tener un acceso directo en su telefono para no esta buscando siempre la pagina,»
+- L2 (2026-12-08, user, verbatim): «mi idea en android seria laprimera vez que entre le sale el aviso de activar notifiaciones, las activa y despues de ahi justamente le aparece lo de instalar o agregar al inicio, un flujo asi similar quisiera para iphone»
+- L3 (2026-12-08, user, verbatim): «ok perfecto hazlo, con eso ya le llegaran las notificaciones al confirmar o rechazar?»
+- L4: Mapping done (explorer). Hook after `submitReply` in `SubmitRsvp` (outside the transaction). Recipients need a SECURITY DEFINER function because the RSVP path has no session. No test runner exists. Email per reply left out of scope (digest proposed, undecided).
+- L5 (2026-12-08, user, verbatim): «igual supongamos que semanalmente podriamos avisar con una notifiacion el resumen, de n confirmados, n no asitiran y n faltan, por cierto lo del correo de resumen igual ai estaria genial igual»
