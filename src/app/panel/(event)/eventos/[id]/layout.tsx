@@ -73,7 +73,8 @@ export default async function EventLayout({
       onlyEvent={onlyEvent}
     >
       {children}
-      <PushOnboarding vapidKey={vapidPublicKey()} />
+      {/* Los visores no reciben avisos (solo dueño, admin y staff), así que no se les ofrecen. */}
+      {membership.role !== 'viewer' && <PushOnboarding vapidKey={vapidPublicKey()} />}
     </EventShell>
   );
 }

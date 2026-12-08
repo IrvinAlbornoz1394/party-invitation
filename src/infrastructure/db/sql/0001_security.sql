@@ -1841,6 +1841,7 @@ as $$
   where e.id = p_event_id
     and e.deleted_at is null
     and m.status = 'active'
+    and m.role <> 'viewer'
     and u.status = 'active';
 $$;
 

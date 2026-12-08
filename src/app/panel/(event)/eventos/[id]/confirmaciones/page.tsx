@@ -35,7 +35,7 @@ export default async function RsvpPage({
       {/* Aquí también, y no solo en Ajustes: quien entra por el acceso de un solo evento no tiene
           Ajustes, y es la pantalla de la que hablan los avisos. */}
       <div style={{ marginTop: 'var(--dash-gap-lg)' }}>
-        <PushSettingsCard vapidKey={vapidPublicKey()} />
+        {membership.role !== 'viewer' && <PushSettingsCard vapidKey={vapidPublicKey()} />}
       </div>
     </>
   );
