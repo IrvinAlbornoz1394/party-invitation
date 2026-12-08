@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
 import { tenantScopeOf } from '@/domain/auth/actor';
 import { EventShell } from '@/components/dashboard/client/EventShell';
-import { listClientEvents, loadPlanFeatures } from '@/infrastructure/container';
+import { PushOnboarding } from '@/components/dashboard/push/PushOnboarding';
+import { listClientEvents, loadPlanFeatures, vapidPublicKey } from '@/infrastructure/container';
 import { requireEventAccess } from '@/lib/auth/current-session';
 
 /**
@@ -72,6 +73,7 @@ export default async function EventLayout({
       onlyEvent={onlyEvent}
     >
       {children}
+      <PushOnboarding vapidKey={vapidPublicKey()} />
     </EventShell>
   );
 }
