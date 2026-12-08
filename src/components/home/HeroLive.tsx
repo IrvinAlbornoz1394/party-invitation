@@ -2,10 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { gsap } from 'gsap';
-import { EXAMPLE_NAMES, formatLongDate, useCouple, type CelebrationKind } from './couple';
+import { formatLongDate, useCouple, type CelebrationKind } from './couple';
 import type { HomeImage } from './types';
 import './heroLive.css';
 
@@ -15,7 +15,8 @@ const KINDS: readonly { key: CelebrationKind; label: string }[] = [
 ];
 
 /**
- * La portada en vivo: la visitante escribe sus nombres y ve *su* invitación salir de un sobre.
+ * La portada en vivo: la visitante ve *su* invitación salir de un sobre, con los nombres y la fecha
+ * que dio en la bienvenida (`HomeWelcome`).
  *
  * ## Por qué así
  *
@@ -25,9 +26,9 @@ const KINDS: readonly { key: CelebrationKind; label: string }[] = [
  *
  * ## Una sola maquetación
  *
- * En el teléfono va todo en columna —titular, sobre, formulario— y en el escritorio en dos
+ * En el teléfono va todo en columna —titular, sobre, acciones— y en el escritorio en dos
  * columnas con el sobre a la derecha. Las dos son la misma rejilla con áreas distintas: no hace
- * falta duplicar el formulario ni el sobre.
+ * falta duplicar las acciones ni el sobre.
  *
  * ## El movimiento
  *
@@ -74,7 +75,7 @@ export function HeroLive({ photos }: { readonly photos: { readonly boda: HomeIma
         <div className="flex justify-center [grid-area:card] lg:self-center">
           <Envelope sectionRef={sectionRef} />
         </div>
-        <PersonalizeForm />
+        <HeroActions />
       </div>
     </section>
   );
@@ -98,75 +99,26 @@ function HeroCopy() {
         id="inicio-titulo"
         className="h-display mx-auto mt-5 mb-0 max-w-[14ch] text-[clamp(2.25rem,9.4vw,4.6rem)] text-balance lg:mx-0 lg:mt-6"
       >
-        Invitaciones que ya llevan tu nombre
+        Invita hoy. Revive la fiesta mañana.
       </h1>
       <p className="mx-auto mt-4 mb-0 max-w-[38ch] text-[15px] leading-relaxed text-white/80 lg:mx-0 lg:mt-6 lg:text-[17px]">
-        Cada familia confirma desde su propio enlace y tú ves quién va. Escribe tus nombres y mírala
-        ya.
+        Lugar, hora, vestimenta y confirmación: todo lo que tus invitados necesitan, en una
+        invitación. Y al final, en Premium, un álbum donde todos suben sus fotos de la fiesta.
       </p>
     </div>
   );
 }
 
-/** El formulario: qué celebran, sus nombres y la fecha. Todo se ve al instante en la tarjeta. */
-function PersonalizeForm() {
-  const { kind, names, date, setKind, setNames, setDate } = useCouple();
-  const id = useId();
+/**
+ * Las llamadas a la acción. Los datos se piden en la bienvenida (`HomeWelcome`); aquí solo se
+ * puede volver a abrirla para cambiarlos.
+ */
+function HeroActions() {
+  const { kind, personalized, openWelcome } = useCouple();
 
   return (
-    <div className="mx-auto w-full max-w-md [grid-area:form] lg:mx-0 lg:self-start">
-      <form
-        aria-label="Personaliza tu invitación"
-        onSubmit={(event) => event.preventDefault()}
-        className="rounded-3xl bg-white/10 p-4 ring-1 ring-white/20 backdrop-blur-md sm:p-5"
-      >
-        <div role="group" aria-label="Celebración" className="grid grid-cols-2 gap-1 rounded-full bg-black/25 p-1">
-          {KINDS.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={kind === key}
-              onClick={() => setKind(key)}
-              className={clsx(
-                'min-h-10 rounded-full text-center text-[12px] tracking-[0.16em] uppercase transition-colors duration-300',
-                kind === key ? 'bg-(--h-gold) text-(--h-wine)' : 'text-white/85 hover:text-white',
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[1.4fr_1fr]">
-          <label htmlFor={`${id}-names`} className="block">
-            <span className="text-[11px] tracking-[0.2em] text-white/75 uppercase">
-              {kind === 'boda' ? 'Sus nombres' : 'Tu nombre'}
-            </span>
-            <input
-              id={`${id}-names`}
-              type="text"
-              value={names}
-              onChange={(event) => setNames(event.target.value)}
-              placeholder={EXAMPLE_NAMES[kind]}
-              autoComplete="off"
-              maxLength={32}
-              className="hl-input mt-1 h-12 w-full rounded-xl border-0 bg-white/95 px-4 text-[16px] text-(--h-ink) placeholder:text-(--h-muted)/70"
-            />
-          </label>
-          <label htmlFor={`${id}-date`} className="block">
-            <span className="text-[11px] tracking-[0.2em] text-white/75 uppercase">La fecha</span>
-            <input
-              id={`${id}-date`}
-              type="date"
-              value={date}
-              onChange={(event) => event.target.value && setDate(event.target.value)}
-              className="hl-input mt-1 h-12 w-full rounded-xl border-0 bg-white/95 px-4 text-[16px] text-(--h-ink)"
-            />
-          </label>
-        </div>
-      </form>
-
-      <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+    <div className="mx-auto flex w-full max-w-md flex-col items-center [grid-area:form] lg:mx-0 lg:items-start lg:self-start">
+      <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center">
         <Link href="/cotizar" className="h-button h-button--gold">
           Quiero la mía
         </Link>
@@ -174,6 +126,13 @@ function PersonalizeForm() {
           Ver plantillas
         </a>
       </div>
+      <button
+        type="button"
+        onClick={openWelcome}
+        className="mt-4 min-h-11 text-[13px] tracking-[0.12em] text-white/75 underline decoration-white/30 underline-offset-4 transition-colors hover:text-white"
+      >
+        {personalized ? 'Cambiar datos' : kind === 'boda' ? 'Escribir sus nombres' : 'Escribir su nombre'}
+      </button>
     </div>
   );
 }
@@ -183,7 +142,7 @@ function PersonalizeForm() {
  * tarjeta al frente. Tocarlo la rebobina deprisa y la vuelve a tocar.
  */
 function Envelope({ sectionRef }: { readonly sectionRef: React.RefObject<HTMLElement | null> }) {
-  const { kind, displayNames, date } = useCouple();
+  const { kind, displayNames, date, welcomeOpen } = useCouple();
   const tiltRef = useRef<HTMLDivElement>(null);
   const flapRef = useRef<HTMLDivElement>(null);
   const flipRef = useRef<HTMLDivElement>(null);
@@ -278,6 +237,14 @@ function Envelope({ sectionRef }: { readonly sectionRef: React.RefObject<HTMLEle
 
     return () => media.revert();
   }, [sectionRef]);
+
+  /* Mientras la bienvenida tapa la portada el sobre se abre sin que nadie lo vea: al cerrarla se
+     vuelve a abrir desde cerrado, ya con sus nombres. */
+  useEffect(() => {
+    const tl = timeline.current;
+    if (welcomeOpen || !tl || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    tl.timeScale(1).restart();
+  }, [welcomeOpen]);
 
   const replay = () => {
     const tl = timeline.current;

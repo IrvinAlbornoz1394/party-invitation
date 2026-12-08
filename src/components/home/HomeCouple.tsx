@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { CoupleContext, daysUntil, EXAMPLE_NAMES, type CelebrationKind, type HomeCoupleState } from './couple';
 
 /**
- * Lo que la visitante escribe en la portada: quién celebra, qué y cuándo.
+ * Lo que la visitante escribe en la bienvenida: quién celebra, qué y cuándo.
  *
  * La página entera lo usa para hablarle de *su* fiesta: la invitación de la portada, las
  * confirmaciones que llegan, el cierre y la barra fija del teléfono. Se guarda en el navegador para
@@ -13,6 +13,8 @@ import { CoupleContext, daysUntil, EXAMPLE_NAMES, type CelebrationKind, type Hom
  */
 
 const STORAGE_KEY = 'mievento.home.couple';
+/* La bienvenida sale una vez por sesión: al volver en otra pestaña o al día siguiente, otra vez. */
+const WELCOME_KEY = 'mievento.home.welcomed';
 const MAX_NAMES = 32;
 
 /** Una fecha a unos siete meses, en sábado: la de ejemplo hasta que escriba la suya. */
@@ -34,6 +36,8 @@ export function HomeCoupleProvider({ children }: { readonly children: ReactNode 
   /* La fecha de ejemplo depende de hoy: en el servidor se deja vacía y se pone al montar, para que
      el HTML del servidor y el del navegador coincidan. */
   const [date, setDate] = useState('');
+  /* Abierta desde el servidor: así la primera pintura ya es la bienvenida y no la portada. */
+  const [welcomeOpen, setWelcomeOpen] = useState(true);
 
   useEffect(() => {
     let saved: Partial<{ kind: CelebrationKind; names: string; date: string }> = {};
@@ -45,6 +49,21 @@ export function HomeCoupleProvider({ children }: { readonly children: ReactNode 
     if (saved.kind === 'boda' || saved.kind === 'xv') setKind(saved.kind);
     if (typeof saved.names === 'string') setNamesRaw(saved.names.slice(0, MAX_NAMES));
     setDate(typeof saved.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.date) ? saved.date : exampleDate());
+    try {
+      if (window.sessionStorage.getItem(WELCOME_KEY)) setWelcomeOpen(false);
+    } catch {
+      /* Sin almacenamiento: sale cada vez, nada más. */
+    }
+  }, []);
+
+  const openWelcome = useCallback(() => setWelcomeOpen(true), []);
+  const closeWelcome = useCallback(() => {
+    setWelcomeOpen(false);
+    try {
+      window.sessionStorage.setItem(WELCOME_KEY, '1');
+    } catch {
+      /* Sin almacenamiento. */
+    }
   }, []);
 
   useEffect(() => {
@@ -70,8 +89,11 @@ export function HomeCoupleProvider({ children }: { readonly children: ReactNode 
       setKind,
       setNames,
       setDate,
+      welcomeOpen,
+      openWelcome,
+      closeWelcome,
     };
-  }, [kind, names, date, setNames]);
+  }, [kind, names, date, setNames, welcomeOpen, openWelcome, closeWelcome]);
 
   return <CoupleContext.Provider value={value}>{children}</CoupleContext.Provider>;
 }

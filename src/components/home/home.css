@@ -161,3 +161,19 @@
   filter: brightness(0) invert(94%) sepia(10%) saturate(300%) hue-rotate(330deg);
 }
 }
+
+/* La bienvenida: el contenido sube en cascada y la foto se acerca despacio. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hw-rise {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  @keyframes hw-zoom {
+    from { transform: scale(1.08); }
+  }
+  .hw-rise { animation: hw-rise 0.8s var(--h-ease) both; }
+  .hw-d1 { animation-delay: 0.12s; }
+  .hw-d2 { animation-delay: 0.24s; }
+  .hw-d3 { animation-delay: 0.36s; }
+  .hw-d4 { animation-delay: 0.5s; }
+  .hw-photo { animation: hw-zoom 9s var(--h-ease) both; }
+}
