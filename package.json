@@ -19,6 +19,7 @@
     "db:check": "tsx scripts/check-rls.ts",
     "check:email": "tsx --conditions=react-server scripts/check-email.ts",
     "check:media": "tsx --conditions=react-server scripts/check-media.ts",
+    "check:push": "tsx --conditions=react-server scripts/check-push.ts",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
