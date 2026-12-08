@@ -22,11 +22,25 @@ interface SubscriptionSource {
  * Una suscripción que responde 404 o 410 ya no existe —el navegador la dio de baja o se
  * desinstaló la app— y se borra para no volver a intentarlo.
  */
+/**
+ * web-push requires the VAPID subject to be a URL (`mailto:` or `https:`). A bare email is the
+ * natural thing to type in the environment, and without the prefix every send fails, so it is
+ * added here instead of trusting the configuration.
+ */
+export function vapidSubjectUrl(subject: string): string {
+  const value = subject.trim();
+  return /^(mailto:|https:)/i.test(value) ? value : `mailto:${value}`;
+}
+
 export class WebPushSender implements EventPushSender {
+  private readonly vapid: VapidKeys;
+
   constructor(
     private readonly source: SubscriptionSource,
-    private readonly vapid: VapidKeys,
-  ) {}
+    vapid: VapidKeys,
+  ) {
+    this.vapid = { ...vapid, subject: vapidSubjectUrl(vapid.subject) };
+  }
 
   async sendToEvent(eventId: string, message: PushMessage): Promise<number> {
     try {
