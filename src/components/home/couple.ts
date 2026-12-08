@@ -22,6 +22,10 @@ export interface HomeCoupleState {
   setKind(kind: CelebrationKind): void;
   setNames(names: string): void;
   setDate(date: string): void;
+  /** Si la pantalla de bienvenida está a la vista. */
+  readonly welcomeOpen: boolean;
+  openWelcome(): void;
+  closeWelcome(): void;
 }
 
 export const EXAMPLE_NAMES: Record<CelebrationKind, string> = {

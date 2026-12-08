@@ -22,7 +22,8 @@ import { useCouple } from './couple';
  * movimiento reducido se enseña la cuenta final, quieta.
  *
  * El teléfono y el escritorio son dos composiciones distintas sobre el mismo estado: en el teléfono,
- * una pantalla bloqueada donde caen las notificaciones; en escritorio, el panel con su tabla.
+ * una pantalla bloqueada donde caen las notificaciones y debajo el panel en pequeño; en escritorio,
+ * las notificaciones a un lado del panel con su tabla.
  */
 
 type Answer = 'si' | 'no';
@@ -337,34 +338,34 @@ export function LiveRsvp() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center gap-8">
-            <Ring yes={totals.yes} reduced={reduced} size={200} tone="dark" />
-            <div className="w-full max-w-sm">
-              <Totals {...totals} reduced={reduced} tone="dark" />
-            </div>
-          </div>
         </div>
 
-        {/* Escritorio: el panel, con la cuenta a la izquierda y las familias a la derecha. */}
+        {/* El panel, con la cuenta a la izquierda y las familias a la derecha. En el teléfono va
+            debajo de la pantalla bloqueada, en columna y más pequeño: aro menor y cuatro familias. */}
         <div
           aria-hidden="true"
-          className="hidden overflow-hidden rounded-[10px] bg-(--h-white) shadow-[0_50px_90px_-50px_rgba(43,26,32,0.6),0_0_0_1px_var(--h-line)] md:block"
+          className="mx-auto w-full max-w-sm overflow-hidden rounded-[10px] bg-(--h-white) text-(--h-ink) shadow-[0_50px_90px_-50px_rgba(43,26,32,0.6),0_0_0_1px_var(--h-line)] md:max-w-none"
         >
-          <div className="flex items-center justify-between border-b border-(--h-line) px-6 py-4">
-            <p className="m-0 text-[11px] tracking-[0.22em] text-(--h-muted) uppercase">
+          <div className="flex items-center justify-between gap-3 border-b border-(--h-line) px-4 py-3 md:px-6 md:py-4">
+            <p className="m-0 truncate text-[10px] tracking-[0.2em] text-(--h-muted) uppercase md:text-[11px] md:tracking-[0.22em]">
               Panel · {kind === 'boda' ? 'Boda' : 'XV años'} de {displayNames}
             </p>
-            <span className="rounded-full bg-(--h-paper-2) px-3 py-1 text-[11px] text-(--h-wine)">{days}</span>
+            <span className="shrink-0 rounded-full bg-(--h-paper-2) px-3 py-1 text-[11px] text-(--h-wine)">{days}</span>
           </div>
-          <div className="grid gap-6 p-6 lg:grid-cols-[auto_1fr]">
+          <div className="grid gap-5 p-4 md:gap-6 md:p-6 lg:grid-cols-[auto_1fr]">
             <div className="flex flex-col items-center gap-6">
-              <Ring yes={totals.yes} reduced={reduced} size={170} tone="light" />
+              <div className="md:hidden">
+                <Ring yes={totals.yes} reduced={reduced} size={144} tone="light" />
+              </div>
+              <div className="hidden md:block">
+                <Ring yes={totals.yes} reduced={reduced} size={170} tone="light" />
+              </div>
             </div>
-            <div className="flex min-w-0 flex-col gap-5">
+            <div className="flex min-w-0 flex-col gap-4 md:gap-5">
               <Totals {...totals} reduced={reduced} tone="light" />
-              <ul className="m-0 grid h-[15.5rem] list-none content-start gap-0 overflow-hidden p-0">
+              <ul className="m-0 grid h-[10.5rem] list-none content-start gap-0 overflow-hidden p-0 md:h-[15.5rem]">
                 <AnimatePresence initial={false}>
-                  {arrived.slice(0, 6).map((arrival) => (
+                  {arrived.slice(0, 6).map((arrival, index) => (
                     <motion.li
                       key={arrival.family}
                       layout
@@ -372,7 +373,10 @@ export function LiveRsvp() {
                       animate={{ opacity: 1, backgroundColor: 'rgba(195,154,95,0)' }}
                       exit={{ opacity: 0 }}
                       transition={reduced ? { duration: 0 } : { ...SPRING, backgroundColor: { duration: 1.6 } }}
-                      className="flex items-center justify-between gap-3 border-b border-(--h-line) px-2 py-2.5 text-[14px] last:border-b-0"
+                      className={clsx(
+                        'items-center justify-between gap-3 border-b border-(--h-line) px-2 py-2.5 text-[14px] last:border-b-0',
+                        index < 4 ? 'flex' : 'hidden md:flex',
+                      )}
                     >
                       <span className="truncate">{arrival.family}</span>
                       <span

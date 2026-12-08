@@ -100,9 +100,7 @@ const FEATURES = [
      plantilla y tema». Lo que faltaba era la llave para poder comprobarlo — sin ella, «¿puede
      este cliente cambiar los colores?» no tenía respuesta en ninguna parte del catálogo. */
   { key: 'tema_intercambiable', name: 'Cambiar el tema de colores', category: 'invitacion' },
-  { key: 'libro_firmas', name: 'Libro de firmas', category: 'extras' },
   { key: 'album_colaborativo', name: 'Álbum colaborativo', category: 'extras' },
-  { key: 'ia_contenido', name: 'Generación de contenido con IA', category: 'extras' },
 ] as const;
 
 /**
@@ -206,9 +204,7 @@ const PLAN_FEATURES: { planKey: string; featureKey: string; limitValue: number |
     'gestion_invitados',
     'gestion_mesas',
     'panel_administrativo',
-    'libro_firmas',
     'album_colaborativo',
-    'ia_contenido',
   ].map((featureKey) => ({ planKey: 'premium', featureKey, limitValue: null })),
   // Los 3 recordatorios del modelo acordado, contados por familia y no por evento.
   { planKey: 'premium', featureKey: 'recordatorios', limitValue: 3 },

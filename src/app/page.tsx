@@ -7,6 +7,7 @@ import { homeDisplay } from '@/components/home/fonts';
 import { HeroLive } from '@/components/home/HeroLive';
 import { HomeCoupleProvider } from '@/components/home/HomeCouple';
 import { HomeCta } from '@/components/home/HomeCta';
+import { HomeWelcome } from '@/components/home/HomeWelcome';
 import { HomeFaq, type Faq } from '@/components/home/HomeFaq';
 import { HomeFooter } from '@/components/home/HomeFooter';
 import { HomeHeader } from '@/components/home/HomeHeader';
@@ -79,7 +80,8 @@ interface PageProps {
  *
  * ## El orden
  *
- * Portada en vivo (la visitante escribe sus nombres y ve su invitación) → plantillas (mazo en el
+ * Bienvenida (la visitante escribe sus nombres y fecha, o sigue sin datos) → portada en vivo (ve
+ * su invitación) → plantillas (mazo en el
  * teléfono, muro 3D en escritorio) → el teléfono 3D del invitado → confirmaciones llegando →
  * así funciona → planes → preguntas → cierre. Los nombres que escribe viajan por toda la página
  * (`HomeCouple`). En el teléfono, una barra fija lleva al cierre. Ver `components/home`.
@@ -133,10 +135,15 @@ export default async function LandingPage({ searchParams }: PageProps) {
     tour: tour(structure.entryKey),
   }));
   const covers = structures.map((structure) => toImage(structure.cover));
+  const heroPhotos = {
+    boda: toImage(demoImage(WEDDING_PHOTOS.exit, 2200, 1400)),
+    xv: toImage(demoImage(QUINCE_PHOTOS.night, 2200, 1400)),
+  };
 
   return (
     <HomeCoupleProvider>
       <div className={`home min-h-svh ${homeDisplay.variable}`}>
+        <HomeWelcome photos={heroPhotos} />
         <HomeMotion />
         <HomeHeader />
 
@@ -148,12 +155,7 @@ export default async function LandingPage({ searchParams }: PageProps) {
         )}
 
         <main>
-          <HeroLive
-            photos={{
-              boda: toImage(demoImage(WEDDING_PHOTOS.exit, 2200, 1400)),
-              xv: toImage(demoImage(QUINCE_PHOTOS.night, 2200, 1400)),
-            }}
-          />
+          <HeroLive photos={heroPhotos} />
           <TemplatesShowcase templates={templates} />
           <HomePhone />
           <LiveRsvp />
