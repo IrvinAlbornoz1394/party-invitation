@@ -293,10 +293,11 @@ export class DrizzleGuestRepository implements GuestRepository {
       /* `for update` sobre la familia: dos respuestas simultáneas desde dos teléfonos de la misma
          casa se ordenan aquí, y el tope por hora se cuenta sin carreras. */
       const group = await tx.execute<Row>(
-        sql`select g.max_adults + g.max_children as seats
+        sql`select g.max_adults + g.max_children as seats, g.name,
+                   (select e.title from public.events e where e.id = g.event_id) as event_title
               from public.guest_groups g
              where g.id = ${groupId}::uuid
-             for update`,
+             for update of g`,
       );
 
       const row = group.rows.at(0);
@@ -344,7 +345,17 @@ export class DrizzleGuestRepository implements GuestRepository {
             )`,
       );
 
-      return { outcome: 'saved' };
+      return {
+        outcome: 'saved',
+        notice: {
+          eventId,
+          eventTitle: row.event_title as string,
+          family: row.name as string,
+          attending: reply.attending,
+          attendees: reply.attending ? reply.attendees : 0,
+          seats,
+        },
+      };
     });
   }
 }

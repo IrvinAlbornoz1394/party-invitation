@@ -9,6 +9,16 @@
  * vez de descubrir en producción que la conexión a la base de datos viajó al navegador.
  */
 import 'server-only';
+import {
+  NotifyRsvpReply,
+  SendWeeklySummaries,
+  SubscribeToPush,
+  UnsubscribeFromPush,
+} from '@/application/notifications/event-alerts';
+import type { EventPushSender, WeeklySummaryMailer } from '@/domain/notifications/event-alerts';
+import { ConsoleWeeklySummaryMailer, EmailWeeklySummaryMailer } from './notifications/summary-email';
+import { ConsolePushSender, WebPushSender } from './notifications/web-push-sender';
+import { DrizzlePushRepository } from './repositories/drizzle-push-repository';
 
 import { ResolveSession, SignOut } from '@/application/auth/manage-session';
 import {
@@ -447,6 +457,61 @@ export const deleteGuestGroup = new DeleteGuestGroup(guestRepository, eventRepos
 export const markInvitationSent = new MarkInvitationSent(guestRepository, eventRepository);
 export const saveGuestInviteMessage = new SaveGuestInviteMessage(guestRepository, eventRepository);
 export const submitRsvp = new SubmitRsvp(guestRepository);
+
+/*
+ * Los avisos a quienes llevan un evento: push al responder una familia y el resumen semanal por
+ * push y correo. Perezosos como los notificadores de arriba: sin claves VAPID ni correo
+ * configurados (desarrollo), salen por consola en vez de impedir que arranque `next dev`.
+ */
+const pushRepository = new DrizzlePushRepository();
+
+/** La clave pública VAPID, o `null` si los avisos push no están configurados. */
+export function vapidPublicKey(): string | null {
+  return env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT ? env.VAPID_PUBLIC_KEY : null;
+}
+
+let pushSenderInstance: EventPushSender | null = null;
+
+function pushSender(): EventPushSender {
+  if (pushSenderInstance === null) {
+    pushSenderInstance =
+      env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY && env.VAPID_SUBJECT
+        ? new WebPushSender(pushRepository, {
+            publicKey: env.VAPID_PUBLIC_KEY,
+            privateKey: env.VAPID_PRIVATE_KEY,
+            subject: env.VAPID_SUBJECT,
+          })
+        : new ConsolePushSender();
+  }
+
+  return pushSenderInstance;
+}
+
+const lazyPushSender: EventPushSender = {
+  sendToEvent: (eventId, message) => pushSender().sendToEvent(eventId, message),
+};
+
+let summaryMailerInstance: WeeklySummaryMailer | null = null;
+
+const lazySummaryMailer: WeeklySummaryMailer = {
+  sendWeeklySummary: (to, summary, panelUrl) => {
+    if (summaryMailerInstance === null) {
+      const client = emailClient();
+      summaryMailerInstance = client ? new EmailWeeklySummaryMailer(client) : new ConsoleWeeklySummaryMailer();
+    }
+    return summaryMailerInstance.sendWeeklySummary(to, summary, panelUrl);
+  },
+};
+
+export const notifyRsvpReply = new NotifyRsvpReply(lazyPushSender);
+export const sendWeeklySummaries = new SendWeeklySummaries(
+  pushRepository,
+  lazyPushSender,
+  lazySummaryMailer,
+  env.NEXT_PUBLIC_SITE_URL,
+);
+export const subscribeToPush = new SubscribeToPush(pushRepository);
+export const unsubscribeFromPush = new UnsubscribeFromPush(pushRepository);
 
 /*
  * Las fotos subidas. Con Supabase configurado van a su Storage; si no, a una carpeta del disco, que

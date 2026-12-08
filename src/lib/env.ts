@@ -86,6 +86,18 @@ const serverEnvSchema = z.object({
 
   /** URL pública canónica; sirve para las URLs absolutas de Open Graph y los enlaces de acceso. */
   NEXT_PUBLIC_SITE_URL: z.url().default('http://localhost:3001'),
+
+  /**
+   * Claves VAPID de los avisos push a quienes llevan un evento. Sin las tres, los avisos salen por
+   * consola y el panel no ofrece activarlos. Generar con: npx web-push generate-vapid-keys
+   */
+  VAPID_PUBLIC_KEY: z.string().optional().transform((value) => value || undefined),
+  VAPID_PRIVATE_KEY: z.string().optional().transform((value) => value || undefined),
+  /** Contacto para los servicios de push: `mailto:alguien@dominio` o una URL `https://`. */
+  VAPID_SUBJECT: z.string().optional().transform((value) => value || undefined),
+
+  /** El secreto con el que Vercel Cron llama al resumen semanal (`Authorization: Bearer …`). */
+  CRON_SECRET: z.string().optional().transform((value) => value || undefined),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

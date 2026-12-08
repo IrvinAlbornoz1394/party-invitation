@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { RsvpReplyNotice } from '@/domain/notifications/event-alerts';
 
 /**
  * Lo que una familia responde desde su enlace.
@@ -32,7 +33,7 @@ export const rsvpReplySchema = z.discriminatedUnion('attending', [
 export type RsvpReply = z.output<typeof rsvpReplySchema>;
 
 export type SubmitRsvpResult =
-  | { readonly outcome: 'saved' }
+  | { readonly outcome: 'saved'; readonly notice: RsvpReplyNotice }
   /** El enlace no es de una familia, o la invitación ya no acepta respuestas. */
   | { readonly outcome: 'closed' }
   | { readonly outcome: 'invalid'; readonly reason: string }
