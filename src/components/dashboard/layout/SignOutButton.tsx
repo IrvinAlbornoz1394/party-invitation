@@ -3,6 +3,7 @@
 import { useTransition } from 'react';
 import { LogOut } from 'lucide-react';
 import { signOutAction } from '@/app/session-actions';
+import { dropBrowserSubscription } from '../push/usePush';
 
 /**
  * Cerrar sesión.
@@ -26,6 +27,7 @@ export function SignOutButton() {
       disabled={isPending}
       onClick={() => {
         startTransition(async () => {
+          await dropBrowserSubscription();
           await signOutAction();
         });
       }}

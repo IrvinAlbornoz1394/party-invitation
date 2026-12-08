@@ -1896,10 +1896,22 @@ begin
   insert into public.push_subscriptions (user_id, endpoint, p256dh, auth, user_agent)
   values (p_user_id, p_endpoint, p_p256dh, p_auth, left(p_user_agent, 500))
   on conflict (endpoint) do update
-    set user_id = excluded.user_id,
+    set created_at = now(),
+        user_id = excluded.user_id,
         p256dh = excluded.p256dh,
         auth = excluded.auth,
         user_agent = excluded.user_agent;
+
+  -- Tope por cuenta: cada suscripción es un envío por cada respuesta, así que una cuenta no
+  -- acumula sin límite. Se quedan las 10 más recientes (teléfono, computadora, tableta… de sobra).
+  delete from public.push_subscriptions s
+  where s.user_id = p_user_id
+    and s.id not in (
+      select k.id from public.push_subscriptions k
+      where k.user_id = p_user_id
+      order by k.created_at desc
+      limit 10
+    );
 end;
 $$;
 

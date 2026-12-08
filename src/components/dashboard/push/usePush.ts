@@ -74,6 +74,24 @@ async function registration(): Promise<ServiceWorkerRegistration> {
   return navigator.serviceWorker.ready;
 }
 
+/**
+ * Al cerrar sesión: este navegador deja de recibir los avisos de esa cuenta. Sin esto, quien entra
+ * después en la misma computadora seguiría viendo las confirmaciones de otro hasta volver a iniciar
+ * sesión. Nunca bloquea la salida: si algo falla o tarda, se sale igual.
+ */
+export async function dropBrowserSubscription(): Promise<void> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  const work = (async () => {
+    const reg = await navigator.serviceWorker.getRegistration('/panel');
+    const subscription = await reg?.pushManager.getSubscription();
+    if (!subscription) return;
+    await unsubscribePushAction(subscription.endpoint);
+    await subscription.unsubscribe();
+    sessionStorage.removeItem(SYNC_KEY);
+  })().catch(() => undefined);
+  await Promise.race([work, new Promise((resolve) => setTimeout(resolve, 2500))]);
+}
+
 export interface PushState {
   /** `false` hasta montar: en el servidor no se sabe nada del navegador. */
   readonly ready: boolean;

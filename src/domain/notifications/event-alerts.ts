@@ -28,9 +28,34 @@ export interface EventPushSender {
   sendToEvent(eventId: string, message: PushMessage): Promise<number>;
 }
 
+/**
+ * Los servicios de push de los navegadores: Chrome/Android, Firefox, Safari/iOS y Edge. El servidor
+ * hace un POST al `endpoint` en cada aviso, así que solo se aceptan estos: cualquier otra URL
+ * convertiría el servidor en un mensajero hacia direcciones que eligió quien se suscribió.
+ */
+const PUSH_SERVICE_HOSTS = [
+  'fcm.googleapis.com',
+  'android.googleapis.com',
+  'push.services.mozilla.com',
+  'push.apple.com',
+  'notify.windows.com',
+] as const;
+
+export function isPushServiceEndpoint(endpoint: string): boolean {
+  try {
+    const { protocol, hostname } = new URL(endpoint);
+    return (
+      protocol === 'https:' &&
+      PUSH_SERVICE_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`))
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** La suscripción tal como la entrega el navegador (`PushSubscription.toJSON()`). */
 export const pushSubscriptionSchema = z.object({
-  endpoint: z.url().startsWith('https://').max(2048),
+  endpoint: z.url().max(2048).refine(isPushServiceEndpoint, 'Servicio de push desconocido.'),
   keys: z.object({
     p256dh: z.string().min(1).max(200),
     auth: z.string().min(1).max(100),
