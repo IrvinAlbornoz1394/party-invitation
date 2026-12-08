@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 import { tenantScopeOf } from '@/domain/auth/actor';
 import { RsvpScreen } from '@/components/dashboard/client/RsvpScreen';
 import { PushSettingsCard } from '@/components/dashboard/push/PushSettingsCard';
-import { listGuests, vapidPublicKey } from '@/infrastructure/container';
+import { listClientEvents, listGuests } from '@/infrastructure/container';
+import { pushKeyForEvents } from '../../../../push-eligibility';
 import { requireEventAccess } from '@/lib/auth/current-session';
 
 export const metadata: Metadata = {
@@ -29,13 +30,16 @@ export default async function RsvpPage({
 
   if (list === null) notFound();
 
+  const event = (await listClientEvents.execute(tenantScopeOf(membership))).find((candidate) => candidate.id === id);
+  const pushKey = event ? await pushKeyForEvents([event]) : null;
+
   return (
     <>
       <RsvpScreen list={list} />
       {/* Aquí también, y no solo en Ajustes: quien entra por el acceso de un solo evento no tiene
           Ajustes, y es la pantalla de la que hablan los avisos. */}
       <div style={{ marginTop: 'var(--dash-gap-lg)' }}>
-        {membership.role !== 'viewer' && <PushSettingsCard vapidKey={vapidPublicKey()} />}
+        {membership.role !== 'viewer' && <PushSettingsCard vapidKey={pushKey} />}
       </div>
     </>
   );

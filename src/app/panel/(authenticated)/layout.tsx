@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { ClientShell } from '@/components/dashboard/client/ClientShell';
 import { PushOnboarding } from '@/components/dashboard/push/PushOnboarding';
-import { listClientEvents, loadOwnClient, vapidPublicKey } from '@/infrastructure/container';
+import { listClientEvents, loadOwnClient } from '@/infrastructure/container';
+import { pushKeyForEvents } from '../push-eligibility';
 import { requireClientScope } from '@/lib/auth/current-session';
 
 /**
@@ -40,11 +41,12 @@ export default async function AuthenticatedClientLayout({ children }: { children
     loadOwnClient.execute(actor),
     listClientEvents.execute(actor),
   ]);
+  const pushKey = await pushKeyForEvents(events);
 
   return (
     <ClientShell actor={actor} clientName={client?.name ?? '—'} events={events}>
       {children}
-      <PushOnboarding vapidKey={vapidPublicKey()} />
+      <PushOnboarding vapidKey={pushKey} />
     </ClientShell>
   );
 }
