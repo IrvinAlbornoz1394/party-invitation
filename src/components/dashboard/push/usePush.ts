@@ -85,9 +85,13 @@ export async function dropBrowserSubscription(): Promise<void> {
     const reg = await navigator.serviceWorker.getRegistration('/panel');
     const subscription = await reg?.pushManager.getSubscription();
     if (!subscription) return;
-    await unsubscribePushAction(subscription.endpoint);
+    /* Primero en el navegador, que no depende de la red: aunque el servidor no conteste a tiempo,
+       este navegador ya no recibe nada. La fila del servidor se borra aquí o, si no alcanza, el
+       servicio de push responde 410 en el próximo envío y se olvida sola. */
+    const { endpoint } = subscription;
     await subscription.unsubscribe();
     sessionStorage.removeItem(SYNC_KEY);
+    await unsubscribePushAction(endpoint);
   })().catch(() => undefined);
   await Promise.race([work, new Promise((resolve) => setTimeout(resolve, 2500))]);
 }
@@ -123,8 +127,12 @@ export function usePush(vapidKey: string | null): PushState {
     setIos(isIos());
     setStandalone(isStandalone());
     if (ok) setPermission(Notification.permission);
-    setReady(true);
-    if (!ok || !vapidKey) return;
+    /* Sin soporte o sin claves no hay suscripción que mirar; con ellos, `ready` espera a saber si
+       ya hay una, para que la bienvenida no ofrezca activar lo que ya está activado. */
+    if (!ok || !vapidKey) {
+      setReady(true);
+      return;
+    }
 
     let cancelled = false;
     registration()
@@ -132,6 +140,7 @@ export function usePush(vapidKey: string | null): PushState {
       .then(async (subscription) => {
         if (cancelled) return;
         setSubscribed(subscription !== null);
+        setReady(true);
         /* Una vez por sesión se vuelve a guardar: si la cuenta cambió en este navegador, o la fila
            se borró, el servidor vuelve a saber a quién avisar. */
         if (subscription && Notification.permission === 'granted' && !sessionStorage.getItem(SYNC_KEY)) {
@@ -139,7 +148,9 @@ export function usePush(vapidKey: string | null): PushState {
           sessionStorage.setItem(SYNC_KEY, '1');
         }
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!cancelled) setReady(true);
+      });
 
     const media = window.matchMedia('(display-mode: standalone)');
     const onChange = () => setStandalone(isStandalone());

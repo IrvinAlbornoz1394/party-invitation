@@ -1888,7 +1888,11 @@ begin
   if not exists (select 1 from public.users u where u.id = p_user_id and u.status = 'active') then
     raise exception 'cuenta inactiva' using errcode = '42501';
   end if;
-  if p_endpoint !~ '^https://' or length(p_endpoint) > 2048
+  -- La misma lista de servicios de push que `isPushServiceEndpoint` (domain/notifications): aquí
+  -- también, para que ningún camino que olvide validar convierta al servidor en mensajero de
+  -- direcciones arbitrarias.
+  if p_endpoint !~ '^https://([a-z0-9-]+\.)*(fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)/'
+     or length(p_endpoint) > 2048
      or length(p_p256dh) not between 1 and 200 or length(p_auth) not between 1 and 100 then
     raise exception 'suscripción inválida' using errcode = '22023';
   end if;

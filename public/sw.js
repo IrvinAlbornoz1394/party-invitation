@@ -32,10 +32,14 @@ self.addEventListener('notificationclick', (event) => {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
-      for (const client of windows) {
-        if (client.url.startsWith(self.location.origin) && 'focus' in client) {
-          return client.focus().then(() => ('navigate' in client ? client.navigate(target) : undefined));
-        }
+      /* Solo una ventana del panel (la que este worker controla): una invitación abierta en otra
+         pestaña no se puede llevar al panel, y si navegar falla se abre una ventana nueva. */
+      const panel = windows.find((client) => client.url.startsWith(self.registration.scope));
+      if (panel) {
+        return panel
+          .focus()
+          .then(() => panel.navigate(target))
+          .catch(() => self.clients.openWindow(target));
       }
       return self.clients.openWindow(target);
     }),

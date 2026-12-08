@@ -48,9 +48,7 @@ function summaryText(summary: RsvpWeeklySummary, panelUrl: string): string {
   return [
     `Así va ${summary.eventTitle} esta semana:`,
     '',
-    `· ${summary.attendees} confirmados`,
-    `· ${summary.declinedFamilies} familias no asistirán`,
-    `· ${summary.pendingFamilies} faltan por responder`,
+    `· ${weeklySummaryLine(summary)}`,
     '',
     `Ver confirmaciones: ${panelUrl}`,
     '',

@@ -46,6 +46,9 @@ export class WebPushSender implements EventPushSender {
         vapidDetails: this.vapid,
         TTL: 60 * 60 * 24,
         urgency: 'normal',
+        /* Un servicio de push que no responde no puede retener el aviso de una respuesta ni el
+           resumen de los demás eventos. */
+        timeout: 10_000,
       });
       return true;
     } catch (error) {

@@ -46,14 +46,18 @@ export function PushOnboarding({ vapidKey }: { readonly vapidKey: string | null 
     if (!push.ready || !vapidKey) return;
     const next = (): Step | null => {
       if (push.ios && !push.standalone) return snoozed('ios-install') ? null : 'ios-install';
-      if (push.supported && push.permission === 'default') return snoozed('notify') ? null : 'notify';
-      if (push.permission === 'granted' && !push.standalone && !push.ios && (push.canPromptInstall || isAndroid())) {
+      /* Por la suscripción y no solo por el permiso: con el permiso ya dado pero sin suscripción
+         (cerró sesión, o el navegador la borró) también hay que volver a activarlos. */
+      if (push.supported && push.permission !== 'denied' && !push.subscribed) {
+        return snoozed('notify') ? null : 'notify';
+      }
+      if (push.subscribed && !push.standalone && !push.ios && (push.canPromptInstall || isAndroid())) {
         return snoozed('install') ? null : 'install';
       }
       return null;
     };
     setStep(next());
-  }, [push.ready, push.ios, push.standalone, push.supported, push.permission, push.canPromptInstall, vapidKey]);
+  }, [push.ready, push.ios, push.standalone, push.supported, push.permission, push.subscribed, push.canPromptInstall, vapidKey]);
 
   if (!step) return null;
 
