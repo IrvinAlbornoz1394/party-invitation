@@ -43,6 +43,11 @@ export const guestGroups = pgTable(
      * marcar a mano. `null`: todavía no. Incremento `2026-12-03_invitacion_enviada`.
      */
     invitationSentAt: timestamp('invitation_sent_at', { withTimezone: true }),
+    /**
+     * Cuándo se le recordó subir sus fotos, pasado el evento. Lo pone el botón «Recordar por
+     * WhatsApp» y se puede marcar a mano. Incremento `2026-12-22_recordatorio_de_fotos`.
+     */
+    photoReminderSentAt: timestamp('photo_reminder_sent_at', { withTimezone: true }),
     ...timestamps,
   },
   (t) => [

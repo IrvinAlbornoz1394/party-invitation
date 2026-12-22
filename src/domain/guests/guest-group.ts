@@ -75,6 +75,8 @@ export interface GuestGroup {
   readonly notes: string | null;
   /** Cuándo se le mandó su enlace. `null`: todavía no se le envía. */
   readonly sentAt: Date | null;
+  /** Cuándo se le recordó subir sus fotos, pasado el evento. `null`: todavía no. */
+  readonly photoReminderSentAt: Date | null;
   /** La respuesta vigente: la última. `null` mientras no responda. */
   readonly reply: GuestGroupReply | null;
 }
@@ -90,7 +92,28 @@ export interface GuestList {
   readonly eventStatus: string;
   /** El mensaje de WhatsApp elegido para este evento. `null`: el sugerido. */
   readonly inviteMessage: string | null;
+  /** El recordatorio de fotos. `null`: el plan del evento no incluye las fotos de invitados. */
+  readonly photoReminder: PhotoReminder | null;
   readonly groups: readonly GuestGroup[];
+}
+
+/**
+ * En qué momento está el recordatorio de fotos:
+ *
+ * - `upcoming`: el día del evento no ha pasado (o no hay fecha). Todavía no se ofrece: recordar
+ *   unas fotos que nadie ha tomado no tiene sentido.
+ * - `open`: desde el día siguiente al evento y mientras la página de fotos siga recibiendo.
+ * - `closed`: la página de fotos ya cerró; el enlace no serviría de nada.
+ */
+export type PhotoReminderPhase = 'upcoming' | 'open' | 'closed';
+
+/** Lo que hace falta para recordarle a cada familia que suba sus fotos. */
+export interface PhotoReminder {
+  readonly phase: PhotoReminderPhase;
+  /** El código de la página de fotos (el del QR). `null`: el QR está apagado o nunca se generó. */
+  readonly photoCode: string | null;
+  /** El último día en que la página recibe fotos (AAAA-MM-DD, hora del evento). `null` sin fecha. */
+  readonly closesOn: string | null;
 }
 
 /** Las cifras que importan para organizar: cuántos vienen y cuántos faltan por responder. */
@@ -197,4 +220,23 @@ export function guestInviteMessage(
  */
 export function generalInviteMessage(url: string): string {
   return `¡Hola! Con muchísimo cariño te comparto la invitación a mi celebración. Me haría muy feliz que me acompañaras.\n\nAquí la puedes ver y confirmar tu asistencia:\n${url}`;
+}
+
+/**
+ * El mensaje con el que se le recuerda a una familia que suba sus fotos, pasado el evento.
+ *
+ * En primera persona, como la invitación: lo manda quien celebró desde su WhatsApp. El enlace es
+ * el de la página de fotos del evento —el mismo del QR de las mesas—, no uno por familia: ahí
+ * nadie se identifica. Dice hasta cuándo recibe fotos porque es lo que hace que no lo dejen para
+ * después.
+ */
+export function photoReminderMessage(values: {
+  readonly family: string;
+  readonly url: string;
+  /** El último día para subir, ya escrito («29 de diciembre»). `null`: no se menciona. */
+  readonly lastDay: string | null;
+}): string {
+  const deadline = values.lastDay ? `\n\nPueden subirlas hasta el ${values.lastDay}.` : '';
+
+  return `¡Hola, ${values.family}! Muchas gracias por acompañarme en mi celebración. Me encantaría tener las fotos que tomaron ese día: las pueden subir desde su teléfono en este enlace:\n${values.url}${deadline}`;
 }

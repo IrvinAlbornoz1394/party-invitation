@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useTransition, type ComponentType } from 'react';
+import Link from 'next/link';
 import { Alert, Button, Dropdown, Modal, Segmented } from 'antd';
 import type { MenuProps, TableProps } from 'antd';
 import {
+  Camera,
   CheckCircle2,
   Clock,
   EllipsisVertical,
@@ -21,15 +23,18 @@ import { IDLE_ACTION_STATE, type ActionState } from '@/app/action-state';
 import {
   deleteGuestGroupAction,
   markInvitationSentAction,
+  markPhotoReminderSentAction,
 } from '@/app/panel/(event)/eventos/[id]/invitados/actions';
 import { invitationUrl } from '@/domain/events/invitation-url';
 import {
   guestInviteMessage,
+  photoReminderMessage,
   summarizeGuestList,
   type GuestGroup,
   type GuestList,
 } from '@/domain/guests/guest-group';
 import { whatsappUrl } from '@/domain/invitation/blocks/rsvp';
+import { guestPhotosUrl } from '@/domain/photos/guest-photo';
 import { IdentityCell } from '../primitives/Cell';
 import { CopyButton } from '../primitives/CopyButton';
 import { DataTable } from '../primitives/DataTable';
@@ -40,6 +45,7 @@ import { rsvpStatus } from '../primitives/status-display';
 import { siteUrl } from '../site-url';
 import { GuestGroupDialog } from './GuestGroupDialog';
 import { GuestMessageDialog } from './GuestMessageDialog';
+import { longDay, shortDay } from './photos/photo-dates';
 import './guests.css';
 
 /**
@@ -55,9 +61,26 @@ import './guests.css';
  * menú de los tres puntos en los dos casos.
  *
  * Un visor ve la lista sin ninguna acción de edición; el servidor lo vuelve a comprobar.
+ *
+ * ## Después del evento: el recordatorio de fotos
+ *
+ * Desde el día siguiente al evento, y mientras la página de fotos siga recibiendo, la misma lista
+ * sirve para lo otro que se le manda a cada familia: el recordatorio de subir sus fotos, con el
+ * enlace de la página de fotos del evento. Es un segundo modo de esta pantalla (`Mode`) y no una
+ * pantalla aparte porque es la misma lista, con los mismos números y el mismo gesto —un toque por
+ * familia abre su chat con el mensaje escrito—; solo cambia qué se manda y qué marca se lleva la
+ * cuenta (`photoReminderSentAt` en lugar de `sentAt`). Con el evento ya pasado se abre en ese modo.
  */
 
 type Filter = 'all' | 'unsent' | 'sent';
+
+/** Qué se está repartiendo: las invitaciones o el recordatorio de fotos. */
+type Mode = 'invites' | 'photos';
+
+/** La marca que lleva la cuenta en cada modo. */
+function sentAtOf(group: GuestGroup, mode: Mode): Date | null {
+  return mode === 'photos' ? group.photoReminderSentAt : group.sentAt;
+}
 
 export function GuestsScreen({
   list,
@@ -72,15 +95,29 @@ export function GuestsScreen({
   const [editingMessage, setEditingMessage] = useState(false);
   const [modal, modalHolder] = Modal.useModal();
   const summary = summarizeGuestList(list.groups);
-  const sentFamilies = summary.families - summary.unsentFamilies;
 
-  const shown = list.groups.filter((group) =>
-    filter === 'all' ? true : filter === 'sent' ? group.sentAt !== null : group.sentAt === null,
-  );
+  /* El recordatorio solo se ofrece mientras sirve: pasado el evento y con la página de fotos abierta. */
+  const reminder = list.photoReminder?.phase === 'open' ? list.photoReminder : null;
+  const [mode, setMode] = useState<Mode>(reminder ? 'photos' : 'invites');
+  const photos = reminder !== null && mode === 'photos';
+  const photosUrl =
+    photos && reminder.photoCode ? guestPhotosUrl(siteUrl(), list.eventSlug, reminder.photoCode) : null;
+
+  const unsentFamilies = list.groups.filter((group) => sentAtOf(group, photos ? 'photos' : 'invites') === null).length;
+  const sentFamilies = summary.families - unsentFamilies;
+
+  const shown = list.groups.filter((group) => {
+    const sent = sentAtOf(group, photos ? 'photos' : 'invites') !== null;
+
+    return filter === 'all' ? true : filter === 'sent' ? sent : !sent;
+  });
 
   const actions: RowContext = {
     list,
     canEdit,
+    mode: photos ? 'photos' : 'invites',
+    photosUrl,
+    photosLastDay: reminder?.closesOn ? shortDay(reminder.closesOn) : null,
     onEdit: (group) => setDialog({ group }),
     onResult: setFeedback,
     confirmDelete: (group, run) => {
@@ -142,6 +179,55 @@ export function GuestsScreen({
         />
       )}
 
+      {reminder && (
+        <section className="guests-reminder" aria-label="Recordatorio de fotos">
+          <Segmented<Mode>
+            block
+            value={mode}
+            onChange={(next) => {
+              setMode(next);
+              setFilter('all');
+            }}
+            options={[
+              { value: 'photos', label: 'Recordatorio de fotos' },
+              { value: 'invites', label: 'Invitaciones' },
+            ]}
+          />
+          {photos && (
+            <div className="guests-reminder__body">
+              <span className="guests-reminder__icon dash-tone-gold" aria-hidden="true">
+                <Camera size={18} strokeWidth={1.6} />
+              </span>
+              <p className="guests-reminder__text">
+                <strong>Tu evento ya pasó: pídeles sus fotos.</strong> Toca «Recordar por WhatsApp» en cada familia y
+                le llega el enlace para subirlas desde su teléfono
+                {reminder.closesOn ? (
+                  <>
+                    . Recibe fotos hasta el <strong>{longDay(reminder.closesOn)}</strong>.
+                  </>
+                ) : (
+                  '.'
+                )}
+              </p>
+            </div>
+          )}
+          {/* Sin código no hay página a la que mandarlos: se enciende donde se administra el QR. */}
+          {photos && reminder.photoCode === null && (
+            <Alert
+              type="warning"
+              showIcon
+              message="La página para subir fotos está apagada"
+              description={
+                <>
+                  Enciéndela en <Link href={`/panel/eventos/${list.eventId}/fotos/compartir`}>«QR y enlace»</Link> y
+                  vuelve aquí para mandar el recordatorio.
+                </>
+              }
+            />
+          )}
+        </section>
+      )}
+
       {/* Las dos que importan van primero y resaltadas: quién viene y a quién falta escribirle. */}
       <div className="guests-stats">
         <GuestStat
@@ -156,8 +242,8 @@ export function GuestsScreen({
           icon={Send}
           tone="gold"
           highlight
-          label="Sin enviar"
-          value={summary.unsentFamilies}
+          label={photos ? 'Sin recordar' : 'Sin enviar'}
+          value={unsentFamilies}
           suffix={`de ${summary.families}`}
         />
         <GuestStat icon={Users} tone="azure" label="Invitaciones" value={summary.families} />
@@ -177,12 +263,13 @@ export function GuestsScreen({
             onChange={setFilter}
             options={[
               { value: 'all', label: `Todas · ${summary.families}` },
-              { value: 'unsent', label: `Sin enviar · ${summary.unsentFamilies}` },
-              { value: 'sent', label: `Enviadas · ${sentFamilies}` },
+              { value: 'unsent', label: `${photos ? 'Sin recordar' : 'Sin enviar'} · ${unsentFamilies}` },
+              { value: 'sent', label: `${photos ? 'Recordadas' : 'Enviadas'} · ${sentFamilies}` },
             ]}
           />
         )}
-        {canEdit && (
+        {/* El mensaje que se edita es el de la invitación; el del recordatorio es fijo. */}
+        {canEdit && !photos && (
           <Button
             className="guests-filter__message"
             icon={<MessageSquareText size={15} aria-hidden="true" />}
@@ -202,7 +289,7 @@ export function GuestsScreen({
             mobileCards={false}
             minWidth={860}
             columns={columns(actions)}
-            empty={emptyState(list.groups.length, filter, canEdit)}
+            empty={emptyState(list.groups.length, filter, canEdit, actions.mode)}
           />
         </SectionCard>
       </div>
@@ -211,8 +298,12 @@ export function GuestsScreen({
       <div className="guests-cards">
         {shown.length === 0 ? (
           <SectionCard>
-            <p className="guests-cards__empty-title">{emptyState(list.groups.length, filter, canEdit).title}</p>
-            <p className="guests-cards__empty">{emptyState(list.groups.length, filter, canEdit).description}</p>
+            <p className="guests-cards__empty-title">
+              {emptyState(list.groups.length, filter, canEdit, actions.mode).title}
+            </p>
+            <p className="guests-cards__empty">
+              {emptyState(list.groups.length, filter, canEdit, actions.mode).description}
+            </p>
           </SectionCard>
         ) : (
           <ul className="guests-cards__list">
@@ -257,12 +348,23 @@ export function GuestsScreen({
 interface RowContext {
   readonly list: GuestList;
   readonly canEdit: boolean;
+  readonly mode: Mode;
+  /** El enlace de la página de fotos. `null` fuera del modo de fotos o con la página apagada. */
+  readonly photosUrl: string | null;
+  /** El último día para subir fotos, ya escrito. `null` sin fecha. */
+  readonly photosLastDay: string | null;
   readonly onEdit: (group: GuestGroup) => void;
   readonly onResult: (state: ActionState) => void;
   readonly confirmDelete: (group: GuestGroup, run: () => Promise<void>) => void;
 }
 
-function emptyState(total: number, filter: Filter, canEdit: boolean) {
+function emptyState(total: number, filter: Filter, canEdit: boolean, mode: Mode) {
+  if (total > 0 && mode === 'photos') {
+    return filter === 'unsent'
+      ? { title: 'Ya les recordaste a todas', description: 'Todas las familias tienen el enlace para subir sus fotos.' }
+      : { title: 'Todavía no le recuerdas a ninguna', description: 'Toca «Recordar por WhatsApp» en cada familia.' };
+  }
+
   if (total > 0) {
     return filter === 'unsent'
       ? { title: 'Ya enviaste todas', description: 'Todas las familias tienen su invitación.' }
@@ -307,19 +409,27 @@ function GuestStat({
   );
 }
 
-/** «Enviada el 3 dic» o «Sin enviar». */
-function SentPill({ sentAt }: { readonly sentAt: Date | null }) {
+/** «Enviada · 3 dic» o «Sin enviar»; en el modo de fotos, «Recordada · 3 dic» o «Sin recordar». */
+function SentPill({ group, mode }: { readonly group: GuestGroup; readonly mode: Mode }) {
+  const sentAt = sentAtOf(group, mode);
+
   if (sentAt === null) {
-    return <StatusPill appearance={{ label: 'Sin enviar', tone: 'attention' }} />;
+    return (
+      <StatusPill appearance={{ label: mode === 'photos' ? 'Sin recordar' : 'Sin enviar', tone: 'attention' }} />
+    );
   }
 
   const day = sentAt.toLocaleDateString('es-MX', { day: 'numeric', month: 'short' });
 
-  return <StatusPill appearance={{ label: `Enviada · ${day}`, tone: 'positive' }} />;
+  return (
+    <StatusPill
+      appearance={{ label: `${mode === 'photos' ? 'Recordada' : 'Enviada'} · ${day}`, tone: 'positive' }}
+    />
+  );
 }
 
 function columns(context: RowContext): TableProps<GuestGroup>['columns'] {
-  const { canEdit } = context;
+  const { canEdit, mode } = context;
 
   return [
     {
@@ -336,10 +446,10 @@ function columns(context: RowContext): TableProps<GuestGroup>['columns'] {
       align: 'center',
     },
     {
-      title: 'Envío',
+      title: mode === 'photos' ? 'Recordatorio' : 'Envío',
       key: 'sent',
-      width: 150,
-      render: (_value, group) => <SentPill sentAt={group.sentAt} />,
+      width: 160,
+      render: (_value, group) => <SentPill group={group} mode={mode} />,
     },
     {
       title: 'Respuesta',
@@ -350,7 +460,7 @@ function columns(context: RowContext): TableProps<GuestGroup>['columns'] {
     {
       title: '',
       key: 'actions',
-      width: canEdit ? 290 : 250,
+      width: canEdit ? 300 : 260,
       align: 'right',
       render: (_value, group) => (
         <span className="guests-row-actions">
@@ -386,7 +496,7 @@ function GuestCard({ group, context }: { readonly group: GuestGroup; readonly co
       </header>
 
       <div className="guest-card__status">
-        <SentPill sentAt={group.sentAt} />
+        <SentPill group={group} mode={context.mode} />
         <StatusPill appearance={rsvpStatus(group.reply)} />
       </div>
 
@@ -400,8 +510,11 @@ function GuestCard({ group, context }: { readonly group: GuestGroup; readonly co
   );
 }
 
-function linkOf(context: RowContext, group: GuestGroup): string {
-  return invitationUrl(siteUrl(), context.list.eventSlug, group.inviteCode);
+/** Lo que se le manda: su enlace de invitación o, en el modo de fotos, el de la página de fotos. */
+function linkOf(context: RowContext, group: GuestGroup): string | null {
+  return context.mode === 'photos'
+    ? context.photosUrl
+    : invitationUrl(siteUrl(), context.list.eventSlug, group.inviteCode);
 }
 
 /**
@@ -410,6 +523,9 @@ function linkOf(context: RowContext, group: GuestGroup): string {
  * Es un enlace de verdad (`target="_blank"`), no un `window.open` tras una espera: así el
  * navegador del teléfono no lo trata como ventana emergente y la pantalla del panel se queda
  * abierta detrás. La marca va en paralelo; si el mensaje al final no salió, se quita desde el menú.
+ *
+ * En el modo de fotos es el mismo botón con el otro mensaje («Recordar por WhatsApp») y la otra
+ * marca. Con la página de fotos apagada no hay enlace que mandar y queda deshabilitado.
  */
 function SendButton({
   group,
@@ -435,7 +551,26 @@ function SendButton({
     ) : null;
   }
 
-  const sent = group.sentAt !== null;
+  const photos = context.mode === 'photos';
+  const sent = sentAtOf(group, context.mode) !== null;
+  const url = linkOf(context, group);
+
+  if (url === null) {
+    return (
+      <Button block={block} disabled icon={<MessageCircle size={15} strokeWidth={2} aria-hidden="true" />}>
+        Recordar por WhatsApp
+      </Button>
+    );
+  }
+
+  const message = photos
+    ? photoReminderMessage({ family: group.name, url, lastDay: context.photosLastDay })
+    : guestInviteMessage(context.list.inviteMessage, {
+        family: group.name,
+        celebrant: context.list.celebrant,
+        url,
+      });
+  const mark = photos ? markPhotoReminderSentAction : markInvitationSentAction;
 
   return (
     <Button
@@ -443,39 +578,40 @@ function SendButton({
       block={block}
       className="guests-send"
       data-sent={sent ? '' : undefined}
-      href={whatsappUrl(
-        group.phone,
-        guestInviteMessage(context.list.inviteMessage, {
-          family: group.name,
-          celebrant: context.list.celebrant,
-          url: linkOf(context, group),
-        }),
-      )}
+      href={whatsappUrl(group.phone, message)}
       target="_blank"
       rel="noopener noreferrer"
       icon={<MessageCircle size={15} strokeWidth={2} aria-hidden="true" />}
-      aria-label={`${sent ? 'Reenviar' : 'Enviar'} su invitación a ${group.name} por WhatsApp`}
+      aria-label={
+        photos
+          ? `${sent ? 'Recordar otra vez' : 'Recordar'} a ${group.name} que suba sus fotos, por WhatsApp`
+          : `${sent ? 'Reenviar' : 'Enviar'} su invitación a ${group.name} por WhatsApp`
+      }
       onClick={() => {
         if (sent || !context.canEdit) return;
         startTransition(async () => {
-          const result = await markInvitationSentAction(context.list.eventId, group.id, true);
+          const result = await mark(context.list.eventId, group.id, true);
 
           if (result.status === 'error') context.onResult(result);
         });
       }}
     >
-      {sent ? 'Reenviar' : 'Enviar por WhatsApp'}
+      {photos ? (sent ? 'Recordar otra vez' : 'Recordar por WhatsApp') : sent ? 'Reenviar' : 'Enviar por WhatsApp'}
     </Button>
   );
 }
 
 /** Copiar el enlace: secundaria, pero a un toque. */
 function LinkCopy({ group, context }: { readonly group: GuestGroup; readonly context: RowContext }) {
+  const url = linkOf(context, group);
+
+  if (url === null) return null;
+
   return (
     <CopyButton
-      value={linkOf(context, group)}
+      value={url}
       iconOnly
-      describedAs={`el enlace de ${group.name}`}
+      describedAs={context.mode === 'photos' ? 'el enlace para subir fotos' : `el enlace de ${group.name}`}
     />
   );
 }
@@ -483,7 +619,9 @@ function LinkCopy({ group, context }: { readonly group: GuestGroup; readonly con
 /** Los tres puntos: editar, marcar el envío a mano y quitar. */
 function RowMenu({ group, context }: { readonly group: GuestGroup; readonly context: RowContext }) {
   const [isPending, startTransition] = useTransition();
-  const sent = group.sentAt !== null;
+  const photos = context.mode === 'photos';
+  const sent = sentAtOf(group, context.mode) !== null;
+  const mark = photos ? markPhotoReminderSentAction : markInvitationSentAction;
 
   const run = (task: () => Promise<ActionState>) =>
     startTransition(async () => {
@@ -493,8 +631,8 @@ function RowMenu({ group, context }: { readonly group: GuestGroup; readonly cont
   const items: MenuProps['items'] = [
     { key: 'edit', icon: <Pencil size={15} />, label: 'Editar' },
     sent
-      ? { key: 'unsent', icon: <Undo2 size={15} />, label: 'Marcar como no enviada' }
-      : { key: 'sent', icon: <Send size={15} />, label: 'Marcar como enviada' },
+      ? { key: 'unsent', icon: <Undo2 size={15} />, label: photos ? 'Marcar como no recordada' : 'Marcar como no enviada' }
+      : { key: 'sent', icon: <Send size={15} />, label: photos ? 'Marcar como recordada' : 'Marcar como enviada' },
     { type: 'divider' },
     { key: 'delete', icon: <Trash2 size={15} />, label: 'Quitar', danger: true },
   ];
@@ -502,7 +640,7 @@ function RowMenu({ group, context }: { readonly group: GuestGroup; readonly cont
   const onClick: MenuProps['onClick'] = ({ key }) => {
     if (key === 'edit') context.onEdit(group);
     if (key === 'sent' || key === 'unsent') {
-      run(() => markInvitationSentAction(context.list.eventId, group.id, key === 'sent'));
+      run(() => mark(context.list.eventId, group.id, key === 'sent'));
     }
     if (key === 'delete') {
       context.confirmDelete(group, async () => {

@@ -2,9 +2,15 @@ import { sql } from 'drizzle-orm';
 import type { TenantScope } from '@/domain/auth/actor';
 import { generateAccessCode } from '@/domain/events/access-code';
 import type { InvitationGuest } from '@/domain/events/invitation';
-import type { GuestGroup, GuestGroupDraft, GuestList } from '@/domain/guests/guest-group';
+import type {
+  GuestGroup,
+  GuestGroupDraft,
+  GuestList,
+  PhotoReminderPhase,
+} from '@/domain/guests/guest-group';
 import type { GuestRepository } from '@/domain/guests/guest-repository';
 import type { SubmitRsvpRequest, SubmitRsvpResult } from '@/domain/guests/rsvp-reply';
+import { PHOTO_UPLOAD_DAYS_AFTER } from '@/domain/photos/guest-photo';
 import { db } from '../db/client';
 import { withTenant, type TenantTransaction } from '../db/tenant';
 
@@ -26,6 +32,27 @@ const LATEST_REPLIES = (eventId: string) => sql`
     from public.rsvp_responses r
    where r.event_id = ${eventId}::uuid
    order by r.guest_group_id, r.created_at desc`;
+
+/** El día del evento y el de hoy, los dos en la hora local del evento (sobre `public.events`). */
+const EVENT_DAY_SQL = sql`(starts_at at time zone time_zone)::date`;
+const TODAY_SQL = sql`(now() at time zone time_zone)::date`;
+
+/**
+ * El último día en que la página de fotos recibe: la misma cuenta que `CLOSES_ON_SQL` del
+ * repositorio de fotos, que es quien de verdad cierra la página. `null` sin fecha.
+ */
+const PHOTOS_CLOSE_ON_SQL = sql`(${EVENT_DAY_SQL} + ${PHOTO_UPLOAD_DAYS_AFTER}::int)`;
+
+/**
+ * El momento del recordatorio de fotos (`PhotoReminderPhase`): se ofrece desde el día siguiente al
+ * evento y hasta que cierra la página de fotos. Sin fecha, `upcoming`.
+ */
+const PHOTO_REMINDER_PHASE_SQL = sql`
+  case
+    when starts_at is null or ${TODAY_SQL} <= ${EVENT_DAY_SQL} then 'upcoming'
+    when ${TODAY_SQL} > ${PHOTOS_CLOSE_ON_SQL} then 'closed'
+    else 'open'
+  end`;
 
 /** Si el plan del evento incluye una funcionalidad. */
 export async function eventPlanIncludes(
@@ -111,7 +138,9 @@ export class DrizzleGuestRepository implements GuestRepository {
   async loadGuestList(scope: TenantScope, eventId: string): Promise<GuestList | null> {
     return withTenant(scope, async (tx) => {
       const event = await tx.execute<Row>(
-        sql`select id, title, slug, status::text as status, guest_invite_message,
+        sql`select id, title, slug, status::text as status, guest_invite_message, photo_code,
+                   to_char(${PHOTOS_CLOSE_ON_SQL}, 'YYYY-MM-DD') as photos_close_on,
+                   ${PHOTO_REMINDER_PHASE_SQL} as photo_reminder_phase,
                    coalesce(
                      nullif(celebrant_full_name, ''),
                      concat_ws(' ', celebrant_name, nullif(celebrant_last_name, ''))
@@ -125,7 +154,7 @@ export class DrizzleGuestRepository implements GuestRepository {
 
       const groups = await tx.execute<Row>(
         sql`select g.id, g.name, g.invite_code, g.max_adults + g.max_children as seats,
-                   g.phone, g.notes, g.invitation_sent_at,
+                   g.phone, g.notes, g.invitation_sent_at, g.photo_reminder_sent_at,
                    latest.status, latest.adults_count, latest.message, latest.created_at
               from public.guest_groups g
               left join (${LATEST_REPLIES(eventId)}) latest on latest.guest_group_id = g.id
@@ -140,6 +169,11 @@ export class DrizzleGuestRepository implements GuestRepository {
         eventSlug: row.slug as string,
         eventStatus: row.status as string,
         inviteMessage: (row.guest_invite_message as string | null) ?? null,
+        photoReminder: {
+          phase: row.photo_reminder_phase as PhotoReminderPhase,
+          photoCode: (row.photo_code as string | null) ?? null,
+          closesOn: (row.photos_close_on as string | null) ?? null,
+        },
         groups: groups.rows.map(toGuestGroup),
       };
     });
@@ -220,6 +254,26 @@ export class DrizzleGuestRepository implements GuestRepository {
       const result = await tx.execute<Row>(
         sql`update public.guest_groups
                set invitation_sent_at = case when ${sent} then coalesce(invitation_sent_at, now()) else null end
+             where id = ${groupId}::uuid and event_id = ${eventId}::uuid
+         returning id`,
+      );
+
+      return result.rows.length > 0;
+    });
+  }
+
+  async markPhotoReminderSent(
+    scope: TenantScope,
+    eventId: string,
+    groupId: string,
+    sent: boolean,
+  ): Promise<boolean> {
+    return withTenant(scope, async (tx) => {
+      /* Igual que con la invitación: volver a recordar no mueve la fecha del primer recordatorio. */
+      const result = await tx.execute<Row>(
+        sql`update public.guest_groups
+               set photo_reminder_sent_at =
+                     case when ${sent} then coalesce(photo_reminder_sent_at, now()) else null end
              where id = ${groupId}::uuid and event_id = ${eventId}::uuid
          returning id`,
       );
@@ -371,6 +425,7 @@ function toGuestGroup(row: Row): GuestGroup {
     phone: (row.phone as string | null) ?? null,
     notes: (row.notes as string | null) ?? null,
     sentAt: row.invitation_sent_at ? new Date(row.invitation_sent_at as string) : null,
+    photoReminderSentAt: row.photo_reminder_sent_at ? new Date(row.photo_reminder_sent_at as string) : null,
     reply:
       status === 'confirmed' || status === 'declined'
         ? {

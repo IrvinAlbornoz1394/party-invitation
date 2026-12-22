@@ -6,6 +6,7 @@ import type { ActionState } from '@/app/action-state';
 import {
   deleteGuestGroup,
   markInvitationSent,
+  markPhotoReminderSent,
   saveGuestGroup,
   saveGuestInviteMessage,
 } from '@/infrastructure/container';
@@ -90,6 +91,31 @@ export async function markInvitationSentAction(
   return {
     status: 'success',
     message: sent ? 'Marcada como enviada.' : 'Marcada como pendiente de enviar.',
+  };
+}
+
+/**
+ * Marcar que a una familia ya se le recordó subir sus fotos (o quitar la marca). Como con la
+ * invitación, la llama el botón al abrir WhatsApp y el menú de la fila deja corregirla a mano.
+ */
+export async function markPhotoReminderSentAction(
+  eventId: string,
+  groupId: string,
+  sent: boolean,
+): Promise<ActionState> {
+  const { scope } = await requireEventAccess(eventId);
+
+  if (scope === null) notFound();
+
+  const marked = await markPhotoReminderSent.execute(scope, eventId, groupId, sent);
+
+  if (!marked) notFound();
+
+  revalidatePath(`/panel/eventos/${eventId}/invitados`);
+
+  return {
+    status: 'success',
+    message: sent ? 'Marcada como recordada.' : 'Marcada como pendiente de recordar.',
   };
 }
 
