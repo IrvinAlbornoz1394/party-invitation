@@ -21,6 +21,8 @@ import { rsvpReplySchema, type SubmitRsvpResult } from '@/domain/guests/rsvp-rep
 const GUESTS_FEATURE = 'gestion_invitados';
 /** La que da el resumen de confirmaciones. */
 const RSVP_PANEL_FEATURE = 'panel_confirmaciones';
+/** La que da las fotos de invitados y, con ellas, el recordatorio para subirlas. */
+const ALBUM_FEATURE = 'album_colaborativo';
 
 export type SaveGuestGroupResult =
   | { readonly outcome: 'saved' }
@@ -53,9 +55,14 @@ export class ListGuests {
   ): Promise<GuestList | null> {
     const feature = purpose === 'guests' ? GUESTS_FEATURE : RSVP_PANEL_FEATURE;
 
-    if (!(await planIncludes(this.events, scope, eventId, feature))) return null;
+    const features = await this.events.includedFeatures(scope, eventId);
 
-    return this.guests.loadGuestList(scope, eventId);
+    if (!features.includes(feature)) return null;
+
+    const list = await this.guests.loadGuestList(scope, eventId);
+
+    /* Sin fotos de invitados en el plan no hay página a la que mandar a nadie. */
+    return list === null || features.includes(ALBUM_FEATURE) ? list : { ...list, photoReminder: null };
   }
 }
 
@@ -148,6 +155,25 @@ export class MarkInvitationSent {
     if (!(await planIncludes(this.events, actor, eventId, GUESTS_FEATURE))) return false;
 
     return this.guests.markSent(actor, eventId, groupId, sent);
+  }
+}
+
+/**
+ * Marcar que a una familia ya se le recordó subir sus fotos, o quitar la marca. Pide las dos
+ * funcionalidades: la lista de invitados (de quién es la marca) y las fotos (de qué va).
+ */
+export class MarkPhotoReminderSent {
+  constructor(
+    private readonly guests: GuestRepository,
+    private readonly events: EventRepository,
+  ) {}
+
+  async execute(actor: ClientActor, eventId: string, groupId: string, sent: boolean): Promise<boolean> {
+    const features = await this.events.includedFeatures(actor, eventId);
+
+    if (!features.includes(GUESTS_FEATURE) || !features.includes(ALBUM_FEATURE)) return false;
+
+    return this.guests.markPhotoReminderSent(actor, eventId, groupId, sent);
   }
 }
 

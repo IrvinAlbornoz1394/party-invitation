@@ -1,0 +1,12 @@
+-- ============================================================================
+-- Recordatorio de fotos a cada familia (2026-12-22)
+-- ============================================================================
+--
+-- Pasado el evento, el anfitrión le recuerda a cada familia por WhatsApp que suba sus fotos, con
+-- el enlace de la página de fotos del evento (el mismo del QR de las mesas). La lista de
+-- invitados distingue a quién ya se le recordó y a quién no, igual que con la invitación
+-- (`invitation_sent_at`): se llena sola al tocar «Recordar por WhatsApp» y se puede marcar o
+-- desmarcar a mano. `null` es «todavía no se le recuerda».
+--
+-- Idempotente.
+alter table public.guest_groups add column if not exists photo_reminder_sent_at timestamptz;

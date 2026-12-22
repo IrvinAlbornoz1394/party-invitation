@@ -76,6 +76,31 @@
   }
 }
 
+/* ── Recordatorio de fotos (después del evento) ─────────────────────────── */
+.guests-reminder {
+  display: grid;
+  gap: var(--dash-gap-sm);
+  margin-bottom: var(--dash-gap-sm);
+}
+.guests-reminder__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.guests-reminder__icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.guests-reminder__text {
+  margin: 0;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
 /* ── Filtro y mensaje ───────────────────────────────────────────────────── */
 .guests-filter {
   display: flex;

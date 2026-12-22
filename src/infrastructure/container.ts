@@ -84,6 +84,7 @@ import { ResolveInvitation } from '@/application/events/resolve-invitation';
 import {
   DeleteGuestGroup,
   MarkInvitationSent,
+  MarkPhotoReminderSent,
   SaveGuestInviteMessage,
   ListGuests,
   SaveGuestGroup,
@@ -455,6 +456,7 @@ export const listGuests = new ListGuests(guestRepository, eventRepository);
 export const saveGuestGroup = new SaveGuestGroup(guestRepository, eventRepository);
 export const deleteGuestGroup = new DeleteGuestGroup(guestRepository, eventRepository);
 export const markInvitationSent = new MarkInvitationSent(guestRepository, eventRepository);
+export const markPhotoReminderSent = new MarkPhotoReminderSent(guestRepository, eventRepository);
 export const saveGuestInviteMessage = new SaveGuestInviteMessage(guestRepository, eventRepository);
 export const submitRsvp = new SubmitRsvp(guestRepository);
 
