@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
@@ -405,8 +406,9 @@ export function LiveRsvp() {
       </p>
 
       <p className="mx-auto mt-12 mb-0 max-w-2xl px-5 text-center text-[12.5px] text-(--h-wine-ink)/65 md:text-(--h-muted)">
-        Ejemplo con familias y cifras inventadas. Así se ve en Premium, donde la respuesta llega a tu panel; en
-        Esencial y Plus te llega por WhatsApp con el mensaje ya escrito.
+        {IS_SINGLE_PRODUCT
+          ? 'Ejemplo con familias y cifras inventadas. Así se ve tu panel cuando cada familia responde desde su enlace.'
+          : 'Ejemplo con familias y cifras inventadas. Así se ve en Premium, donde la respuesta llega a tu panel; en Esencial y Plus te llega por WhatsApp con el mensaje ya escrito.'}
       </p>
     </section>
   );

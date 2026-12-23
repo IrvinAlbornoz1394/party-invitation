@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion';
@@ -17,7 +18,9 @@ const STEPS = [
   },
   {
     title: 'Confirman y tú lo ves',
-    body: 'En Esencial y Plus confirman por WhatsApp con el mensaje ya escrito para ti. En Premium confirman en la misma invitación y la respuesta llega a tu panel.',
+    body: IS_SINGLE_PRODUCT
+      ? 'Confirman en la misma invitación, desde su enlace, y la respuesta llega a tu panel: ves quién va y cuántos son sin llevar la cuenta a mano.'
+      : 'En Esencial y Plus confirman por WhatsApp con el mensaje ya escrito para ti. En Premium confirman en la misma invitación y la respuesta llega a tu panel.',
   },
 ] as const;
 

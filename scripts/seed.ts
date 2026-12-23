@@ -112,9 +112,10 @@ const FEATURES = [
  * exclusivas de Premium— pero conviene tenerlo presente antes de tocar estos números.
  */
 const PLANS = [
-  { key: 'esencial', name: 'Plan Esencial', rank: 1, priceCents: 0 },
-  { key: 'plus', name: 'Plan Plus', rank: 2, priceCents: 0 },
-  { key: 'premium', name: 'Plan Premium', rank: 3, priceCents: 0 },
+  { key: 'esencial', name: 'Plan Esencial', rank: 1, priceCents: 24_900 },
+  { key: 'plus', name: 'Plan Plus', rank: 2, priceCents: 49_000 },
+  /* El producto único que se vende hoy (`src/domain/catalog/single-product.ts`): 300 pesos. */
+  { key: 'premium', name: 'Plan Premium', rank: 3, priceCents: 30_000 },
 ] as const;
 
 /**
@@ -2695,7 +2696,7 @@ async function seedCatalogs(): Promise<void> {
     .values(PLANS.map((p) => ({ ...p })))
     .onConflictDoUpdate({
       target: s.plans.key,
-      set: { name: sql`excluded.name`, rank: sql`excluded.rank` },
+      set: { name: sql`excluded.name`, rank: sql`excluded.rank`, priceCents: sql`excluded.price_cents` },
     });
 
   /*

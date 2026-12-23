@@ -1,5 +1,6 @@
 'use client';
 
+import { SINGLE_PRODUCT_PLAN_KEY } from '@/domain/catalog/single-product';
 import { cloneElement, useActionState, useState, type ReactElement, type ReactNode } from 'react';
 import { Alert, Button, Input, Modal, Select, Switch } from 'antd';
 import { CircleHelp, Link2 } from 'lucide-react';
@@ -73,7 +74,14 @@ export function NewEventDialog({
   const clientId = client?.id ?? chosenClientId;
 
   const [eventTypeKey, setEventTypeKey] = useState('');
-  const [planKey, setPlanKey] = useState('');
+  /*
+   * Producto único (`single-product.ts`): el evento nace con ese plan y no se pregunta. Si el
+   * catálogo no lo tuviera, se vuelve a preguntar en vez de dar de alta con un plan que no existe.
+   */
+  const fixedPlanKey = options.plans.some((plan) => plan.key === SINGLE_PRODUCT_PLAN_KEY)
+    ? (SINGLE_PRODUCT_PLAN_KEY ?? '')
+    : '';
+  const [planKey, setPlanKey] = useState(fixedPlanKey);
   const [isPlanGuideOpen, setPlanGuideOpen] = useState(false);
   const [templateId, setTemplateId] = useState('');
   const [themeId, setThemeId] = useState('');
@@ -125,7 +133,7 @@ export function NewEventDialog({
   function reset() {
     setChosenClientId('');
     setEventTypeKey('');
-    setPlanKey('');
+    setPlanKey(fixedPlanKey);
     setTemplateId('');
     setThemeId('');
     setPaletteKey('');
@@ -276,6 +284,7 @@ export function NewEventDialog({
             />
           </FieldItem>
 
+          {fixedPlanKey === '' && (
           <FieldItem
             id="event-plan"
             label="Plan contratado"
@@ -301,6 +310,7 @@ export function NewEventDialog({
               options={options.plans.map((plan) => ({ value: plan.key, label: plan.name }))}
             />
           </FieldItem>
+          )}
         </div>
 
         <FieldItem
@@ -393,10 +403,14 @@ export function NewEventDialog({
           id="event-template"
           label="Plantilla"
           help={
-            eventTypeKey === '' && planKey === ''
-              ? 'Elige antes el tipo y el plan para ver las que encajan.'
+            eventTypeKey === '' && (planKey === '' || fixedPlanKey !== '')
+              ? fixedPlanKey !== ''
+                ? 'Elige antes el tipo de celebración para ver las que encajan.'
+                : 'Elige antes el tipo y el plan para ver las que encajan.'
               : templates.length === 0
-                ? 'Ninguna plantilla encaja con ese tipo y ese plan.'
+                ? fixedPlanKey !== ''
+                  ? 'Ninguna plantilla encaja con ese tipo de celebración.'
+                  : 'Ninguna plantilla encaja con ese tipo y ese plan.'
                 : 'La estructura de la invitación: qué secciones trae y en qué orden.'
           }
           error={state.errors.templateId}

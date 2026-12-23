@@ -1,5 +1,6 @@
 'use client';
 
+import { SINGLE_PRODUCT_PLAN_KEY } from '@/domain/catalog/single-product';
 import { useActionState, useEffect, useState } from 'react';
 import { Alert, Button, Input, Modal, Select, Skeleton } from 'antd';
 import { CUSTOM_PALETTE_KEY } from '@/domain/invitation/custom-palette';
@@ -221,15 +222,19 @@ function EditEventForm({
         </FieldItem>
       </div>
 
-      <FieldItem id="edit-event-plan" label="Plan contratado" error={state.errors.planKey}>
-        <Select
-          size="large"
-          value={planKey || undefined}
-          onChange={choosePlan}
-          style={{ width: '100%' }}
-          options={options.plans.map((plan) => ({ value: plan.key, label: plan.name }))}
-        />
-      </FieldItem>
+      {/* Producto único (`single-product.ts`): un evento que ya está en ese plan no tiene a dónde
+          cambiar. Uno de antes, con otro plan, lo conserva a la vista para poder subirlo. */}
+      {details.planKey !== SINGLE_PRODUCT_PLAN_KEY && (
+        <FieldItem id="edit-event-plan" label="Plan contratado" error={state.errors.planKey}>
+          <Select
+            size="large"
+            value={planKey || undefined}
+            onChange={choosePlan}
+            style={{ width: '100%' }}
+            options={options.plans.map((plan) => ({ value: plan.key, label: plan.name }))}
+          />
+        </FieldItem>
+      )}
 
       <FieldItem
         id="edit-event-template"
