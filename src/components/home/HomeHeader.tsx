@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -10,7 +11,8 @@ import clsx from 'clsx';
 const LINKS_LEFT = [
   ['/#plantillas', 'Plantillas'],
   ['/#como-funciona', 'Así funciona'],
-  ['/#planes', 'Planes'],
+  /* Producto único: la sección de planes es la del precio (`HomePlans`). */
+  IS_SINGLE_PRODUCT ? ['/#precio', 'Precio'] : ['/#planes', 'Planes'],
 ] as const;
 
 /**
@@ -41,7 +43,7 @@ export function HomeHeader({ alwaysSolid = false }: { readonly alwaysSolid?: boo
           : 'bg-transparent text-white',
       )}
     >
-      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:h-20 sm:px-8">
+      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr] px-4 sm:h-20 sm:px-8">
         <nav aria-label="Principal" className="hidden items-center gap-7 text-[12px] tracking-[0.18em] uppercase md:flex">
           {LINKS_LEFT.map(([href, label]) => (
             <a key={href} href={href} className="whitespace-nowrap underline-offset-[6px] hover:underline">
@@ -62,19 +64,19 @@ export function HomeHeader({ alwaysSolid = false }: { readonly alwaysSolid?: boo
             height={487}
             priority
             sizes="180px"
-            className={clsx('h-8 w-auto transition-[filter] duration-500 sm:h-10', !solid && 'h-mark-light')}
+            className={clsx('h-7 w-auto transition-[filter] duration-500 min-[360px]:h-8 sm:h-10', !solid && 'h-mark-light')}
           />
         </Link>
 
-        <div className="col-start-3 flex items-center justify-self-end gap-5 text-[12px] tracking-[0.18em] uppercase">
+        <div className="col-start-2 flex items-center md:col-start-3 justify-self-end gap-3 text-[12px] tracking-[0.1em] uppercase sm:gap-5 sm:tracking-[0.18em]">
           {/* `/acceso` y no `/panel`: decide a dónde va cada sesión (`/panel` o `/admin`). Una
               cuenta de plataforma que entra a `/panel` recibe un 404 a propósito. */}
-          <Link href="/acceso" className="hidden underline-offset-[6px] hover:underline sm:inline">
+          <Link href="/acceso" className="inline-flex min-h-10 items-center underline-offset-[6px] hover:underline">
             Entrar
           </Link>
           <Link
             href="/cotizar"
-            className={clsx('h-button min-h-10 px-5', solid ? 'h-button--wine' : 'h-button--ghost')}
+            className={clsx('h-button min-h-10 px-3.5 sm:px-5', solid ? 'h-button--wine' : 'h-button--ghost')}
           >
             Cotizar
           </Link>

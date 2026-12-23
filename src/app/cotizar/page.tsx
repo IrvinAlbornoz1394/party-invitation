@@ -1,3 +1,4 @@
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { demoStructures, findDemoTemplate } from '@/components/invitation/demo/templates';
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 /** Lo que pasa después de enviar. Tres pasos, los mismos que se cumplen de verdad. */
 const NEXT_STEPS = [
   ['Te escribimos', 'Por WhatsApp, en menos de 24 horas, con las dudas que queden.'],
-  ['Te mandamos la propuesta', 'Con el plan que te conviene y la plantilla que elegiste.'],
+  ['Te mandamos la propuesta', IS_SINGLE_PRODUCT ? 'Con el precio y la plantilla que elegiste.' : 'Con el plan que te conviene y la plantilla que elegiste.'],
   ['La armamos contigo', 'Nos pasas los datos y las fotos y la revisas antes de publicarla.'],
 ] as const;
 
@@ -64,7 +65,8 @@ export default async function QuotePage({
   const [{ plan, plantilla, paleta }, showcase] = await Promise.all([searchParams, browseShowcase.execute()]);
 
   const chosenTemplate = plantilla ? findDemoTemplate(plantilla)?.name : undefined;
-  const chosenPlan = plan ? showcase.plans.find((option) => option.key === plan)?.name : undefined;
+  /* Producto único: no hay plan que nombrar, aunque el enlace viejo traiga `?plan=`. */
+  const chosenPlan = plan && !IS_SINGLE_PRODUCT ? showcase.plans.find((option) => option.key === plan)?.name : undefined;
   /* Solo una paleta del banco: el parámetro llega de la URL y no se enseña ni se guarda texto libre. */
   const chosenPalette = findPalette(paleta);
   const chosen = [chosenTemplate && chosenPalette ? `${chosenTemplate} en ${chosenPalette.name.toLowerCase()}` : chosenTemplate, chosenPlan]
@@ -134,7 +136,7 @@ export default async function QuotePage({
           >
             <QuoteForm
               eventTypes={showcase.eventTypes.map((type) => ({ key: type.key, name: type.name }))}
-              planKey={plan ?? null}
+              planKey={IS_SINGLE_PRODUCT ? null : (plan ?? null)}
               templateKey={plantilla ?? null}
               paletteKey={chosenPalette?.key ?? null}
               action={submitQuoteAction}

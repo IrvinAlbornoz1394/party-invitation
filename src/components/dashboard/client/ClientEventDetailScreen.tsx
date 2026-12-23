@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import { Button } from 'antd';
 import Link from 'next/link';
 import {
@@ -242,10 +243,13 @@ function EventFacts({ event }: { readonly event: EventSummary }) {
             <StatusPill appearance={eventStatus(event.status)} />
           </dd>
         </div>
-        <div>
-          <dt>Plan</dt>
-          <dd className="event-facts__plan">{event.planKey}</dd>
-        </div>
+        {/* Producto único: el cliente no ve planes (`single-product.ts`). */}
+        {!IS_SINGLE_PRODUCT && (
+          <div>
+            <dt>Plan</dt>
+            <dd className="event-facts__plan">{event.planKey}</dd>
+          </div>
+        )}
       </dl>
     </section>
   );

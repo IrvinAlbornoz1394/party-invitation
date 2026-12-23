@@ -13,6 +13,8 @@ import { HomeFooter } from '@/components/home/HomeFooter';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { HomeMotion } from '@/components/home/HomeMotion';
 import { HomePhone } from '@/components/home/HomePhone';
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
+import { HomeIncludes } from '@/components/home/HomeIncludes';
 import { HomePlans } from '@/components/home/HomePlans';
 import { LiveRsvp } from '@/components/home/LiveRsvp';
 import { StepsStack } from '@/components/home/StepsStack';
@@ -47,13 +49,13 @@ const FAQS: readonly Faq[] = [
   },
   {
     question: '¿Cómo confirman su asistencia?',
-    answer:
-      'En Esencial y Plus, el botón de confirmar les abre WhatsApp con el mensaje ya escrito para ti. En Premium confirman en la misma invitación y la respuesta llega a tu panel.',
+    answer: IS_SINGLE_PRODUCT
+      ? 'En la misma invitación: cada familia abre su enlace, dice cuántos van y la respuesta llega a tu panel.'
+      : 'En Esencial y Plus, el botón de confirmar les abre WhatsApp con el mensaje ya escrito para ti. En Premium confirman en la misma invitación y la respuesta llega a tu panel.',
   },
   {
     question: '¿Cómo sé cuántos lugares tiene cada familia?',
-    answer:
-      'En Premium, al dar de alta a cada familia le apartas sus lugares. Al confirmar eligen cuántos van, de uno hasta ese número.',
+    answer: `${IS_SINGLE_PRODUCT ? 'Al' : 'En Premium, al'} dar de alta a cada familia le apartas sus lugares. Al confirmar eligen cuántos van, de uno hasta ese número.`,
   },
   {
     question: '¿Puedo ver las plantillas antes de contratar?',
@@ -66,8 +68,9 @@ const FAQS: readonly Faq[] = [
   },
   {
     question: '¿Cuánto cuesta?',
-    answer:
-      'Depende del plan y de tu celebración. Cuéntanos de tu evento y te mandamos la cotización.',
+    answer: IS_SINGLE_PRODUCT
+      ? 'Es un solo precio, con todo incluido. Cuéntanos de tu evento y te mandamos la cotización.'
+      : 'Depende del plan y de tu celebración. Cuéntanos de tu evento y te mandamos la cotización.',
   },
 ];
 
@@ -166,6 +169,7 @@ export default async function LandingPage({ searchParams }: PageProps) {
               toImage(demoImage(WEDDING_PHOTOS.guests, 1200, 900)),
             ]}
           />
+          <HomeIncludes />
           <HomePlans plans={showcase.plans} images={covers.slice(2, 5)} />
           <HomeFaq items={FAQS} />
           <HomeCta />

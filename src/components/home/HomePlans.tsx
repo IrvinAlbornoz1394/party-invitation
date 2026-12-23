@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import clsx from 'clsx';
 import type { PublicPlan } from '@/application/catalog/browse-showcase';
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import { PlansCarousel } from './PlansCarousel';
 
 const ONLINE_RSVP = 'Confirmación de asistencia en línea';
@@ -15,9 +16,12 @@ interface PlanImage {
  * Los planes, como tres salones para elegir: una foto arriba de cada tarjeta y el plan mayor en
  * vino, un poco más alto, al centro de la fila.
  *
- * El precio es «A medida» porque depende de la celebración: no hay cifras que enseñar. Lo que sí
- * se dice es lo que cambia de verdad entre planes, sacado del catálogo, con la misma lógica que la
+ * Cada tarjeta enseña el precio del catálogo; un plan sin precio fijado dice «A medida». Además
+ * se dice lo que cambia de verdad entre planes, sacado del catálogo, con la misma lógica que la
  * tabla anterior: cómo confirman los invitados y lo que un plan trae y otro no.
+ *
+ * Con el producto único (`single-product.ts`) llega un solo plan y no hay nada que comparar: se
+ * pinta `SingleProduct`, que lo cuenta como una invitación con todo incluido, sin llamarlo plan.
  */
 export function HomePlans({
   plans,
@@ -42,6 +46,9 @@ export function HomePlans({
       </section>
     );
   }
+
+  const [only] = plans;
+  if (IS_SINGLE_PRODUCT && only && plans.length === 1) return <SingleProduct plan={only} image={images[0]} />;
 
   const common = plans.reduce<readonly string[]>(
     (shared, plan) => shared.filter((feature) => plan.features.includes(feature)),
@@ -98,6 +105,76 @@ export function HomePlans({
   );
 }
 
+/**
+ * El producto único: una sola tarjeta en vino, con la foto a un lado y todo lo que incluye.
+ *
+ * No hay comparación ni nombre de plan: se dice «invitación premium» como calidad, no como nivel.
+ * La lista es la del catálogo, completa, porque aquí «qué incluye» es todo el argumento.
+ */
+/** Lo que se lleva quien contrata, en cuatro líneas. El detalle está en `HomeIncludes`. */
+const SUMMARY = [
+  'Tu invitación con todas sus secciones, en la plantilla y los colores que elijas',
+  'Un enlace propio para cada familia, que mandas por WhatsApp',
+  'Confirmaciones en tu panel: quién va y cuántos son',
+  'El álbum con las fotos que suben tus invitados',
+] as const;
+
+function SingleProduct({ plan, image }: { readonly plan: PublicPlan; readonly image: PlanImage | undefined }) {
+  return (
+    <section id="precio" aria-labelledby="precio-titulo" className="bg-(--h-paper-2) px-5 py-20 sm:py-28 md:px-8">
+      <header data-reveal className="text-center">
+        <span className="h-eyebrow">Todo incluido</span>
+        <h2 id="precio-titulo" className="h-heading mt-5 mb-0">
+          Una invitación premium, completa
+        </h2>
+        <p className="mx-auto mt-5 mb-0 max-w-lg text-(--h-muted)">
+          Un solo precio por evento, sin niveles ni extras: la invitación completa y tu panel para mandarla y
+          llevar la cuenta.
+        </p>
+      </header>
+
+      <article
+        data-reveal
+        className="mx-auto mt-12 grid max-w-5xl overflow-hidden rounded-[6px] bg-(--h-wine) text-(--h-wine-ink) shadow-[0_30px_60px_-30px_rgba(74,26,44,0.55)] md:grid-cols-[5fr_6fr]"
+      >
+        {image && (
+          <div data-curtain className="relative aspect-[16/10] w-full overflow-hidden md:aspect-auto md:min-h-full">
+            <Image src={image.url} alt={image.alt} fill sizes="(min-width: 768px) 40vw, 100vw" className="object-cover" />
+          </div>
+        )}
+
+        <div className="flex flex-col p-6 sm:p-9">
+          <h3 className="h-display m-0 text-[2rem]">Tu invitación</h3>
+          <p className="mt-1 mb-0 text-[13px] tracking-[0.18em] text-(--h-gold) uppercase">
+            {planPrice(plan)}
+            {plan.priceCents > 0 && ' por evento'}
+          </p>
+
+          {/* Lo que incluye ya se contó, entero, en la sección de arriba (`HomeIncludes`): aquí
+              va el resumen y el camino de vuelta, no la lista otra vez. */}
+          <ul className="mt-6 mb-0 grid list-none gap-2.5 border-t border-current/15 p-0 pt-6 text-[15px]">
+            {SUMMARY.map((line) => (
+              <li key={line} className="flex gap-2.5">
+                <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rotate-45 bg-(--h-gold)" />
+                {line}
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <Link href="/cotizar" className="h-button h-button--gold">
+              Cotizar mi evento
+            </Link>
+            <a href="#que-incluye" className="text-[14px] underline underline-offset-[6px] hover:text-(--h-gold)">
+              Ver todo lo que incluye
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+  );
+}
+
 interface PlanCardProps {
   readonly plan: PublicPlan;
   readonly index: number;
@@ -106,6 +183,17 @@ interface PlanCardProps {
   readonly common: readonly string[];
   readonly orderClass: string | undefined;
   readonly variant: 'mobile' | 'desktop';
+}
+
+/** El precio en pesos cerrados («$590 MXN»), o «A medida» si el plan aún no tiene precio. */
+function planPrice(plan: PublicPlan): string {
+  if (plan.priceCents <= 0) return 'A medida';
+  const amount = new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: plan.currency,
+    maximumFractionDigits: 0,
+  }).format(plan.priceCents / 100);
+  return `${amount} ${plan.currency}`;
 }
 
 /** Una tarjeta de plan. La misma en las dos listas; en el teléfono sin inclinación 3D. */
@@ -146,7 +234,7 @@ function PlanCard({ plan, index, isFeatured, image, common, orderClass, variant 
         )}
         <h3 className="h-display m-0 text-[2rem]">{plan.name.replace(/^Plan\s+/i, '')}</h3>
         <p className={clsx('mt-1 mb-0 text-[13px] tracking-[0.18em] uppercase', isFeatured ? 'text-(--h-gold)' : 'text-(--h-gold-deep)')}>
-          A medida
+          {planPrice(plan)}
         </p>
         {plan.description && (
           <p className={clsx('mt-4 mb-0 text-[15px]', isFeatured ? 'text-(--h-wine-ink)/85' : 'text-(--h-muted)')}>

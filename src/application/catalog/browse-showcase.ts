@@ -1,3 +1,4 @@
+import { SINGLE_PRODUCT_PLAN_KEY } from '@/domain/catalog/single-product';
 import type {
   BlockSummary,
   CatalogRepository,
@@ -25,9 +26,8 @@ import type {
 /**
  * Un plan, contado como lo cuenta una página de venta: qué incluye, con nombres.
  *
- * El precio **no** viaja. Hoy está a cero en el catálogo porque todavía no se fijó, y una página
- * pública que enseñara «$0» haría más daño que no decir nada. Cuando exista, se añade aquí y la
- * sección de planes lo pinta sin tocar nada más.
+ * El precio viaja tal como está en el catálogo. Un plan a cero es un plan sin precio fijado: la
+ * página no enseña «$0», dice «A medida».
  */
 export interface PublicPlan {
   readonly key: string;
@@ -35,6 +35,9 @@ export interface PublicPlan {
   readonly description: string | null;
   /** Orden jerárquico: el plan superior tiene el rango mayor. */
   readonly rank: number;
+  /** En centavos; 0 significa que aún no tiene precio fijado. */
+  readonly priceCents: number;
+  readonly currency: string;
   /** Los nombres de lo que incluye, en el orden del catálogo. */
   readonly features: readonly string[];
 }
@@ -75,12 +78,16 @@ export class BrowseShowcase {
        */
       plans: catalog.plans
         .filter((plan) => plan.isActive)
+        /* Producto único: la página solo cuenta el plan que se vende (`single-product.ts`). */
+        .filter((plan) => SINGLE_PRODUCT_PLAN_KEY === null || plan.key === SINGLE_PRODUCT_PLAN_KEY)
         .sort((a, b) => a.rank - b.rank)
         .map((plan) => ({
           key: plan.key,
           name: plan.name,
           description: plan.description,
           rank: plan.rank,
+          priceCents: plan.priceCents,
+          currency: plan.currency,
           features: plan.features
             .filter((link) => link.isIncluded)
             .map((link) => featureName.get(link.featureKey))

@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -103,7 +104,7 @@ function HeroCopy() {
       </h1>
       <p className="mx-auto mt-4 mb-0 max-w-[38ch] text-[15px] leading-relaxed text-white/80 lg:mx-0 lg:mt-6 lg:text-[17px]">
         Lugar, hora, vestimenta y confirmación: todo lo que tus invitados necesitan, en una
-        invitación. Y al final, en Premium, un álbum donde todos suben sus fotos de la fiesta.
+        invitación. Y al final,{IS_SINGLE_PRODUCT ? '' : ' en Premium,'} un álbum donde todos suben sus fotos de la fiesta.
       </p>
     </div>
   );

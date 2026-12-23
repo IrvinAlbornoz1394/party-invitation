@@ -177,3 +177,34 @@
   .hw-d4 { animation-delay: 0.5s; }
   .hw-photo { animation: hw-zoom 9s var(--h-ease) both; }
 }
+
+/*
+ * «Qué incluye»: la invitación de muestra recorriéndose dentro del teléfono (`HomeIncludes`).
+ *
+ * La captura mide 6.49 veces su ancho y la pantalla 2.16: recorrerla entera es subirla el 66.7 %
+ * de su propio alto. En el teléfono avanza sola, ida y vuelta. En pantallas anchas, donde el
+ * teléfono queda fijo junto a la lista, avanza con el scroll de la sección si el navegador lo
+ * sabe hacer (`animation-timeline`, sobre el bloque de la lista); si no, se queda con el recorrido automático.
+ */
+.h-includes {
+  view-timeline-name: --h-includes;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes h-includes-reel {
+    0%, 6% { transform: translateY(0); }
+    94%, 100% { transform: translateY(-66.7%); }
+  }
+  .h-includes__reel {
+    animation: h-includes-reel 40s ease-in-out infinite alternate;
+  }
+  @media (min-width: 768px) {
+    @supports (animation-timeline: view()) {
+      .h-includes__reel {
+        animation: h-includes-reel linear both;
+        animation-timeline: --h-includes;
+        /* Del momento en que el teléfono queda fijo al momento en que la lista se acaba. */
+        animation-range: cover 34% cover 60%;
+      }
+    }
+  }
+}

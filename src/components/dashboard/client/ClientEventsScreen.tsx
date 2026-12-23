@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import type { TableProps } from 'antd';
 import type { EventSummary } from '@/domain/events/event-repository';
 import { compareDates, formatDate, formatDaysUntil, isUpcoming, pluralize } from '../format';
@@ -83,13 +84,18 @@ const columns: TableProps<EventSummary>['columns'] = [
       />
     ),
   },
-  {
-    title: 'Plan',
-    dataIndex: 'planKey',
-    key: 'planKey',
-    width: 112,
-    render: (planKey: string) => <CodeCell>{planKey}</CodeCell>,
-  },
+  /* Producto único: el cliente no ve planes (`single-product.ts`). */
+  ...(IS_SINGLE_PRODUCT
+    ? []
+    : [
+        {
+          title: 'Plan',
+          dataIndex: 'planKey',
+          key: 'planKey',
+          width: 112,
+          render: (planKey: string) => <CodeCell>{planKey}</CodeCell>,
+        },
+      ]),
   {
     title: 'Estado',
     dataIndex: 'status',
