@@ -1,25 +1,14 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import {
-  Bebas_Neue,
-  Cinzel,
-  Cormorant_Garamond,
-  Fredoka,
-  Great_Vibes,
-  Kaushan_Script,
-  Poppins,
-  Jost,
-  Manrope,
-  Ms_Madi,
-  Pinyon_Script,
-  Playfair_Display,
-  Sacramento,
-} from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { BRAND_OG_IMAGE } from '@/lib/og';
 
 /**
- * Las fuentes se descargan EN EL BUILD y se sirven desde este dominio.
+ * Las fuentes viven en el repositorio (`./fonts`, subconjunto latino en woff2) y se sirven
+ * desde este dominio. Antes las bajaba `next/font/google` durante el build, y el día que Google
+ * respondió con URLs sin extensión el despliegue de producción falló; con `next/font/local` el
+ * build ya no depende de nadie. Para agregar una, baja su woff2 «latin» de Google Fonts.
  *
  * Antes venían de un `@import url('https://fonts.googleapis.com/...')` en la primera línea
  * de `globals.css`, que es el peor sitio posible para pedirlas: el navegador tiene que bajar
@@ -27,7 +16,7 @@ import { BRAND_OG_IMAGE } from '@/lib/og';
  * Tres viajes encadenados, y mientras tanto la página se pinta con la fuente por defecto del
  * sistema — que es exactamente el "se ve con la tipografía básica".
  *
- * `next/font` resuelve las tres cosas de una vez: descarga en el build, sirve desde el
+ * `next/font` resuelve las tres cosas de una vez: empaqueta el archivo, lo sirve desde el
  * mismo origen y **calcula métricas de la fuente de respaldo** para que al cambiar no se
  * mueva el texto. También quita la dependencia de que Google responda para que el panel se
  * vea bien, y de paso el dato de qué usuario abrió qué página deja de salir hacia fuera.
@@ -46,9 +35,9 @@ import { BRAND_OG_IMAGE } from '@/lib/og';
  * el peso 300 porque las etiquetas de la interfaz van en 400 y los rótulos de sección en 500;
  * el 300 se reserva para los textos largos, donde afina la mancha.
  */
-const jost = Jost({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+const jost = localFont({
+  src: './fonts/jost-300-600.woff2',
+  weight: '300 600',
   variable: '--font-jost',
   display: 'swap',
 });
@@ -65,10 +54,12 @@ const jost = Jost({
  * Por eso aquí solo se cargan pesos ligeros: si el 600 y el 700 no existen, nadie los puede
  * usar por inercia y la marca no se degrada con el tiempo.
  */
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['300', '400', '500'],
-  style: ['normal', 'italic'],
+const cormorant = localFont({
+  src: [
+    { path: './fonts/cormorant-garamond-300-500.woff2', weight: '300 500', style: 'normal' },
+    { path: './fonts/cormorant-garamond-300-500-italic.woff2', weight: '300 500', style: 'italic' },
+  ],
+  adjustFontFallback: 'Times New Roman',
   variable: '--font-cormorant',
   display: 'swap',
 });
@@ -78,8 +69,8 @@ const cormorant = Cormorant_Garamond({
  * `/admin` una fuente decorativa que esa pantalla no pinta es gastar ancho de banda en la
  * petición que más importa. Se descargan igual, pero cuando hacen falta.
  */
-const sacramento = Sacramento({
-  subsets: ['latin'],
+const sacramento = localFont({
+  src: './fonts/sacramento-400.woff2',
   weight: '400',
   variable: '--font-sacramento',
   display: 'swap',
@@ -94,9 +85,9 @@ const sacramento = Sacramento({
  * y formas cerradas, no el geométrico de Jost. Se carga en dos pesos —el de lectura y el de
  * titular— porque un tema que solo cambia el color no cambia de carácter.
  */
-const manrope = Manrope({
-  subsets: ['latin'],
-  weight: ['300', '500', '700'],
+const manrope = localFont({
+  src: './fonts/manrope-300-700.woff2',
+  weight: '300 700',
   variable: '--font-manrope',
   display: 'swap',
   preload: false,
@@ -110,10 +101,12 @@ const manrope = Manrope({
  * que hace bien y hace mejor que nadie: titulares grandes con mucho contraste de trazo, que es
  * exactamente lo que un tema dramático necesita. Solo pesos ligeros, y solo para display.
  */
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '500'],
-  style: ['normal', 'italic'],
+const playfair = localFont({
+  src: [
+    { path: './fonts/playfair-display-400-500.woff2', weight: '400 500', style: 'normal' },
+    { path: './fonts/playfair-display-400-500-italic.woff2', weight: '400 500', style: 'italic' },
+  ],
+  adjustFontFallback: 'Times New Roman',
   variable: '--font-playfair',
   display: 'swap',
   preload: false,
@@ -135,8 +128,8 @@ const playfair = Playfair_Display({
  *
  * Sin precarga, como las demás decorativas: solo la pide la invitación que la usa.
  */
-const pinyon = Pinyon_Script({
-  subsets: ['latin'],
+const pinyon = localFont({
+  src: './fonts/pinyon-script-400.woff2',
   weight: '400',
   variable: '--font-pinyon',
   display: 'swap',
@@ -156,9 +149,9 @@ const pinyon = Pinyon_Script({
  *
  * Sin precarga, como el resto de las decorativas.
  */
-const fredoka = Fredoka({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+const fredoka = localFont({
+  src: './fonts/fredoka-400-700.woff2',
+  weight: '400 700',
   variable: '--font-fredoka',
   display: 'swap',
   preload: false,
@@ -175,8 +168,8 @@ const fredoka = Fredoka({
  *
  * Sin precarga, como el resto de las decorativas.
  */
-const msMadi = Ms_Madi({
-  subsets: ['latin'],
+const msMadi = localFont({
+  src: './fonts/ms-madi-400.woff2',
   weight: '400',
   variable: '--font-msmadi',
   display: 'swap',
@@ -194,16 +187,17 @@ const msMadi = Ms_Madi({
  *
  * Sin precarga, como el resto de las decorativas: solo las pide la invitación que las usa.
  */
-const cinzel = Cinzel({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
+const cinzel = localFont({
+  src: './fonts/cinzel-400-700.woff2',
+  weight: '400 700',
+  adjustFontFallback: 'Times New Roman',
   variable: '--font-cinzel',
   display: 'swap',
   preload: false,
 });
 
-const greatVibes = Great_Vibes({
-  subsets: ['latin'],
+const greatVibes = localFont({
+  src: './fonts/great-vibes-400.woff2',
   weight: '400',
   variable: '--font-greatvibes',
   display: 'swap',
@@ -218,24 +212,28 @@ const greatVibes = Great_Vibes({
  * que ya había aguanta un titular de seis palabras: todas son de trazo fino. Poppins es la
  * geométrica redonda que la acompaña en el texto.
  */
-const kaushan = Kaushan_Script({
-  subsets: ['latin'],
+const kaushan = localFont({
+  src: './fonts/kaushan-script-400.woff2',
   weight: '400',
   variable: '--font-kaushan',
   display: 'swap',
   preload: false,
 });
 
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
+const poppins = localFont({
+  src: [
+    { path: './fonts/poppins-300.woff2', weight: '300', style: 'normal' },
+    { path: './fonts/poppins-400.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/poppins-500.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/poppins-600.woff2', weight: '600', style: 'normal' },
+  ],
   variable: '--font-poppins',
   display: 'swap',
   preload: false,
 });
 
-const bebas = Bebas_Neue({
-  subsets: ['latin'],
+const bebas = localFont({
+  src: './fonts/bebas-neue-400.woff2',
   weight: '400',
   variable: '--font-bebas',
   display: 'swap',

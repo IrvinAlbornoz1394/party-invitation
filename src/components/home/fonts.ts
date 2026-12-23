@@ -1,4 +1,4 @@
-import { DM_Serif_Display } from 'next/font/google';
+import localFont from 'next/font/local';
 
 /**
  * La didona de la portada: titulares en versales y la palabra gigante del arco.
@@ -7,10 +7,12 @@ import { DM_Serif_Display } from 'next/font/google';
  * filetes se rompan. El texto corrido usa Jost, que ya carga `app/layout.tsx` para las
  * invitaciones, y la caligrafía de los rótulos, Great Vibes, también de allí.
  */
-export const homeDisplay = DM_Serif_Display({
-  subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
+export const homeDisplay = localFont({
+  src: [
+    { path: '../../app/fonts/dm-serif-display-400.woff2', weight: '400', style: 'normal' },
+    { path: '../../app/fonts/dm-serif-display-400-italic.woff2', weight: '400', style: 'italic' },
+  ],
+  adjustFontFallback: 'Times New Roman',
   variable: '--font-home-display',
   display: 'swap',
 });
