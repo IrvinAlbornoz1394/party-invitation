@@ -13,15 +13,19 @@ import { INITIAL_QUOTE_STATE } from './form-state';
 import { submitQuoteAction } from './actions';
 
 export const metadata: Metadata = {
-  title: 'Pedir información · MiEvento',
+  title: IS_SINGLE_PRODUCT
+    ? 'Pide tu invitación digital para boda o XV años · MiEvento'
+    : 'Cotiza tu invitación digital para boda o XV años · MiEvento',
   description:
-    'Cuéntanos qué celebras y te escribimos por WhatsApp con una propuesta para tu invitación.',
+    'Cuéntanos qué celebras y te escribimos por WhatsApp para armar tu invitación digital.',
+  // Llega con `?plantilla=…` desde cada plantilla: la canónica es la página sin parámetros.
+  alternates: { canonical: '/cotizar' },
 };
 
 /** Lo que pasa después de enviar. Tres pasos, los mismos que se cumplen de verdad. */
 const NEXT_STEPS = [
   ['Te escribimos', 'Por WhatsApp, en menos de 24 horas, con las dudas que queden.'],
-  ['Te mandamos la propuesta', IS_SINGLE_PRODUCT ? 'Con el precio y la plantilla que elegiste.' : 'Con el plan que te conviene y la plantilla que elegiste.'],
+  [IS_SINGLE_PRODUCT ? 'Confirmamos tu pedido' : 'Te mandamos la propuesta', IS_SINGLE_PRODUCT ? 'Con la plantilla que elegiste y la forma de pago.' : 'Con el plan que te conviene y la plantilla que elegiste.'],
   ['La armamos contigo', 'Nos pasas los datos y las fotos y la revisas antes de publicarla.'],
 ] as const;
 
@@ -99,8 +103,8 @@ export default async function QuotePage({
               Cuéntanos qué celebras
             </h1>
             <p className="mx-auto mt-4 mb-0 max-w-[40ch] text-[15.5px] leading-relaxed text-(--h-wine-ink)/80 lg:mx-0 lg:text-[16.5px]">
-              Con dos datos nos basta para escribirte. Lo demás nos ayuda a llegar con una propuesta
-              en lugar de con más preguntas.
+              Con dos datos nos basta para escribirte. Lo demás nos ayuda a llegar con tu invitación
+              encaminada en lugar de con más preguntas.
             </p>
 
             {chosen && (

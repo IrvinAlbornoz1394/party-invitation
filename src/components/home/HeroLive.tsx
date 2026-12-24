@@ -85,22 +85,31 @@ export function HeroLive({ photos }: { readonly photos: { readonly boda: HomeIma
 function HeroCopy() {
   return (
     <div className="text-center [grid-area:copy] lg:self-end lg:text-left">
-      <div className="flex items-center justify-center gap-3 lg:justify-start">
-        <Image
-          src="/brand/isologo.png"
-          alt=""
-          width={851}
-          height={693}
-          sizes="48px"
-          className="h-mark-light h-auto w-9 opacity-90 lg:w-11"
-        />
-        <span className="text-[11px] tracking-[0.3em] text-white/80 uppercase">Bodas y XV años</span>
-      </div>
-      <h1
-        id="inicio-titulo"
-        className="h-display mx-auto mt-5 mb-0 max-w-[14ch] text-[clamp(2.25rem,9.4vw,4.6rem)] text-balance lg:mx-0 lg:mt-6"
-      >
-        Invita hoy. Revive la fiesta mañana.
+      {/*
+        El título es uno solo y lleva las dos líneas: la de arriba dice qué es esto con las
+        palabras con que se busca («invitaciones digitales para bodas y XV años») y la grande es
+        el lema. Separadas, el buscador leería como título de la página una frase que no nombra
+        el producto.
+      */}
+      <h1 id="inicio-titulo" className="m-0 font-[family-name:inherit] text-[length:inherit] leading-[inherit] font-normal tracking-normal">
+        <span className="flex items-center justify-center gap-3 lg:justify-start">
+          <Image
+            src="/brand/isologo.png"
+            alt=""
+            width={851}
+            height={693}
+            sizes="48px"
+            className="h-mark-light h-auto w-9 opacity-90 lg:w-11"
+          />
+          <span className="text-left text-[11px] leading-snug tracking-[0.24em] text-white/80 uppercase">
+            Invitaciones digitales <span className="whitespace-nowrap">para bodas y XV años</span>
+          </span>
+        </span>
+        <span
+          className="h-display block mx-auto mt-5 mb-0 max-w-[14ch] text-[clamp(2.25rem,9.4vw,4.6rem)] text-balance lg:mx-0 lg:mt-6"
+        >
+          Invita hoy. Revive la fiesta mañana.
+        </span>
       </h1>
       <p className="mx-auto mt-4 mb-0 max-w-[38ch] text-[15px] leading-relaxed text-white/80 lg:mx-0 lg:mt-6 lg:text-[17px]">
         Lugar, hora, vestimenta y confirmación: todo lo que tus invitados necesitan, en una

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import localFont from 'next/font/local';
 import './globals.css';
 import { BRAND_OG_IMAGE } from '@/lib/og';
+import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 /**
  * Las fuentes viven en el repositorio (`./fonts`, subconjunto latino en woff2) y se sirven
@@ -258,21 +259,19 @@ const fontVariables = [
   .map((font) => font.variable)
   .join(' ');
 
-/**
- * Base para resolver las URLs absolutas que exige Open Graph. Sin esto, las
- * imágenes de preview salen relativas y WhatsApp no las carga.
- */
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  // En Vercel, si falta la variable, el dominio de producción que Vercel expone por su cuenta.
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'http://localhost:3001');
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  // Base de las URLs absolutas que exigen Open Graph y la URL canónica.
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  /*
+   * La comprobación de propiedad de Google Search Console: el código que da Google al elegir
+   * «etiqueta HTML» va en la variable `GOOGLE_SITE_VERIFICATION`. Sin ella no se pinta nada.
+   */
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   title: {
-    default: 'Invitaciones digitales',
+    default: 'Invitaciones digitales para bodas y XV años · MiEvento',
     // Cada invitación define su propio título; esto solo da el sufijo de marca.
     template: '%s',
   },
@@ -283,9 +282,10 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'es_MX',
-    siteName: 'MiEvento',
+    siteName: SITE_NAME,
     title: 'MiEvento · Invitaciones digitales',
     description: 'Invitaciones digitales para bodas y XV años.',
+    url: '/',
     images: [BRAND_OG_IMAGE],
   },
   twitter: { card: 'summary_large_image', images: [BRAND_OG_IMAGE.url] },

@@ -23,17 +23,27 @@ import type { ShowcaseTemplate } from '@/components/home/types';
 import '@/components/home/home.css';
 import { browseShowcase } from '@/infrastructure/container';
 import { BRAND_OG_IMAGE } from '@/lib/og';
+import { SITE_NAME, absoluteUrl, jsonLd } from '@/lib/site';
+
+const DESCRIPTION =
+  'Invitaciones digitales para bodas y XV años: se abren desde WhatsApp, tus invitados confirman en línea y al final suben sus fotos a un álbum.';
 
 export const metadata: Metadata = {
-  title: 'MiEvento · Invitaciones digitales que además organizan tu fiesta',
-  description:
-    'Invitaciones digitales para bodas y XV años. Cada familia confirma desde su propio enlace y tú ves la cuenta en tu panel.',
+  /*
+   * Lo que se busca va primero y la marca al final: es el texto azul del resultado, y Google lo
+   * corta hacia los 60 caracteres.
+   */
+  title: 'Invitaciones digitales para bodas y XV años · MiEvento',
+  description: DESCRIPTION,
+  // La portada también recibe `?acceso=…` de los rebotes: la canónica es siempre la raíz.
+  alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     locale: 'es_MX',
-    title: 'MiEvento · Invitaciones digitales',
-    description: 'Tu invitación sabe quién va: diseño de invitación y panel de confirmaciones.',
-    siteName: 'MiEvento',
+    url: '/',
+    title: 'Invitaciones digitales para bodas y XV años',
+    description: 'Tu invitación sabe quién va: diseño de invitación, confirmaciones en línea y álbum de fotos.',
+    siteName: SITE_NAME,
     images: [BRAND_OG_IMAGE],
   },
 };
@@ -42,6 +52,8 @@ export const metadata: Metadata = {
  * Las preguntas. Cada respuesta dice solo lo que el producto hace hoy: la diferencia entre
  * WhatsApp y confirmación en línea sale de cómo están armados los planes en el catálogo.
  */
+const PRICE_QUESTION = '¿Cuánto cuesta?';
+
 const FAQS: readonly Faq[] = [
   {
     question: '¿Mis invitados tienen que descargar algo?',
@@ -67,9 +79,9 @@ const FAQS: readonly Faq[] = [
     answer: 'Hoy hacemos invitaciones para bodas y para XV años.',
   },
   {
-    question: '¿Cuánto cuesta?',
+    question: PRICE_QUESTION,
     answer: IS_SINGLE_PRODUCT
-      ? 'Es un solo precio, con todo incluido. Cuéntanos de tu evento y te mandamos la cotización.'
+      ? 'Es un solo precio por evento, con todo incluido: la invitación, las confirmaciones en línea, tu panel y el álbum de fotos.'
       : 'Depende del plan y de tu celebración. Cuéntanos de tu evento y te mandamos la cotización.',
   },
 ];
@@ -143,8 +155,78 @@ export default async function LandingPage({ searchParams }: PageProps) {
     xv: toImage(demoImage(QUINCE_PHOTOS.night, 2200, 1400)),
   };
 
+  /*
+   * Datos estructurados: le dicen al buscador, sin que tenga que deducirlo del texto, quién
+   * publica la página, qué se vende y a qué precio, y cuáles son las preguntas frecuentes. Todo
+   * sale de lo mismo que se pinta: el precio del catálogo y las preguntas de `FAQS`.
+   */
+  const product = showcase.plans.length === 1 ? showcase.plans[0] : undefined;
+  /* La respuesta del precio dice la cifra del catálogo: escrita a mano se quedaría vieja. */
+  const priceLabel =
+    product && product.priceCents > 0
+      ? `${new Intl.NumberFormat('es-MX', { style: 'currency', currency: product.currency, maximumFractionDigits: 0 }).format(product.priceCents / 100)} ${product.currency}`
+      : null;
+  const faqs: readonly Faq[] = priceLabel
+    ? FAQS.map((faq) =>
+        faq.question === PRICE_QUESTION
+          ? { ...faq, answer: `${priceLabel} por evento, con todo incluido: la invitación, las confirmaciones en línea, tu panel y el álbum de fotos.` }
+          : faq,
+      )
+    : FAQS;
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': absoluteUrl('/#organizacion'),
+        name: SITE_NAME,
+        url: absoluteUrl('/'),
+        logo: absoluteUrl('/brand/logo.png'),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': absoluteUrl('/#sitio'),
+        name: SITE_NAME,
+        url: absoluteUrl('/'),
+        inLanguage: 'es-MX',
+        publisher: { '@id': absoluteUrl('/#organizacion') },
+      },
+      {
+        '@type': 'Service',
+        '@id': absoluteUrl('/#servicio'),
+        name: 'Invitaciones digitales para bodas y XV años',
+        serviceType: 'Invitación digital',
+        description: DESCRIPTION,
+        provider: { '@id': absoluteUrl('/#organizacion') },
+        areaServed: { '@type': 'Country', name: 'México' },
+        image: absoluteUrl(BRAND_OG_IMAGE.url),
+        ...(product && product.priceCents > 0
+          ? {
+              offers: {
+                '@type': 'Offer',
+                price: (product.priceCents / 100).toFixed(2),
+                priceCurrency: product.currency,
+                url: absoluteUrl('/cotizar'),
+                availability: 'https://schema.org/InStock',
+              },
+            }
+          : {}),
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': absoluteUrl('/#preguntas'),
+        mainEntity: faqs.map((faq) => ({
+          '@type': 'Question',
+          name: faq.question,
+          acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+        })),
+      },
+    ],
+  };
+
   return (
     <HomeCoupleProvider>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <div className={`home min-h-svh ${homeDisplay.variable}`}>
         <HomeWelcome photos={heroPhotos} />
         <HomeMotion />
@@ -171,7 +253,7 @@ export default async function LandingPage({ searchParams }: PageProps) {
           />
           <HomeIncludes />
           <HomePlans plans={showcase.plans} images={covers.slice(2, 5)} />
-          <HomeFaq items={FAQS} />
+          <HomeFaq items={faqs} />
           <HomeCta />
         </main>
 
