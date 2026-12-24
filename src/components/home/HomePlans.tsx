@@ -163,7 +163,7 @@ function SingleProduct({ plan, image }: { readonly plan: PublicPlan; readonly im
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <Link href="/cotizar" className="h-button h-button--gold">
-              Cotizar mi evento
+              Quiero la mía
             </Link>
             <a href="#que-incluye" className="text-[14px] underline underline-offset-[6px] hover:text-(--h-gold)">
               Ver todo lo que incluye

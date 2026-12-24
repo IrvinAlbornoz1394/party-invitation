@@ -78,7 +78,7 @@ export function HomeHeader({ alwaysSolid = false }: { readonly alwaysSolid?: boo
             href="/cotizar"
             className={clsx('h-button min-h-10 px-3.5 sm:px-5', solid ? 'h-button--wine' : 'h-button--ghost')}
           >
-            Cotizar
+            {IS_SINGLE_PRODUCT ? 'Contratar' : 'Cotizar'}
           </Link>
         </div>
       </div>

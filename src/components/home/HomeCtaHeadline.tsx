@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import { formatLongDate, useCouple } from './couple';
 
 /**
@@ -18,7 +19,9 @@ export function HomeCtaHeadline() {
           ¿Planeas tu boda o tus XV?
         </h2>
         <p className="mt-5 mb-0 max-w-[40ch] text-[16px] leading-relaxed text-(--h-wine-ink)/80 sm:text-[17px]">
-          Cuéntanos de tu evento y te mandamos la cotización con la plantilla que elijas.
+          {IS_SINGLE_PRODUCT
+            ? 'Cuéntanos de tu evento y te escribimos por WhatsApp para armarla con la plantilla que elijas.'
+            : 'Cuéntanos de tu evento y te mandamos la cotización con la plantilla que elijas.'}
         </p>
       </>
     );
@@ -36,7 +39,9 @@ export function HomeCtaHeadline() {
         {date && daysLeft > 0
           ? `Faltan ${daysLeft} ${daysLeft === 1 ? 'día' : 'días'} para el ${formatLongDate(date)}. `
           : ''}
-        Cuéntanos de tu evento y te mandamos la cotización con la plantilla que elijas.
+        {IS_SINGLE_PRODUCT
+          ? 'Cuéntanos de tu evento y te escribimos por WhatsApp para armarla con la plantilla que elijas.'
+          : 'Cuéntanos de tu evento y te mandamos la cotización con la plantilla que elijas.'}
       </p>
     </>
   );

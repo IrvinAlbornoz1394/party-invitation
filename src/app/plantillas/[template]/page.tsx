@@ -26,14 +26,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!found) return { title: 'Plantilla no encontrada · MiEvento' };
 
+  /* «Invitación digital para boda · Mirador»: lo que se busca primero, el nombre después. */
+  const title = `Invitación digital para ${found.eventTypeName === 'Boda' ? 'boda' : found.eventTypeName} · Plantilla ${found.name}`;
+  const description = `${found.tagline} Ábrela completa y cámbiale colores y secciones antes de pedir la tuya.`;
+
   return {
-    title: `${found.eventTypeName} · ${found.name} — Plantilla de MiEvento`,
-    description: found.tagline,
+    title: `${title} · MiEvento`,
+    description,
+    alternates: { canonical: `/plantillas/${found.key}` },
     openGraph: {
       type: 'website',
       locale: 'es_MX',
-      title: `Plantilla ${found.name} para ${found.eventTypeName}`,
-      description: found.tagline,
+      url: `/plantillas/${found.key}`,
+      siteName: 'MiEvento',
+      title,
+      description,
       images: [{ url: found.cover.url }],
     },
   };
