@@ -43,6 +43,13 @@ const PANEL = [
 /** La plantilla que se recorre: la misma de muestra que enseña el resto de la portada. */
 const REEL = 'mirador';
 
+/** En qué se adapta la invitación. Solo lo que el producto permite hoy. */
+const ADAPTS = [
+  ['Tú eliges qué se muestra', 'Enciendes las secciones que van con tu fiesta y apagas las que no.'],
+  ['Cada sección se intercambia', 'Una misma sección tiene varios diseños: cambias uno por otro sin rehacer nada.'],
+  ['Con tu estilo', 'La plantilla y la paleta de colores las eliges tú.'],
+] as const;
+
 export function HomeIncludes() {
   return (
     <section id="que-incluye" aria-labelledby="que-incluye-titulo" className="bg-(--h-paper)">
@@ -53,10 +60,21 @@ export function HomeIncludes() {
             Todo esto va en tu invitación
           </h2>
           <p className="mx-auto mt-5 mb-0 max-w-[46ch] text-(--h-muted)">
-            Catorce secciones, de la portada al último mensaje, con la plantilla y los colores que elijas. Usas las
-            que quieras y escondes las que no.
+            Catorce secciones, de la portada al último mensaje. No tienes que usarlas todas ni dejarlas como
+            vienen: la invitación se adapta a ti.
           </p>
         </header>
+
+        {/* Lo que se puede cambiar, dicho antes de la lista: quien la lee entera sin saberlo cree
+            que las catorce son obligatorias. Cada punto es algo que el editor hace hoy. */}
+        <ul data-reveal className="mx-auto mt-10 mb-0 grid max-w-4xl list-none gap-6 p-0 sm:grid-cols-3 sm:gap-8">
+          {ADAPTS.map(([title, text]) => (
+            <li key={title} className="border-t border-(--h-line) pt-4 text-center sm:text-left">
+              <span className="block text-[12px] tracking-[0.2em] text-(--h-wine) uppercase">{title}</span>
+              <span className="mt-2 block text-[15px] leading-relaxed text-(--h-muted)">{text}</span>
+            </li>
+          ))}
+        </ul>
 
         <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] md:items-start md:gap-16 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:gap-24">
           <div className="mx-auto w-[min(62vw,15rem)] md:sticky md:top-28 md:w-full">

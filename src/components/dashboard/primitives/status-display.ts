@@ -9,6 +9,7 @@
  * quien diera soporte tendría que traducir mentalmente entre lo que ve el cliente y lo que
  * ve la plataforma.
  */
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 
 /**
  * El tono es semántico, no un color: quien escribe una pantalla dice «esto es positivo», no
@@ -65,7 +66,8 @@ const USER_STATUS: Record<string, StatusAppearance> = {
 const PROSPECT_STATUS: Record<string, StatusAppearance> = {
   new: { label: 'Nueva', tone: 'pending' },
   contacted: { label: 'Contactada', tone: 'neutral' },
-  quoted: { label: 'Cotizada', tone: 'neutral' },
+  // Con precio fijo no se cotiza: la etapa es «ya le mandamos la información y cómo pagar».
+  quoted: { label: IS_SINGLE_PRODUCT ? 'Informada' : 'Cotizada', tone: 'neutral' },
   won: { label: 'Cliente', tone: 'positive' },
   // «Descartada» y no «Perdida»: describe lo que alguien hizo —cerrarla— en vez de un juicio
   // sobre el resultado, y es la misma palabra que lleva el botón que la cierra.

@@ -206,7 +206,7 @@ export default async function LandingPage({ searchParams }: PageProps) {
                 '@type': 'Offer',
                 price: (product.priceCents / 100).toFixed(2),
                 priceCurrency: product.currency,
-                url: absoluteUrl('/cotizar'),
+                url: absoluteUrl('/pedir'),
                 availability: 'https://schema.org/InStock',
               },
             }

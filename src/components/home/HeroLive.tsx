@@ -129,7 +129,7 @@ function HeroActions() {
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-center [grid-area:form] lg:mx-0 lg:items-start lg:self-start">
       <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-        <Link href="/cotizar" className="h-button h-button--gold">
+        <Link href="/pedir" className="h-button h-button--gold">
           Quiero la mía
         </Link>
         <a href="#plantillas" className="h-button h-button--ghost text-white">

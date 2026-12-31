@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import clsx from 'clsx';
 
-/* Con la ruta delante (`/#…`) para que sirvan también desde `/cotizar`; en la portada el
+/* Con la ruta delante (`/#…`) para que sirvan también desde `/pedir`; en la portada el
    navegador lo trata como un salto dentro de la misma página. */
 const LINKS_LEFT = [
   ['/#plantillas', 'Plantillas'],
@@ -20,7 +20,7 @@ const LINKS_LEFT = [
  * portada se va, se vuelve papel con el logotipo a color. Así el logo nunca queda vino sobre
  * una foto oscura ni blanco sobre el papel.
  *
- * En las páginas sin portada de foto (`/cotizar`) va `alwaysSolid`: papel desde el principio.
+ * En las páginas sin portada de foto (`/pedir`) va `alwaysSolid`: papel desde el principio.
  */
 export function HomeHeader({ alwaysSolid = false }: { readonly alwaysSolid?: boolean } = {}) {
   const [scrolled, setScrolled] = useState(false);
@@ -75,7 +75,7 @@ export function HomeHeader({ alwaysSolid = false }: { readonly alwaysSolid?: boo
             Entrar
           </Link>
           <Link
-            href="/cotizar"
+            href="/pedir"
             className={clsx('h-button min-h-10 px-3.5 sm:px-5', solid ? 'h-button--wine' : 'h-button--ghost')}
           >
             {IS_SINGLE_PRODUCT ? 'Contratar' : 'Cotizar'}

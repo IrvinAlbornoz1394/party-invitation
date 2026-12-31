@@ -6,7 +6,7 @@ import { absoluteUrl } from '@/lib/site';
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: absoluteUrl('/'), changeFrequency: 'weekly', priority: 1 },
-    { url: absoluteUrl('/cotizar'), changeFrequency: 'monthly', priority: 0.8 },
+    { url: absoluteUrl('/pedir'), changeFrequency: 'monthly', priority: 0.8 },
     ...DEMO_TEMPLATES.map((template) => ({
       url: absoluteUrl(`/plantillas/${template.key}`),
       changeFrequency: 'monthly' as const,
