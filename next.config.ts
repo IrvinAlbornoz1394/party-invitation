@@ -79,6 +79,14 @@ const nextConfig: NextConfig = {
   },
   // El header Server delata la infraestructura sin dar ningún beneficio.
   poweredByHeader: false,
+  /*
+   * El formulario público se llamaba `/cotizar` cuando había tres planes y el precio dependía de
+   * cuál convenía. Con precio fijo ya no se cotiza nada: se pide la invitación. Los enlaces viejos
+   * que anden por WhatsApp siguen llegando, con sus parámetros.
+   */
+  async redirects() {
+    return [{ source: '/cotizar', destination: '/pedir', permanent: true }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

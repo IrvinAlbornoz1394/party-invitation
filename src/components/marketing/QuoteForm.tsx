@@ -46,6 +46,8 @@ export function QuoteForm({
   paletteKey = null,
   action,
   initialState,
+  askGuestRange = true,
+  submitLabel = 'Enviar solicitud',
 }: {
   /** La paleta con la que estaba viendo la plantilla, si cambió la original. */
   readonly paletteKey?: string | null;
@@ -54,6 +56,9 @@ export function QuoteForm({
   readonly templateKey: string | null;
   readonly action: (state: QuoteState, formData: FormData) => Promise<QuoteState>;
   readonly initialState: QuoteState;
+  /** El rango de invitados solo servía para decidir el plan: con producto único no se pregunta. */
+  readonly askGuestRange?: boolean;
+  readonly submitLabel?: string;
 }) {
   const [state, formAction, isPending] = useActionState(action, initialState);
   const fromHome = useHomeCouple(eventTypes);
@@ -147,7 +152,7 @@ export function QuoteForm({
 
       {/*
         No hay columna para esto en la tabla: la acción lo antepone al mensaje como
-        «Festejados: …». Ver `app/cotizar/actions.ts`.
+        «Festejados: …». Ver `app/pedir/actions.ts`.
       */}
       <Field
         name="celebrantNames"
@@ -157,6 +162,7 @@ export function QuoteForm({
         defaultValue={fromHome?.names}
       />
 
+      {askGuestRange && (
       <label className="grid content-start gap-2">
         <span className={LABEL}>Cuántos invitados, más o menos</span>
         {/*
@@ -172,6 +178,7 @@ export function QuoteForm({
           <option value="mas-200">Más de 200</option>
         </select>
       </label>
+      )}
 
       <label className="grid content-start gap-2">
         <span className={LABEL}>
@@ -181,7 +188,7 @@ export function QuoteForm({
       </label>
 
       <button type="submit" disabled={isPending} className="h-button h-button--wine mt-2 w-full disabled:opacity-60 sm:w-auto sm:justify-self-start sm:px-10">
-        {isPending ? 'Enviando…' : 'Enviar solicitud'}
+        {isPending ? 'Enviando…' : submitLabel}
       </button>
 
       <p className="m-0 text-[13px] leading-relaxed text-(--h-muted)">

@@ -70,7 +70,7 @@ export function StepsStack({ photos }: { readonly photos: readonly HomeImage[] }
       </ol>
 
       <div className="flex justify-center px-5 pb-20 sm:pb-28">
-        <Link href="/cotizar" className="h-button h-button--wine">
+        <Link href="/pedir" className="h-button h-button--wine">
           Empezar con mi evento
         </Link>
       </div>

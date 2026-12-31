@@ -1,5 +1,6 @@
 'use client';
 
+import { IS_SINGLE_PRODUCT } from '@/domain/catalog/single-product';
 import { useActionState, useState } from 'react';
 import { Alert, Button, Input, Segmented, Select } from 'antd';
 import Link from 'next/link';
@@ -676,7 +677,7 @@ function StatusPicker() {
         onChange={(value?: string) => setStatus(value)}
         options={[
           { value: 'contacted', label: 'Contactada' },
-          { value: 'quoted', label: 'Cotizada' },
+          { value: 'quoted', label: IS_SINGLE_PRODUCT ? 'Informada' : 'Cotizada' },
         ]}
       />
       <input type="hidden" name="status" value={status ?? ''} />

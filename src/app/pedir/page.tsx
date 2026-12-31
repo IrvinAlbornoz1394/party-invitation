@@ -19,13 +19,13 @@ export const metadata: Metadata = {
   description:
     'Cuéntanos qué celebras y te escribimos por WhatsApp para armar tu invitación digital.',
   // Llega con `?plantilla=…` desde cada plantilla: la canónica es la página sin parámetros.
-  alternates: { canonical: '/cotizar' },
+  alternates: { canonical: '/pedir' },
 };
 
 /** Lo que pasa después de enviar. Tres pasos, los mismos que se cumplen de verdad. */
 const NEXT_STEPS = [
   ['Te escribimos', 'Por WhatsApp, en menos de 24 horas, con las dudas que queden.'],
-  [IS_SINGLE_PRODUCT ? 'Confirmamos tu pedido' : 'Te mandamos la propuesta', IS_SINGLE_PRODUCT ? 'Con la plantilla que elegiste y la forma de pago.' : 'Con el plan que te conviene y la plantilla que elegiste.'],
+  [IS_SINGLE_PRODUCT ? 'Confirmamos tu pedido' : 'Te mandamos la propuesta', IS_SINGLE_PRODUCT ? 'Con la plantilla que elegiste y cómo se paga.' : 'Con el plan que te conviene y la plantilla que elegiste.'],
   ['La armamos contigo', 'Nos pasas los datos y las fotos y la revisas antes de publicarla.'],
 ] as const;
 
@@ -77,6 +77,12 @@ export default async function QuotePage({
     .filter(Boolean)
     .join(' · ');
 
+  const product = IS_SINGLE_PRODUCT && showcase.plans.length === 1 ? showcase.plans[0] : undefined;
+  const price =
+    product && product.priceCents > 0
+      ? `${new Intl.NumberFormat('es-MX', { style: 'currency', currency: product.currency, maximumFractionDigits: 0 }).format(product.priceCents / 100)} ${product.currency}`
+      : null;
+
   const footerTemplates = demoStructures()
     .slice(0, 6)
     .map((structure) => ({ name: structure.name, href: `/plantillas/${structure.entryKey}` }));
@@ -98,7 +104,7 @@ export default async function QuotePage({
               priority
               className="h-mark-cream mx-auto h-auto w-16 opacity-90 lg:mx-0 lg:w-20"
             />
-            <span className="h-eyebrow h-eyebrow--dark mt-6">Pedir información</span>
+            <span className="h-eyebrow h-eyebrow--dark mt-6">{IS_SINGLE_PRODUCT ? 'Pide tu invitación' : 'Pedir información'}</span>
             <h1 className="h-display mt-5 mb-0 text-[clamp(2.2rem,8vw,3.6rem)] text-balance">
               Cuéntanos qué celebras
             </h1>
@@ -106,6 +112,14 @@ export default async function QuotePage({
               Con dos datos nos basta para escribirte. Lo demás nos ayuda a llegar con tu invitación
               encaminada en lugar de con más preguntas.
             </p>
+
+            {/* Precio fijo: se dice aquí mismo, para que nadie escriba solo a preguntar cuánto es. */}
+            {price && (
+              <p className="mx-auto mt-6 mb-0 max-w-[40ch] text-[15px] leading-relaxed lg:mx-0">
+                <span className="h-display text-[1.9rem] leading-none text-(--h-gold)">{price}</span>{' '}
+                <span className="text-(--h-wine-ink)/80">por evento, con todo incluido.</span>
+              </p>
+            )}
 
             {chosen && (
               <p className="mx-auto mt-6 mb-0 inline-flex max-w-full items-center gap-2 rounded-full bg-(--h-wine-ink)/10 px-4 py-2 text-[13px] tracking-[0.08em] lg:mx-0">
@@ -141,6 +155,8 @@ export default async function QuotePage({
             <QuoteForm
               eventTypes={showcase.eventTypes.map((type) => ({ key: type.key, name: type.name }))}
               planKey={IS_SINGLE_PRODUCT ? null : (plan ?? null)}
+              askGuestRange={!IS_SINGLE_PRODUCT}
+              submitLabel={IS_SINGLE_PRODUCT ? 'Pedir mi invitación' : 'Enviar solicitud'}
               templateKey={plantilla ?? null}
               paletteKey={chosenPalette?.key ?? null}
               action={submitQuoteAction}

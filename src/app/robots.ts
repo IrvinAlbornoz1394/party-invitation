@@ -3,7 +3,7 @@ import { absoluteUrl } from '@/lib/site';
 
 /**
  * Qué puede recorrer un buscador. Lo público es la portada, las plantillas y el formulario de
- * cotización; el resto son paneles con sesión o enlaces privados. Las invitaciones de cada
+ * pedido; el resto son paneles con sesión o enlaces privados. Las invitaciones de cada
  * evento no se listan aquí: ya llevan `noindex` en su propia página, y nombrar su ruta no
  * aporta nada.
  */

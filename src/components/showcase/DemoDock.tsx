@@ -64,7 +64,7 @@ export function DemoDock({
   const currentColors = chosenPalette?.colors ?? palette.original;
   /* La paleta viaja con la solicitud, igual que la plantilla: «Silk en talavera» es lo que le
      gustó, y es lo que quien atiende necesita saber. */
-  const quoteHref = `/cotizar?plantilla=${template.key}${chosenPalette ? `&paleta=${chosenPalette.key}` : ''}`;
+  const quoteHref = `/pedir?plantilla=${template.key}${chosenPalette ? `&paleta=${chosenPalette.key}` : ''}`;
 
   /* El foco vuelve al botón solo al cerrar con teclado: tras un toque en la X, un anillo en el
      botón de la barra parece una selección. */

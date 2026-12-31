@@ -39,7 +39,7 @@ export function HomeCta() {
         />
         <HomeCtaHeadline />
         <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row">
-          <Link href="/cotizar" className="h-button h-button--gold">
+          <Link href="/pedir" className="h-button h-button--gold">
             {IS_SINGLE_PRODUCT ? 'Quiero la mía' : 'Cotizar mi evento'}
           </Link>
           <a href="#plantillas" className="h-button h-button--ghost">

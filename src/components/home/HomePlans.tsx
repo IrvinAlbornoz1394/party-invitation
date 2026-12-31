@@ -40,7 +40,7 @@ export function HomePlans({
         <p className="mx-auto mt-5 mb-0 max-w-md text-(--h-muted)">
           Cuéntanos de tu evento y te mandamos los planes con su precio.
         </p>
-        <Link href="/cotizar" className="h-button h-button--wine mt-8">
+        <Link href="/pedir" className="h-button h-button--wine mt-8">
           Cotizar mi evento
         </Link>
       </section>
@@ -162,7 +162,7 @@ function SingleProduct({ plan, image }: { readonly plan: PublicPlan; readonly im
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link href="/cotizar" className="h-button h-button--gold">
+            <Link href="/pedir" className="h-button h-button--gold">
               Quiero la mía
             </Link>
             <a href="#que-incluye" className="text-[14px] underline underline-offset-[6px] hover:text-(--h-gold)">
@@ -263,7 +263,7 @@ function PlanCard({ plan, index, isFeatured, image, common, orderClass, variant 
         {/* En el carrusel las tarjetas miden lo mismo: el botón baja al fondo de cada una. */}
         {variant === 'mobile' && <div aria-hidden="true" className="min-h-8 flex-1" />}
         <Link
-          href="/cotizar"
+          href="/pedir"
           className={clsx('h-button self-start', variant === 'desktop' && 'mt-8', isFeatured ? 'h-button--gold' : 'h-button--wine')}
         >
           Cotizar
